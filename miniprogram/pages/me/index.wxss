@@ -1,5 +1,8 @@
 /* pages/me（原型 09） */
-.me { padding: 0; }
+/* 左右不留边；底部必须给自定义底部导航让出位置。
+   之前写成 padding: 0，把 app.wxss 里 .tabbar-space 的底部留白一起清掉了，「退出登录」被底部导航盖住点不到。
+   多留 72rpx：中间的圆形按钮比导航条高出一截 */
+.me { padding: 0 0 calc(var(--tabbar-height) + 72rpx + env(safe-area-inset-bottom)); }
 .num-font { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
 
 .profile { display: flex; align-items: center; gap: 32rpx; padding: 8rpx 40rpx 0; }

@@ -1,5 +1,6 @@
 /* pages/hours（原型 04） */
-.hours { padding: 0; }
+/* 同「我的」页：padding: 0 会把 .tabbar-space 的底部留白清掉，最下面的内容被底部导航盖住 */
+.hours { padding: 0 0 calc(var(--tabbar-height) + 72rpx + env(safe-area-inset-bottom)); }
 .head { display: flex; align-items: center; padding-left: 40rpx; }
 .head-title { font-size: 44rpx; font-weight: 700; color: var(--text); }
 .body { padding: 0 32rpx; margin-top: 8rpx; }
