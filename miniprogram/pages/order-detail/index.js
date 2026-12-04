@@ -14,7 +14,7 @@ const subscribe = require('../../utils/subscribe.js');
 
 const ENGINEER_TABS = [{ key: 'info', label: '信息' }, { key: 'punch', label: '打卡记录' }, { key: 'files', label: '附件资料' }];
 // 返厂单（工程师）：「返厂流程」取代「打卡记录」
-const ENGINEER_FACTORY_TABS = [{ key: 'info', label: '信息' }, { key: 'factory', label: '返厂流程' }, { key: 'files', label: '附件资料' }];
+const ENGINEER_FACTORY_TABS = [{ key: 'factory', label: '返厂流程' }, { key: 'info', label: '信息' }, { key: 'files', label: '附件资料' }];
 const VIEWER_TABS = [{ key: 'progress', label: '进度' }, { key: 'info', label: '信息' }, { key: 'files', label: '附件资料' }];
 
 // 底部按钮顺序：越靠后越主要（最后一个可用按钮为主按钮）。
@@ -589,7 +589,44 @@ function buildFactory(d) {
     r.last = !next;
     r.lineOn = !!next && r.state === 'done' && (next.state === 'done' || next.state === 'current');
   });
+  // v2.8 一步一张卡：done 做完了（收成一行）/ cu 进行中（蓝色描边）/ nx 下一步、现在可以记录（淡蓝描边）/ td 还没到
+  const HINT = {
+    CustomerShipped: '客户把设备寄出后，在这里记下快递单号。',
+    FactoryReceived: '设备到厂后确认收货，拍一张收货照片。',
+    ShippedBack: '修好寄出后，填快递单号、拍一张寄出的照片。',
+    CustomerSigned: '客户收到设备后，在这里记录签收。'
+  };
+  rows.forEach((r, i) => {
+    const src = nodes[i] || {};
+    const done = r.state === 'done' || r.skipped;
+    r.no = i + 1;
+    r.cls = done ? 'done' : (r.state === 'current' ? 'cu' : (r.canRecord ? 'nx' : 'td'));
+    r.right = done ? (src.recorded && src.time ? format.formatMonthDay(src.time) : '') : (r.cls === 'cu' ? '进行中' : (r.cls === 'nx' ? '下一步' : ''));
+    r.hint = r.cls === 'nx' || (r.cls === 'cu' && r.canRecord) ? (HINT[r.node] || '') : '';
+    r.sendIcon = r.node === 'ShippedBack' || r.node === 'CustomerShipped';
+  });
   return rows;
+}
+
+/** v2.8 返厂工单头部：蓝色细竖条 + 百分比 + 一行「返厂第 N 步 · 步骤名」（七步 = 认领 + 五个返厂节点 + 提交完工） */
+function buildFacHead(d) {
+  if (d.serviceType !== 'Factory') return null;
+  const nodes = (d.factory && d.factory.nodes) || [];
+  if (!nodes.length) return null;
+  const step = (enums.STATUS[d.status === 'OnHold' ? ((d.hold && d.hold.fromStatus) || d.holdFromStatus || 'InProgress') : d.status] || {}).step || 0;
+  const doneN = nodes.filter((n) => n.state === 'done' || n.state === 'skipped').length;
+  let pct = Math.round(((step >= 2 ? 1 : 0) + doneN) / 7 * 100);
+  if (step >= 4) pct = 100;
+  const idx = nodes.findIndex((n) => n.state === 'current');
+  let line;
+  if (step >= 4) line = '返厂流程已走完，已提交完工';
+  else if (idx >= 0) line = '返厂第 ' + (idx + 1) + ' 步 · ' + (nodes[idx].label || (enums.FACTORY_NODE[nodes[idx].node] || {}).label || '');
+  else if (doneN >= nodes.length) line = '返厂五步都做完了，可以提交完工';
+  else line = '返厂流程还没开始';
+  const ticks = [];
+  const on = Math.round(30 * pct / 100);
+  for (let i = 0; i < 30; i++) ticks.push(i < on);
+  return { pct: pct, ticks: ticks, line: line };
 }
 
 /** 待验收工单是否只差定价就能闭环（缺卡优先，由服务端的 closeBlockedReason 判定） */
@@ -734,6 +771,7 @@ Page(subscribe.bindTaps({
     buttons: [],
     nodes: [],          // v2.6 头部四个图标步骤
     nodeFill: 0,        // 步骤连线蓝色部分的百分比
+    facHead: null,      // v2.8 返厂工单头部用细竖条代替图标步骤
     punchSum: null,     // v2.6 打卡页顶上的三行：现在 / 累计现场工时 / 到场次数
 
     sheetShow: false,
@@ -818,7 +856,8 @@ Page(subscribe.bindTaps({
     let tab = this.data.tab;
     if (!this.tabTouched || !tabs.some((t) => t.key === tab)) {
       // 工程师看自己参与的返厂单：默认「返厂流程」
-      tab = isEngineerView && isFactory && (d.myRole || d.status !== 'Pending') ? 'factory' : tabs[0].key;
+      if (isEngineerView && isFactory) tab = (d.myRole || d.status !== 'Pending') ? 'factory' : 'info';
+      else tab = tabs[0].key;
     }
     const actions = d.actions || [];
     const reqs = buildRequests(d, isEngineerView);
@@ -849,6 +888,7 @@ Page(subscribe.bindTaps({
       typeText: d.kind === 'Install' ? '安装调试' : enums.label(enums.SERVICE_TYPE, d.serviceType),
       nodes: headNodes.list,
       nodeFill: headNodes.fill,
+      facHead: buildFacHead(d),
       isInstall: d.kind === 'Install',
       creatorLabel: d.creator && d.creator.role === 'Sales' ? '销售' : '建单人',
       assigneeSub: this.assigneeSub(d),

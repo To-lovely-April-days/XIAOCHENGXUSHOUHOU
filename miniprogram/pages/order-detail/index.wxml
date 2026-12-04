@@ -26,7 +26,15 @@
         <text wx:if="{{isInstall}}" class="od-kind">安装调试</text>
         <text class="od-device flex1">{{order.deviceText}}</text>
       </view>
-      <view class="od-nodes {{nodes.length > 4 ? 'n5' : ''}}" aria-label="工单进度">
+      <!-- v2.8 返厂工单：细竖条 + 百分比 + 走到哪一步（代替图标步骤） -->
+      <view wx:if="{{facHead}}" class="od-fh" aria-label="返厂进度 {{facHead.pct}}%">
+        <view class="od-fh-row">
+          <view class="od-tk"><view wx:for="{{facHead.ticks}}" wx:key="index" class="od-tk-i {{item ? 'on' : ''}}"></view></view>
+          <text class="od-fh-pct">{{facHead.pct}}%</text>
+        </view>
+        <view class="od-fh-line">{{facHead.line}}</view>
+      </view>
+      <view wx:else class="od-nodes {{nodes.length > 4 ? 'n5' : ''}}" aria-label="工单进度">
         <view class="od-nline"><view class="od-nfill" style="width: {{nodeFill}}%;"></view></view>
         <view wx:for="{{nodes}}" wx:key="key" class="od-node {{item.on ? 'on' : ''}}">
           <view class="od-node-ic"><ui-icon name="{{item.icon}}" color="{{item.on ? '#FFFFFF' : '#8A8A8E'}}" size="18" /></view>
@@ -264,34 +272,34 @@
 
       <!-- 返厂流程（仅返厂单）：工程师在「返厂流程」tab，销售 / 主管在「进度」tab 顶部 -->
       <block wx:if="{{factoryNodes.length && (tab === 'factory' || tab === 'progress')}}">
-        <view class="od-card od-factory">
-          <view class="od-h3">返厂流程</view>
-          <view wx:for="{{factoryNodes}}" wx:key="node" class="od-step od-fnode">
-            <view class="od-rail">
-              <view wx:if="{{item.state === 'done'}}" class="od-fmk done"><ui-icon name="check" color="#FFFFFF" size="13" /></view>
-              <view wx:else class="od-fmk {{item.state}}">{{index + 1}}</view>
-              <view wx:if="{{!item.last}}" class="od-step-line {{item.lineOn ? 'on' : ''}}"></view>
+        <view wx:if="{{tab === 'progress'}}" class="od-sub-title" style="margin-top: 0;">返厂流程</view>
+        <!-- v2.8 一步一张卡：做完的收成一行，进行中的蓝色描边，下一步（现在可以记录）淡蓝描边并带按钮 -->
+        <view wx:for="{{factoryNodes}}" wx:key="node" class="fc {{item.cls}}">
+          <view class="fc-row">
+            <view wx:if="{{item.cls === 'done'}}" class="fc-mk done"><ui-icon name="check" color="#FFFFFF" size="12" /></view>
+            <view wx:else class="fc-mk {{item.cls}}">{{item.no}}</view>
+            <text class="fc-t">{{item.label}}</text>
+            <text wx:if="{{item.skipped}}" class="fc-skip">已跳过</text>
+            <view class="flex1"></view>
+            <text wx:if="{{item.right}}" class="fc-r">{{item.right}}</text>
+            <text wx:if="{{item.canEdit}}" class="od-link" data-node="{{item.node}}" bindtap="onFactoryNode" aria-role="button">更正</text>
+          </view>
+          <view wx:if="{{item.sub || item.trackingNo || item.note || item.photos.length || item.hint || item.canRecord}}" class="fc-body">
+            <view wx:if="{{item.sub}}" class="fc-sub {{item.subClass}}">{{item.sub}}</view>
+            <view wx:if="{{item.trackingNo}}" class="od-track" hover-class="btn-hover" data-no="{{item.trackingNo}}" bindtap="onCopyTracking"
+                  aria-role="button" aria-label="复制快递单号 {{item.trackingNo}}">
+              <text class="od-track-courier">{{item.courier}}</text>
+              <text class="od-track-no num-font">{{item.trackingNo}}</text>
+              <text class="od-track-copy">复制</text>
             </view>
-            <view class="od-step-body od-fnode-body">
-              <view class="row od-fnode-head">
-                <text class="od-step-title {{item.state === 'current' ? 'red' : ''}} {{item.state === 'todo' || item.skipped ? 'muted' : ''}}">{{item.label}}</text>
-                <text wx:if="{{item.skipped}}" class="tag tag-sm od-fnode-skip">已跳过</text>
-                <view class="flex1"></view>
-                <text wx:if="{{item.canEdit}}" class="od-link" data-node="{{item.node}}" bindtap="onFactoryNode" aria-role="button">更正</text>
-              </view>
-              <view wx:if="{{item.sub}}" class="od-step-sub num-font {{item.subClass}}">{{item.sub}}</view>
-              <view wx:if="{{item.trackingNo}}" class="od-track" hover-class="btn-hover" data-no="{{item.trackingNo}}" bindtap="onCopyTracking"
-                    aria-role="button" aria-label="复制快递单号 {{item.trackingNo}}">
-                <text class="od-track-courier">{{item.courier}}</text>
-                <text class="od-track-no num-font">{{item.trackingNo}}</text>
-                <text class="od-track-copy">复制</text>
-              </view>
-              <view wx:if="{{item.note}}" class="od-fnode-note">备注：{{item.note}}</view>
-              <view wx:if="{{item.photos.length}}" class="od-fnode-photos">
-                <image wx:for="{{item.photos}}" wx:for-item="ph" wx:key="id" class="od-thumb" src="{{ph.url}}" mode="aspectFill" lazy-load
-                       data-node="{{item.node}}" data-url="{{ph.url}}" bindtap="onPreviewFactoryPhoto" aria-label="{{item.label}}照片" />
-              </view>
-              <view wx:if="{{item.canRecord}}" class="od-fnode-btn" hover-class="btn-hover" data-node="{{item.node}}" bindtap="onFactoryNode" aria-role="button">{{item.actionLabel}}</view>
+            <view wx:if="{{item.note}}" class="od-fnode-note">备注：{{item.note}}</view>
+            <view wx:if="{{item.photos.length}}" class="od-fnode-photos">
+              <image wx:for="{{item.photos}}" wx:for-item="ph" wx:key="id" class="od-thumb" src="{{ph.url}}" mode="aspectFill" lazy-load
+                     data-node="{{item.node}}" data-url="{{ph.url}}" bindtap="onPreviewFactoryPhoto" aria-label="{{item.label}}照片" />
+            </view>
+            <view wx:if="{{item.hint}}" class="fc-sub">{{item.hint}}</view>
+            <view wx:if="{{item.canRecord}}" class="fc-btn" hover-class="btn-hover" data-node="{{item.node}}" bindtap="onFactoryNode" aria-role="button">
+              <ui-icon wx:if="{{item.sendIcon}}" name="send" color="#3D56C4" size="17" />{{item.actionLabel}}
             </view>
           </view>
         </view>
