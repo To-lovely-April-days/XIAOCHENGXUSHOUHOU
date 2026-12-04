@@ -20,7 +20,9 @@
 .curstep { margin-top: 12rpx; font-size: 26rpx; color: #3A3A3C; }
 .stepbox { margin-top: 20rpx; border-radius: 20rpx; background: #F7F7F8; padding: 8rpx 24rpx; }
 .sl { min-height: 76rpx; display: flex; align-items: center; gap: 16rpx; font-size: 28rpx; color: #1D1D1F; }
-.sl.ok { color: #1F8A44; }
+/* 已完成：实心绿圆 + 白对勾，文字不变色；进行中：蓝色实心数字 */
+.sl-ck { width: 32rpx; height: 32rpx; border-radius: 50%; background: #27A552; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sl.act .sl-no { border: none; background: var(--ac); color: #FFFFFF; }
 .sl.nx { color: #B4B4B9; }
 .sl-p { margin-right: -8rpx; }
 .sl-no { width: 32rpx; height: 32rpx; border-radius: 50%; border: 3rpx solid currentColor; font-size: 20rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }

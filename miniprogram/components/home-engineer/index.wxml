@@ -40,7 +40,7 @@
         <view wx:if="{{!open}}" class="curstep" bindtap="onToggle">{{stepLine}}</view>
         <view wx:else class="stepbox">
           <view wx:for="{{steps}}" wx:key="no" class="sl {{item.state}}">
-            <ui-icon wx:if="{{item.state === 'ok'}}" name="check" color="#27A552" size="16" />
+            <view wx:if="{{item.state === 'ok'}}" class="sl-ck"><ui-icon name="check" color="#FFFFFF" size="11" /></view>
             <view wx:else class="sl-no">{{item.no}}</view>
             <text class="sl-p">{{item.prefix}}</text><text>{{item.text}}</text>
           </view>
