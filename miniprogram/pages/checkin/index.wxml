@@ -59,40 +59,45 @@
       </view>
     </view>
 
-    <!-- 本次类型（系统判断，只展示） -->
-    <view class="ck-kind">
-      <view class="ck-seg" aria-label="本次打卡类型，由系统按上一次打卡自动判断" bindtap="onKindTap">
-        <view wx:for="{{kinds}}" wx:key="value" class="ck-seg-item {{item.active ? 'active' : ''}}"
-          aria-selected="{{item.active}}">{{item.label}}</view>
+    <!-- v2.11 下半部分是白色面板：这次是到场还是离场、今天的工作内容、拍照 -->
+    <view class="ck-panel">
+      <view class="ck-kind" bindtap="onKindTap" aria-label="本次打卡类型，由系统按上一次打卡自动判断">
+        <text class="ck-kind-tag">{{kindLabel}}打卡</text>
+        <text class="ck-kind-name ellipsis">{{ctx.customerName}}</text>
+        <text class="ck-kind-auto">系统自动判断</text>
       </view>
       <view class="ck-hint {{ctx.blockedReason ? 'warn' : ''}}">{{ctx.blockedReason ? '已暂停本次打卡' : hint}}</view>
-    </view>
 
-    <!-- v2.1 离场：今天的工作内容（必填） -->
-    <view wx:if="{{ctx.nextKind === 'Leave' && !ctx.blockedReason}}" class="ck-work" hover-class="btn-hover" bindtap="openWorkSheet" aria-role="button">
-      <view class="flex1 ck-work-body">
-        <view class="ck-work-title">今天的工作内容 <text class="ck-work-req">{{workContent ? '已填写' : '必填'}}</text></view>
-        <view class="ck-work-text ellipsis">{{workContent || '点这里填写，写完才能打离场卡'}}</view>
-      </view>
-      <ui-icon name="right" color="#FFFFFF" size="18" stroke="2" />
-    </view>
+      <!-- 离场：今天的工作内容（必填）。没写 = 淡黄底提醒；写了 = 白底绿对勾 -->
+      <block wx:if="{{ctx.nextKind === 'Leave' && !ctx.blockedReason}}">
+        <view wx:if="{{!workContent}}" class="ck-wk warn">
+          <view class="ck-wk-row"><view class="ck-wk-mk warn">!</view><text class="ck-wk-t">今天的工作内容</text><text class="ck-wk-r">必填，还没写</text></view>
+          <view class="ck-wk-tip">写完才能打离场卡。</view>
+          <view class="ck-wk-btn" hover-class="btn-hover" bindtap="openWorkSheet" aria-role="button"><ui-icon name="edit" color="#3D56C4" size="16" />写今天的工作</view>
+        </view>
+        <view wx:else class="ck-wk" hover-class="btn-hover" bindtap="openWorkSheet" aria-role="button">
+          <view class="ck-wk-row"><view class="ck-wk-mk ok"><ui-icon name="check" color="#FFFFFF" size="12" /></view><text class="ck-wk-t">今天的工作内容</text><text class="ck-wk-edit">修改</text></view>
+          <view class="ck-wk-text ellipsis2">{{workContent}}</view>
+        </view>
+      </block>
 
-    <!-- 操作 -->
-    <view class="ck-ctrl">
-      <view class="ck-round {{flash === 'on' ? 'on' : ''}}" hover-class="btn-hover" bindtap="onToggleFlash"
-        aria-role="button" aria-label="{{flash === 'on' ? '关闭闪光灯' : '打开闪光灯'}}">
-        <ui-icon name="flash" color="{{flash === 'on' ? '#000000' : '#FFFFFF'}}" size="20" stroke="2" />
+      <!-- 操作 -->
+      <view class="ck-ctrl">
+        <view class="ck-sq {{flash === 'on' ? 'on' : ''}}" hover-class="btn-hover" bindtap="onToggleFlash"
+          aria-role="button" aria-label="{{flash === 'on' ? '关闭闪光灯' : '打开闪光灯'}}">
+          <ui-icon name="flash" color="{{flash === 'on' ? '#FFFFFF' : '#1D1D1F'}}" size="20" />
+        </view>
+        <view class="ck-shutter {{(ctx.blockedReason || busy || !showCamera || (ctx.nextKind === 'Leave' && !workContent)) ? 'disabled' : ''}}"
+          hover-class="{{(ctx.blockedReason || busy || !showCamera) ? 'none' : 'ck-shutter-hover'}}"
+          bindtap="onShutter" aria-role="button" aria-label="拍照并提交打卡">
+          <ui-icon name="camera" color="#FFFFFF" size="28" />
+        </view>
+        <view class="ck-sq" hover-class="btn-hover" bindtap="onSwitchCamera" aria-role="button" aria-label="切换前后摄像头">
+          <ui-icon name="switch" color="#1D1D1F" size="20" />
+        </view>
       </view>
-      <view class="ck-shutter {{(ctx.blockedReason || busy || !showCamera) ? 'disabled' : ''}}"
-        hover-class="{{(ctx.blockedReason || busy || !showCamera) ? 'none' : 'ck-shutter-hover'}}"
-        bindtap="onShutter" aria-role="button" aria-label="拍照并提交打卡">
-        <view class="ck-shutter-inner"></view>
-      </view>
-      <view class="ck-round" hover-class="btn-hover" bindtap="onSwitchCamera" aria-role="button" aria-label="切换前后摄像头">
-        <ui-icon name="switch" color="#FFFFFF" size="20" stroke="2" />
-      </view>
+      <view class="ck-foot">只能现场拍 · 时间以服务器为准</view>
     </view>
-    <view class="ck-foot">到场 / 离场由系统自动判断 · 仅支持现场拍摄 · 时间以服务器为准</view>
   </block>
 
   <!-- v2.1 填写今天的工作内容 -->

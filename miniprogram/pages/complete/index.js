@@ -57,7 +57,12 @@ Page(subscribe.bindTaps({
     solution: '',
     partsReplaced: '',
     runStatus: '',
-    runOptions: enums.RUN_STATUS_OPTIONS,
+    // v2.11 运行状况是三张单选卡片，各带一句解释
+    runOptions: enums.RUN_STATUS_OPTIONS.map((x) => Object.assign({}, x, {
+      desc: { Normal: '设备恢复运行', Observe: '已处理，要客户再运行几天确认', NotRecovered: '这次没修好，要再安排' }[x.value] || ''
+    })),
+    hint: '',            // 按钮上面那行小字：还差什么 / 提交后会怎样
+    ready: false,        // 必填的都填了
     mode: 'Onsite',      // 服务方式：Onsite | Remote | Factory
     sections: [],        // 当前服务方式的上传区（见 SECTIONS），含 existing = 之前已在附件里传过的登记表数
     lists: emptyLists(), // 各上传区的文件 {key,path,fileId,status}
@@ -72,6 +77,13 @@ Page(subscribe.bindTaps({
 
   onLoad(query) {
     const id = Number(query && query.id);
+    // 每次数据变化后顺手算一遍「还差什么」
+    const raw = this.setData;
+    this.setData = (patch, cb) => raw.call(this, patch, () => {
+      const h = this.calcHint();
+      if (h.hint !== this.data.hint || h.ready !== this.data.ready) raw.call(this, h);
+      if (cb) cb();
+    });
     this.setData({ id: id > 0 ? id : 0 });
     this.prefilled = false;
   },
@@ -289,6 +301,25 @@ Page(subscribe.bindTaps({
   },
 
   /* ---------- 提交 ---------- */
+  /** 还差哪几样必填的（和 validate 的规则一致）；都齐了就写提交后会怎样 */
+  calcHint() {
+    const d = this.data;
+    if (!d.order || !d.canSubmit) return { hint: '', ready: false };
+    const install = d.mode === 'Install';
+    const miss = [];
+    if (!install && !String(d.faultCause || '').trim()) miss.push('故障原因');
+    if (!String(d.solution || '').trim()) miss.push(install ? '安装调试情况' : '解决措施');
+    if (d.needWork && !String(d.workContent || '').trim()) miss.push('工作内容');
+    if (!d.runStatus) miss.push('设备运行状况');
+    if (d.mode === 'Remote' && !d.customerConfirm) miss.push('客户确认方式');
+    if (d.mode === 'Factory' && !String(d.testResult || '').trim()) miss.push('寄回前测试结果');
+    (d.sections || []).forEach((sec) => {
+      if (sec.required && !(d.lists[sec.list] || []).length && !sec.existing) miss.push(sec.title.replace(/（.*?）/g, ''));
+    });
+    if (miss.length) return { hint: '还差：' + miss.join('、'), ready: false };
+    return { hint: '提交后工单进入「待验收」，售后主管确认后闭环。', ready: true };
+  },
+
   validate() {
     const d = this.data;
     const install = d.mode === 'Install';
