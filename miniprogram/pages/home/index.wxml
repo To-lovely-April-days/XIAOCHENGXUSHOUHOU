@@ -9,6 +9,10 @@
         <view class="head-sub ellipsis">{{subText}}</view>
       </view>
     </view>
+    <!-- v2.6 工程师：页头右边的「新建工单」 -->
+    <view wx:if="{{role === 'Engineer'}}" class="head-add" hover-class="head-hover" bindtap="toNew" aria-role="button" aria-label="新建工单">
+      <ui-icon name="plus" color="#FFFFFF" size="20" />
+    </view>
   </view>
 
   <!-- v1.4 开启工单提醒（订阅消息从未选择过时显示；关闭后 7 天内不再出现） -->

@@ -29,13 +29,14 @@ const COLORS = {
  * step 仅作旧数据兜底（服务端未返回 progressStep 时）；v1.1 起进度一律用 order.progressStep。
  */
 const STATUS = {
-  Pending:    { label: '待认领',   bg: '#F0F0EE', fg: '#9A5B00', step: 1, group: 'wait' },
-  Accepted:   { label: '待启动',   bg: '#F0F0EE', fg: '#636366', step: 2, group: 'doing' },
-  InProgress: { label: '处理中',   bg: '#FBEDEE', fg: '#C81E2B', step: 3, group: 'doing' },
-  OnHold:     { label: '暂停搁置', bg: '#ECECEA', fg: '#636366', step: 3, group: 'doing' },
-  Submitted:  { label: '待验收',   bg: '#F0F0EE', fg: '#1D1D1F', step: 4, group: 'check' },
-  Closed:     { label: '已闭环',   bg: '#F0F0EE', fg: '#2F7A4B', step: 5, group: 'closed' },
-  Voided:     { label: '已作废',   bg: '#F0F0EE', fg: '#AEAEB2', step: 0, group: 'voided' }
+  // v2.6：状态标签统一成「淡色底 + 小图标」（icon = utils/icons.js 里的名字）
+  Pending:    { label: '待认领',   bg: '#F1F1F3', fg: '#5E5E63', icon: 'orders', step: 1, group: 'wait' },
+  Accepted:   { label: '待启动',   bg: '#E6EEFD', fg: '#2A5DB8', icon: 'clock',  step: 2, group: 'doing' },
+  InProgress: { label: '处理中',   bg: '#FDF0DC', fg: '#9A5B00', icon: 'flash',  step: 3, group: 'doing' },
+  OnHold:     { label: '暂停搁置', bg: '#E9EAEE', fg: '#3F4350', icon: 'pause',  step: 3, group: 'doing' },
+  Submitted:  { label: '待验收',   bg: '#EEEAFB', fg: '#5B43B5', icon: 'eye',    step: 4, group: 'check' },
+  Closed:     { label: '已闭环',   bg: '#E4F4E8', fg: '#27774A', icon: 'check',  step: 5, group: 'closed' },
+  Voided:     { label: '已作废',   bg: '#F1F1F3', fg: '#8A8A8E', icon: 'close',  step: 0, group: 'voided' }
 };
 
 /** 紧急程度 */

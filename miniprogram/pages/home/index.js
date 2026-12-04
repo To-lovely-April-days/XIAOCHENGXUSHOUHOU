@@ -86,6 +86,10 @@ Page({
     if (sub !== this.data.subText) this.setData({ subText: sub });
   },
 
+  toNew() {
+    wx.navigateTo({ url: '/pages/order-new/index' });
+  },
+
   toMe() {
     wx.switchTab({ url: '/pages/me/index' });
   },

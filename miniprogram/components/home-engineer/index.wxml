@@ -1,234 +1,128 @@
-<!-- 今日现场工时 -->
-<view class="hero">
-  <view class="dial">
-    <image wx:if="{{clockSrc}}" class="dial-img" src="{{clockSrc}}" aria-label="今日现场时间表盘" />
-    <text class="dial-num n12">12</text>
-    <text class="dial-num n3">3</text>
-    <text class="dial-num n6">6</text>
-    <text class="dial-num n9">9</text>
+<view class="sheet-top">
+  <view wx:if="{{status === 'loading'}}" class="state-box">加载中…</view>
+  <view wx:elif="{{status === 'error'}}">
+    <empty text="首页加载失败" desc="{{errorText}}">
+      <view class="btn-sm btn-secondary" hover-class="btn-hover" bindtap="onRetry">重试</view>
+    </empty>
   </view>
-  <view class="hero-main">
-    <view class="hero-label">今日现场工时</view>
-    <view class="hero-clock" aria-label="今日现场工时 {{clockHm}}">{{clockHm}}<text class="hero-ss">{{clockSs}}</text></view>
-    <view class="hero-lines">
-      <view wx:for="{{heroLines}}" wx:key="index" class="hero-line {{item.muted ? 'muted' : ''}}">
-        <text wx:if="{{item.dot}}" class="hdot hdot-{{item.dot}}"></text>
-        <text>{{item.text}}</text><text wx:if="{{item.strong}}" class="hero-strong">{{item.strong}}</text>
+
+  <block wx:else>
+    <!-- ===== 待我确认的转交（确认 / 拒绝在详情页里做） ===== -->
+    <view wx:if="{{transfersToMe.length}}" class="ban todo-ban" aria-label="待我确认的转交">
+      <view class="todo-head">待我确认的转交 <text class="todo-n">{{transfersToMe.length}}</text></view>
+      <view wx:for="{{transfersToMe}}" wx:key="id" class="todo-row" hover-class="row-hover" data-id="{{item.id}}" bindtap="toDetail" aria-role="button">
+        <ui-icon name="transfer" color="#9A5B00" size="20" />
+        <view class="flex1">
+          <view class="todo-t ellipsis">{{item.customerName}}</view>
+          <view class="todo-s ellipsis">{{item.line}}</view>
+          <view class="todo-s ellipsis2">原因：{{item.reason}}</view>
+        </view>
+        <ui-icon name="right" color="#8A8A8E" size="18" />
       </view>
     </view>
-  </view>
-</view>
 
-<view wx:if="{{status === 'loading'}}" class="state-box">加载中…</view>
-<view wx:elif="{{status === 'error'}}">
-  <empty text="首页加载失败" desc="{{errorText}}">
-    <view class="btn-sm btn-secondary" hover-class="btn-hover" bindtap="onRetry">重试</view>
-  </empty>
-</view>
+    <!-- ===== 状态卡 ===== -->
+    <view wx:if="{{card}}" class="ban" aria-label="当前状态">
+      <view class="ht" hover-class="{{card.id ? 'row-hover' : ''}}" data-id="{{card.id}}" bindtap="toDetail">
+        <view class="ht-t ellipsis">{{card.title}}</view>
+        <view class="ht-s {{card.mode === 'idle' ? '' : 'ellipsis'}}">{{card.sub}}</view>
+      </view>
 
-<view wx:else class="main">
-
-  <!-- ===== 待我确认的转交（v1.3；确认 / 拒绝在详情页里做） ===== -->
-  <view wx:if="{{transfersToMe.length}}" aria-label="待我确认的转交">
-    <view class="sec-head">
-      <text class="sec-title">待我确认的转交 <text class="sec-count tr-count">{{transfersToMe.length}}</text></text>
-    </view>
-    <view class="nb-card">
-      <view wx:for="{{transfersToMe}}" wx:key="id" class="nb-row" hover-class="row-hover" data-id="{{item.id}}" bindtap="toDetail" aria-role="button">
-        <view class="nb-main">
-          <view class="nb-ic todo"><ui-icon name="transfer" color="#8A5A07" size="20" /></view>
-          <view class="nb-body">
-            <view class="nb-title ellipsis">{{item.customerName}}</view>
-            <view class="nb-text ellipsis">{{item.line}}</view>
-            <view class="nb-text ellipsis2">原因：{{item.reason}}</view>
+      <!-- 进度：默认折叠，点一下展开四步 -->
+      <block wx:if="{{card.mode !== 'idle'}}">
+        <view class="prow" hover-class="row-hover" bindtap="onToggle" aria-role="button" aria-label="进度 {{pct}}%，点一下{{open ? '收起' : '展开'}}步骤">
+          <view class="tk">
+            <view wx:for="{{ticks}}" wx:key="index" class="tk-i {{item ? 'on' : ''}}"></view>
           </view>
-          <view class="nb-side"><ui-icon name="right" color="#8E8E93" size="20" /></view>
+          <text class="pct">{{pct}}%</text>
+          <ui-icon name="{{open ? 'up' : 'down'}}" color="#6E6E73" size="18" />
         </view>
-      </view>
-    </view>
-  </view>
-
-  <!-- ===== 处理中：当前工单 ===== -->
-  <view wx:if="{{state === 'working' && current}}" class="hcard" aria-label="当前工单">
-    <view class="order-head" hover-class="row-hover" data-id="{{current.id}}" bindtap="toDetail">
-      <view class="badge">{{current.badge}}</view>
-      <view class="flex1">
-        <view class="oh-name ellipsis">{{current.customerName}}</view>
-        <view class="oh-sub ellipsis">{{current.deviceLine}}</view>
-      </view>
-      <text wx:if="{{current.assist}}" class="tag tag-sm assist-tag">协助</text>
-      <text wx:if="{{current.transferPending}}" class="tag tag-sm assist-tag">转交待确认</text>
-    </view>
-
-    <view class="steps" aria-label="工单进度">
-      <view wx:for="{{steps}}" wx:key="key" class="step" aria-current="{{item.state === 'current' ? 'step' : ''}}">
-        <view wx:if="{{item.line}}" class="step-line {{item.line}}"></view>
-        <view class="step-dot {{item.state}}">
-          <ui-icon wx:if="{{item.state === 'done'}}" name="check" color="#FFFFFF" size="14" stroke="3" />
-          <view wx:elif="{{item.state === 'current'}}" class="step-inner"></view>
+        <view wx:if="{{!open}}" class="curstep" bindtap="onToggle">{{stepLine}}</view>
+        <view wx:else class="stepbox">
+          <view wx:for="{{steps}}" wx:key="no" class="sl {{item.state}}">
+            <ui-icon wx:if="{{item.state === 'ok'}}" name="check" color="#27A552" size="16" />
+            <view wx:else class="sl-no">{{item.no}}</view>
+            <text class="sl-p">{{item.prefix}}</text><text>{{item.text}}</text>
+          </view>
         </view>
-        <text class="step-label {{item.state}}">{{item.label}}</text>
-        <text class="step-sub">{{item.sub}}</text>
+      </block>
+
+      <!-- 操作 -->
+      <view wx:if="{{card.mode === 'working'}}" class="acts">
+        <block wx:if="{{card.onsite && card.onSiteNow}}">
+          <view class="btn pri" hover-class="btn-hover" data-id="{{card.id}}" bindtap="toCheckin"><ui-icon name="camera" color="#FFFFFF" size="18" />离场打卡</view>
+          <view class="btn" hover-class="btn-hover" data-id="{{card.id}}" bindtap="toDetail">工单详情</view>
+        </block>
+        <block wx:elif="{{card.onsite}}">
+          <view class="btn pri" hover-class="btn-hover" data-id="{{card.id}}" bindtap="toCheckin"><ui-icon name="camera" color="#FFFFFF" size="18" />到场打卡</view>
+          <view wx:if="{{!card.assist}}" class="btn" hover-class="btn-hover" data-id="{{card.id}}" bindtap="toComplete">提交完工</view>
+          <view class="btn ico" hover-class="btn-hover" data-id="{{card.id}}" bindtap="toDetail" aria-label="工单详情"><ui-icon name="more" color="#1D1D1F" size="18" /></view>
+        </block>
+        <block wx:elif="{{card.factory}}">
+          <view class="btn pri" hover-class="btn-hover" data-id="{{card.id}}" bindtap="toDetail">查看返厂流程</view>
+        </block>
+        <block wx:elif="{{card.assist}}">
+          <view class="btn pri" hover-class="btn-hover" data-id="{{card.id}}" bindtap="toDetail">查看详情</view>
+        </block>
+        <block wx:else>
+          <view class="btn pri" hover-class="btn-hover" data-id="{{card.id}}" bindtap="toComplete">提交完工</view>
+          <view class="btn" hover-class="btn-hover" data-id="{{card.id}}" bindtap="toDetail">工单详情</view>
+        </block>
+      </view>
+
+      <view wx:elif="{{card.mode === 'next'}}" class="acts">
+        <view wx:if="{{card.onsite}}" class="btn pri" hover-class="btn-hover" data-id="{{card.id}}" bindtap="toCheckin"><ui-icon name="camera" color="#FFFFFF" size="18" />到场打卡</view>
+        <view wx:else class="btn pri" hover-class="btn-hover" data-id="{{card.id}}" bindtap="toDetail">{{card.factory ? '查看返厂流程' : (card.assist ? '查看详情' : '去开始处理')}}</view>
+        <view wx:if="{{card.onsite}}" class="btn" hover-class="btn-hover" bindtap="onNavigate"><ui-icon name="location" color="#1D1D1F" size="17" />导航</view>
+        <view wx:if="{{card.hasPhone}}" class="btn" hover-class="btn-hover" bindtap="onCall"><ui-icon name="phone" color="#1D1D1F" size="17" />电话</view>
+      </view>
+
+      <view wx:else class="acts">
+        <view class="btn pri" hover-class="btn-hover" bindtap="toHall">去认领</view>
+        <view class="btn" hover-class="btn-hover" bindtap="toNew">新建工单</view>
       </view>
     </view>
 
-    <block wx:if="{{currentOnsite && currentOnSite}}">
-      <view class="btn-red mt16" hover-class="btn-hover" data-id="{{current.id}}" bindtap="toCheckin">
-        <ui-icon name="camera" color="#FFFFFF" size="18" stroke="2" />离场打卡
-      </view>
-      <view class="hint">中途离开现场也打离场卡，回来后再打到场卡</view>
-    </block>
-    <block wx:elif="{{currentOnsite}}">
-      <view class="btn-grid mt16">
-        <view wx:if="{{current.assist}}" class="btn-soft" hover-class="btn-hover" data-id="{{current.id}}" bindtap="toDetail">查看详情</view>
-        <view wx:else class="btn-soft" hover-class="btn-hover" data-id="{{current.id}}" bindtap="toComplete">提交完工</view>
-        <view class="btn-red" hover-class="btn-hover" data-id="{{current.id}}" bindtap="toCheckin">
-          <ui-icon name="camera" color="#FFFFFF" size="18" stroke="2" />到场打卡
-        </view>
-      </view>
-      <view class="hint">{{current.assist ? '你是本单协助人：到场、离场各打一次卡，工时按本人计算' : '回到现场后打到场卡；处理完成并离场后提交完工'}}</view>
-    </block>
-    <block wx:elif="{{current.factory}}">
-      <view class="btn-dark mt16" hover-class="btn-hover" data-id="{{current.id}}" bindtap="toDetail">查看返厂流程</view>
-      <view class="hint">{{current.factoryText ? current.factoryText + ' · ' : ''}}返厂工单在详情页记录返厂节点，寄回客户后提交完工</view>
-    </block>
-    <block wx:elif="{{current.assist}}">
-      <view class="btn-dark mt16" hover-class="btn-hover" data-id="{{current.id}}" bindtap="toDetail">查看详情</view>
-      <view class="hint">你是本单协助人，完工由负责人提交</view>
-    </block>
-    <block wx:else>
-      <view class="btn-dark mt16" hover-class="btn-hover" data-id="{{current.id}}" bindtap="toComplete">提交完工</view>
-      <view class="hint">远程工单无需打卡，处理完成后提交完工</view>
-    </block>
-  </view>
+    <!-- 大厅有待认领的工单时提一句 -->
+    <view wx:if="{{hallText && card && card.mode !== 'idle'}}" class="hall-line" hover-class="row-hover" bindtap="toHall" aria-role="button">
+      <text class="flex1 ellipsis">{{hallText}}</text>
+      <text class="hall-go">去看看</text><ui-icon name="right" color="#3D56C4" size="16" />
+    </view>
+  </block>
 
-  <!-- ===== 待启动：下一单 ===== -->
-  <view wx:if="{{state === 'next' && next}}" class="hcard" aria-label="下一单">
-    <view class="row-between">
-      <view class="row gap8">
-        <status-tag status="{{next.status}}" />
-        <text wx:if="{{next.assist}}" class="tag tag-sm assist-tag">协助</text>
-        <text wx:if="{{next.transferPending}}" class="tag tag-sm assist-tag">转交待确认</text>
-      </view>
-      <text class="order-no">{{next.orderNo}}</text>
+  <!-- ===== 我的工单：分组页签 + 搜索 + 筛选 ===== -->
+  <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="tabs-scroll" aria-role="tablist">
+    <view class="tabs">
+      <view wx:for="{{groups}}" wx:key="key" class="tab-i {{group === item.key ? 'on' : ''}}" data-key="{{item.key}}" bindtap="onGroup"
+            aria-role="tab" aria-selected="{{group === item.key}}">{{item.label}}<text class="tab-n">{{item.count}}</text></view>
     </view>
-    <view class="order-head mt-10" hover-class="row-hover" data-id="{{next.id}}" bindtap="toDetail">
-      <view class="badge">{{next.badge}}</view>
-      <view class="flex1">
-        <view class="oh-name ellipsis">{{next.customerName}}</view>
-        <view class="oh-sub ellipsis2">{{next.deviceLine}}</view>
-      </view>
+  </scroll-view>
+  <view class="tools">
+    <view class="inp">
+      <ui-icon name="search" color="#8A8A8E" size="18" />
+      <input class="inp-in" value="{{keyword}}" placeholder="搜索客户、单号、设备" placeholder-class="inp-ph" confirm-type="search" bindinput="onSearch" />
+      <view wx:if="{{keyword}}" class="inp-x" bindtap="onClearSearch" aria-role="button" aria-label="清空搜索"><ui-icon name="close" color="#8A8A8E" size="16" /></view>
     </view>
-    <view class="info">
-      <view class="info-row">
-        <text class="info-k">预约</text>
-        <text class="info-v {{next.appointmentTime ? 'num' : 'amber'}}">{{next.apptText}}</text>
-      </view>
-      <view class="info-row">
-        <text class="info-k">地址</text>
-        <text class="info-v">{{next.address || '—'}}</text>
-      </view>
-      <view class="info-row" hover-class="row-hover" bindtap="onCall" aria-role="button" aria-label="拨打联系人电话">
-        <text class="info-k">联系人</text>
-        <view class="info-v row">
-          <text>{{next.contactName || '—'}}</text>
-          <block wx:if="{{next.contactPhone}}"><text> · </text><text class="num phone">{{next.phoneText}}</text>
-            <view class="phone-icon"><ui-icon name="phone" color="#1D1D1F" size="16" stroke="1.8" /></view>
-          </block>
-        </view>
-      </view>
-    </view>
-    <view wx:if="{{next.onsite}}" class="btn-grid-12 mt12">
-      <view class="btn-soft" hover-class="btn-hover" bindtap="onNavigate">
-        <ui-icon name="location" color="#1D1D1F" size="18" stroke="2" />导航
-      </view>
-      <view class="btn-red" hover-class="btn-hover" data-id="{{next.id}}" bindtap="toCheckin">
-        <ui-icon name="camera" color="#FFFFFF" size="18" stroke="2" />到场打卡
-      </view>
-    </view>
-    <view wx:elif="{{next.factory}}" class="btn-dark mt12" hover-class="btn-hover" data-id="{{next.id}}" bindtap="toDetail">查看返厂流程</view>
-    <view wx:elif="{{next.assist}}" class="btn-dark mt12" hover-class="btn-hover" data-id="{{next.id}}" bindtap="toDetail">查看详情</view>
-    <view wx:else class="btn-dark mt12" hover-class="btn-hover" data-id="{{next.id}}" bindtap="toDetail">去开始处理</view>
-    <view class="hint">{{next.onsite ? '到达客户现场后拍照打卡；距客户 1 公里以外会被标记' : '远程工单在详情页点「开始处理」；返厂工单在详情页记录返厂节点'}}</view>
+    <view class="fbtn {{kind ? 'on' : ''}}" hover-class="btn-hover" bindtap="onFilter" aria-role="button"><ui-icon name="sliders" color="{{kind ? '#3D56C4' : '#1D1D1F'}}" size="18" />{{kindLabel}}</view>
   </view>
+</view>
 
-  <!-- ===== 空闲 ===== -->
-  <view wx:if="{{state === 'idle' || (state === 'working' && !current) || (state === 'next' && !next)}}" class="hcard idle" aria-label="当前状态">
-    <view class="idle-title">当前暂无进行中的工单</view>
-    <view class="idle-desc">{{idleDesc}}</view>
-    <view class="btn-grid mt14">
-      <view class="btn-soft" hover-class="btn-hover" bindtap="toNew">新建工单</view>
-      <view class="btn-dark" hover-class="btn-hover" bindtap="toHall">去认领</view>
-    </view>
-  </view>
-
-  <!-- ===== 后续安排 ===== -->
-  <view wx:if="{{state !== 'idle' && upcoming.length}}" aria-label="后续安排">
-    <view class="sec-head"><text class="sec-title">后续安排</text></view>
-    <view wx:for="{{upcoming}}" wx:key="id" class="up-item {{index > 0 ? 'mt-10' : ''}}" hover-class="row-hover" data-id="{{item.id}}" bindtap="toDetail">
-      <view class="up-date">
-        <text class="up-week">{{item.weekText}}</text>
-        <text class="up-day">{{item.dayText}}</text>
+<view class="list">
+  <view wx:if="{{!listReady}}" class="state-box">加载中…</view>
+  <empty wx:elif="{{listError}}" text="{{listError}}">
+    <view class="btn-sm btn-secondary" hover-class="btn-hover" bindtap="onListRetry">重试</view>
+  </empty>
+  <view wx:elif="{{!rows.length}}" class="state-box">{{keyword ? '没有找到符合的工单' : '这一组暂时没有工单'}}</view>
+  <block wx:else>
+    <view wx:for="{{rows}}" wx:key="id" class="it" hover-class="it-hover" hover-stay-time="80" data-id="{{item.id}}" bindtap="toDetail">
+      <view class="ih">
+        <text class="idc">{{item.orderNo}}</text>
+        <text class="ic1 ellipsis">{{item.customerName}}</text>
+        <text wx:for="{{item.tags}}" wx:for-item="t" wx:key="*this" class="pchip">{{t}}</text>
       </view>
-      <view class="flex1">
-        <view class="row gap8"><text class="up-name ellipsis">{{item.customerName}}</text><text wx:if="{{item.assist}}" class="tag tag-sm assist-tag">协助</text><text wx:if="{{item.transferPending}}" class="tag tag-sm assist-tag">转交待确认</text></view>
-        <view class="oh-sub ellipsis"><text class="num-plain">{{item.apptText}}</text><text wx:if="{{item.deviceText}}"> · {{item.deviceText}}</text></view>
-      </view>
-      <ui-icon name="right" color="#AEAEB2" size="18" stroke="2" />
+      <view class="kv"><text class="kv-k">状态</text><status-tag status="{{item.status}}" /></view>
+      <view class="kv"><text class="kv-k">设备</text><text class="kv-v ellipsis">{{item.device}}</text></view>
+      <view class="kv"><text class="kv-k">{{item.k3}}</text><text class="{{item.chip3 ? 'pchip' : 'kv-v ellipsis'}}">{{item.v3}}</text></view>
     </view>
-  </view>
-
-  <!-- ===== 待认领 ===== -->
-  <view wx:if="{{hall.count > 0 || state === 'idle'}}" aria-label="待认领">
-    <view class="sec-head">
-      <text class="sec-title">待认领 <text class="sec-count">{{hall.count}}</text></text>
-      <view class="sec-link" hover-class="btn-hover" bindtap="toHall">全部<ui-icon name="right" color="#1D1D1F" size="16" stroke="2" /></view>
-    </view>
-    <view wx:if="{{!hall.items.length}}" class="state-box card-box">工单大厅暂无待认领工单</view>
-    <view wx:for="{{hall.items}}" wx:key="id" class="hall-item {{index > 0 ? 'mt-10' : ''}}" hover-class="row-hover" data-id="{{item.id}}" bindtap="toDetail">
-      <view class="badge">{{item.badge}}</view>
-      <view class="flex1">
-        <view class="row hall-title">
-          <text class="hall-name ellipsis">{{item.customerName}}</text>
-          <urgency-tag urgency="{{item.urgency}}" />
-        </view>
-        <view class="oh-sub ellipsis mt-3">{{item.meta}}</view>
-      </view>
-      <ui-icon name="right" color="#AEAEB2" size="18" stroke="2" />
-    </view>
-  </view>
-
-  <!-- ===== 暂停搁置（本人参与） ===== -->
-  <view wx:if="{{onHold.length}}" aria-label="暂停搁置">
-    <view class="sec-head">
-      <text class="sec-title">暂停搁置 <text class="sec-count">{{onHold.length}}</text></text>
-    </view>
-    <view class="list-card">
-      <view wx:for="{{onHold}}" wx:key="id" class="done-item" hover-class="row-hover" data-id="{{item.id}}" bindtap="toDetail">
-        <view class="hold-mark"><view class="hold-bar"></view><view class="hold-bar"></view></view>
-        <view class="flex1">
-          <view class="row gap8"><text class="done-name ellipsis">{{item.customerName}}</text><text wx:if="{{item.assist}}" class="tag tag-sm assist-tag">协助</text><text wx:if="{{item.transferPending}}" class="tag tag-sm assist-tag">转交待确认</text></view>
-          <view class="oh-sub hold-line ellipsis">{{item.holdLine}}</view>
-        </view>
-        <ui-icon name="right" color="#AEAEB2" size="18" stroke="2" />
-      </view>
-    </view>
-  </view>
-
-  <!-- ===== 最近完成 ===== -->
-  <view wx:if="{{state === 'idle' && recentDone.length}}" aria-label="最近完成">
-    <view class="sec-head">
-      <text class="sec-title">最近完成</text>
-      <view class="sec-link" hover-class="btn-hover" bindtap="toMyOrders">全部<ui-icon name="right" color="#1D1D1F" size="16" stroke="2" /></view>
-    </view>
-    <view class="list-card">
-      <view wx:for="{{recentDone}}" wx:key="id" class="done-item" hover-class="row-hover" data-id="{{item.id}}" bindtap="toDetail">
-        <view class="flex1">
-          <view class="done-name ellipsis">{{item.customerName}}</view>
-          <view class="oh-sub num-plain">{{item.meta}}</view>
-        </view>
-        <status-tag status="{{item.status}}" />
-      </view>
-    </view>
-  </view>
+  </block>
 </view>

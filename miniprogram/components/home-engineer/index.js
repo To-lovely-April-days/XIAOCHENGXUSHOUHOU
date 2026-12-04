@@ -1,34 +1,36 @@
 /**
- * 工程师首页（原型 00 处理中 / 01 待启动 / 02 空闲）。数据：GET /api/home/engineer。
+ * 工程师首页（v2.6 新样式）。
+ *   上：状态卡 —— 现在在做什么 + 进度（蓝色细竖条 + 百分比，默认折叠，点一下展开四步）+ 操作按钮
+ *   下：我的工单 —— 分组页签 + 搜索 + 种类筛选 + 工单行（单号 / 客户 / 状态 / 设备 / 预约…）
+ * 数据：GET /api/home/engineer（状态卡、待我确认的转交、大厅数量）+ GET /api/orders/mine（列表）。
  * 页面调用 refresh() → Promise；事件 meta：{ user, tripDay }（更新页头）。
- * v1.3：最前面增加「待我确认的转交」（transfersToMe）；本人负责且有待确认转交的工单带「转交待确认」标签。
  */
 const api = require('../../api/index.js');
 const format = require('../../utils/format.js');
 const enums = require('../../utils/enums.js');
-const clock = require('./clock.js');
 const subscribe = require('../../utils/subscribe.js');
 
-/** 城市徽标文字（最多 2 字） */
-function badgeOf(o) {
-  const s = (o && (o.city || o.region)) || '';
-  if (s) return s.slice(0, 2);
-  return enums.label(enums.SERVICE_TYPE, o && o.serviceType, '工单');
+const TICKS = 30;
+const GROUPS = [
+  { key: 'doing', label: '进行中' },
+  { key: 'check', label: '待验收' },
+  { key: 'closed', label: '已闭环' },
+  { key: 'former', label: '已退出' },
+  { key: 'all', label: '全部' }
+];
+const KINDS = [
+  { key: '', label: '全部种类' },
+  { key: 'Repair', label: '维修工单' },
+  { key: 'Install', label: '安装调试' }
+];
+
+/** 本人今天在本单未离场的到场时间（旧服务端兜底 onSiteSince） */
+function mySince(o) {
+  return o.myOnSiteSince !== undefined ? o.myOnSiteSince : o.onSiteSince;
 }
 
-/** 设备用服务端的汇总文字 deviceText（v1.3），不自己拼 */
-function deviceLine(o) {
-  return [o.deviceText, o.symptom].filter(Boolean).join(' · ');
-}
-
-/**
- * v1.1：工程师端不展示价格；assist = 本人是协助人（只能打卡 / 查看详情）；
- * v1.3：transferPending = 本人是负责人且本单有待确认的转交（发起人一定是当前负责人）
- */
 function decorate(o) {
   return Object.assign({}, o, {
-    badge: badgeOf(o),
-    deviceLine: deviceLine(o),
     assist: o.myRole === 'Assistant',
     transferPending: !!o.pendingTransfer && o.myRole === 'Lead',
     onsite: o.serviceType === 'Onsite',
@@ -36,44 +38,16 @@ function decorate(o) {
   });
 }
 
-/** 本人今天在本单未离场的到场时间（旧服务端兜底 onSiteSince） */
-function mySince(o) {
-  return o.myOnSiteSince !== undefined ? o.myOnSiteSince : o.onSiteSince;
+/** 分钟 → '3 小时 42 分' / '42 分' */
+function durText(min) {
+  const m = Math.max(0, Math.floor(min || 0));
+  const h = Math.floor(m / 60);
+  return (h ? h + ' 小时 ' : '') + (m % 60) + ' 分';
 }
 
-function holdItem(o) {
-  const holdText = enums.holdTextOf(o);
-  return Object.assign(decorate(o), { holdLine: '暂停' + (holdText ? ' · ' + holdText : '搁置') });
-}
-
-/** 当前工单 4 段进度 */
-function buildSteps(o) {
-  const onsite = o.serviceType === 'Onsite';
-  const arrived = onsite ? !!o.lastArriveTime : true;
-  const hold = o.status === 'OnHold';
-  return [
-    { key: 'claim', label: '已认领', sub: format.formatMonthDay(o.claimedAt), state: 'done' },
-    {
-      key: 'arrive',
-      label: onsite ? '已到场' : (o.serviceType === 'Factory' ? '已到厂' : '已开始'),
-      sub: onsite ? (o.lastArriveTime ? (format.isToday(o.lastArriveTime) ? format.formatHm(o.lastArriveTime) : format.formatMonthDay(o.lastArriveTime)) : '待打卡') : '',
-      state: arrived ? 'done' : 'todo'
-    },
-    { key: 'doing', label: hold ? '暂停搁置' : '处理中', sub: enums.label(enums.SERVICE_TYPE, o.serviceType), state: 'current' },
-    { key: 'check', label: '待验收', sub: '提交完工后', state: 'todo' }
-  ].map((s, i, arr) => Object.assign(s, {
-    // 连接线：本段与下一段都已完成为黑色
-    line: i < arr.length - 1 ? (s.state === 'done' && arr[i + 1].state === 'done' ? 'on' : 'off') : ''
-  }));
-}
-
-function upcomingItem(o) {
-  const t = format.parseTime(o.appointmentTime);
-  return Object.assign(decorate(o), {
-    weekText: t ? format.weekday(t) : '待约',
-    dayText: t ? String(t.getDate()) : '—',
-    apptText: t ? format.formatHm(t) + ' 预约' : '未预约'
-  });
+function hasLocation(o) {
+  return o.latitude !== null && o.latitude !== undefined && o.longitude !== null && o.longitude !== undefined
+    && !(Number(o.latitude) === 0 && Number(o.longitude) === 0);
 }
 
 /** 待我确认的转交：谁请我接手 · 设备，原因 */
@@ -88,20 +62,90 @@ function transferItem(o) {
   };
 }
 
-function hallItem(o) {
-  return Object.assign(decorate(o), {
-    meta: [o.symptom, o.region, format.timeAgo(o.createdAt)].filter(Boolean).join(' · ')
+/**
+ * 四步进度。started = 工单是否已开始处理（处理中 = true，待启动 = false）
+ * 返回 { pct, no, line, steps:[{no, state:'ok'|'act'|'nx', prefix, text}] }
+ */
+function buildProgress(o, started) {
+  const onsite = o.serviceType === 'Onsite';
+  const doingText = onsite ? '现场处理' : (o.serviceType === 'Factory' ? '返厂处理' : '远程处理');
+  const startText = onsite ? '到场打卡' : '开始处理';
+  const arrived = started && (onsite ? !!o.lastArriveTime : true);
+  let arriveAt = '';
+  if (arrived && onsite) {
+    arriveAt = ' ' + (format.isToday(o.lastArriveTime) ? format.formatHm(o.lastArriveTime) : format.formatMonthDay(o.lastArriveTime));
+  }
+  const steps = [
+    { state: 'ok', text: '认领工单' },
+    { state: arrived ? 'ok' : 'act', text: startText + arriveAt },
+    { state: arrived ? 'act' : 'nx', text: doingText },
+    { state: 'nx', text: '提交完工' }
+  ];
+  let firstNext = true;
+  steps.forEach((s, i) => {
+    s.no = i + 1;
+    if (s.state === 'ok') s.prefix = '已完成：';
+    else if (s.state === 'act') s.prefix = arrived ? '进行中：' : '现在要做：';
+    else { s.prefix = firstNext ? '下一步：' : '之后：'; firstNext = false; }
   });
+  const act = steps.filter((s) => s.state === 'act')[0];
+  return {
+    pct: arrived ? 68 : 25,
+    no: act.no,
+    line: '第 ' + act.no + ' 步 · ' + (arrived ? '' : '现在要做：') + act.text.trim(),
+    steps: steps
+  };
 }
 
-function doneItem(o) {
-  const closed = o.status === 'Closed';
-  const when = closed ? format.formatMonthDay(o.closedAt) + '闭环' : format.formatMonthDay(o.submittedAt) + '提交';
-  const parts = [when];
-  // v1.1：显示本人工时（myMinutes）；旧服务端兜底 totalMinutes
-  if (o.serviceType === 'Onsite') parts.push('现场 ' + format.formatDuration((o.myMinutes !== null && o.myMinutes !== undefined ? o.myMinutes : o.totalMinutes) || 0));
-  else parts.push(enums.label(enums.SERVICE_TYPE, o.serviceType));
-  return Object.assign({}, o, { meta: parts.join(' · ') });
+function ticksOf(pct) {
+  const on = Math.round(TICKS * pct / 100);
+  const list = [];
+  for (let i = 0; i < TICKS; i++) list.push(i < on);
+  return list;
+}
+
+/** 列表每行第三格：按状态显示最有用的那一项 */
+function thirdOf(o) {
+  const since = mySince(o);
+  switch (o.status) {
+    case 'Accepted':
+      return { k: '预约', v: o.appointmentTime ? format.formatDateTimeShort(o.appointmentTime) : '待预约' };
+    case 'InProgress':
+      if (since) return { k: '现场', v: '今天 ' + format.formatHm(since) + ' 到场' };
+      if (o.serviceType === 'Factory' && o.factoryText) return { k: '返厂', v: o.factoryText };
+      break;
+    case 'OnHold':
+      return { k: '暂停原因', v: enums.holdTextOf(o) || '搁置，等待恢复' };
+    case 'Submitted':
+      if (o.submittedAt) return { k: '提交完工', v: format.formatMonthDay(o.submittedAt) };
+      break;
+    case 'Closed':
+      if (o.closedAt) return { k: '闭环', v: format.formatMonthDay(o.closedAt) };
+      break;
+    default:
+  }
+  return { k: '服务方式', v: enums.label(enums.SERVICE_TYPE, o.serviceType, '—'), chip: true };
+}
+
+function toRow(o) {
+  const former = o.myRole === 'Former';
+  const third = thirdOf(o);
+  const tags = [];
+  if (o.myRole === 'Assistant') tags.push('协助');
+  if (former) tags.push(o.myExitText || '已退出');
+  if (o.pendingTransfer && o.myRole === 'Lead') tags.push('转交待确认');
+  return {
+    id: o.id,
+    orderNo: o.orderNo,
+    customerName: o.customerName,
+    status: o.status,
+    tags: tags,
+    device: [o.deviceText, o.symptom].filter(Boolean).join(' · ') || '—',
+    k3: third.k,
+    v3: third.v,
+    chip3: !!third.chip,
+    text: [o.orderNo, o.customerName, o.deviceText, o.symptom, o.projectNo].filter(Boolean).join(' ').toLowerCase()
+  };
 }
 
 Component(subscribe.bindTaps({
@@ -111,31 +155,34 @@ Component(subscribe.bindTaps({
     status: 'loading', // loading | ok | error
     errorText: '',
     state: '',
-    clockSrc: '',
-    clockHm: '0:00',
-    clockSs: '',
-    running: false,
-    heroLines: [],
     transfersToMe: [],
-    current: null,
+    // 状态卡
+    card: null, // { mode, title, sub, id, onSiteNow, onsite, factory, assist, canNavigate, hasPhone }
+    pct: 0,
+    ticks: [],
+    stepLine: '',
     steps: [],
-    currentOnsite: false,
-    currentOnSite: false,
-    next: null,
-    upcoming: [],
-    hall: { count: 0, urgentCount: 0, items: [] },
-    idleDesc: '',
-    onHold: [],
-    recentDone: [],
-    monthText: '0:00'
+    open: false, // 进度默认折叠
+    hall: { count: 0, urgentCount: 0 },
+    hallText: '',
+    // 列表
+    groups: GROUPS.map((g) => Object.assign({ count: 0 }, g)),
+    group: 'doing',
+    kind: '',
+    kindLabel: '筛选',
+    keyword: '',
+    rows: [],
+    listReady: false,
+    listError: ''
   },
 
   lifetimes: {
+    attached() { this._seq = 0; this._all = []; },
     detached() { this.stopTimer(); }
   },
 
   pageLifetimes: {
-    show() { if (this._today) this.startTimer(); },
+    show() { if (this._since) this.startTimer(); },
     hide() { this.stopTimer(); }
   },
 
@@ -144,77 +191,97 @@ Component(subscribe.bindTaps({
     refresh() {
       const first = this.data.status !== 'ok';
       if (first) this.setData({ status: 'loading', errorText: '' });
-      return api.home.engineer({ silent: true }).then((d) => {
+      const home = api.home.engineer({ silent: true }).then((d) => {
         this.apply(d || {});
       }).catch((err) => {
         const msg = (err && err.message) || '加载失败，请稍后重试';
         if (first) this.setData({ status: 'error', errorText: msg });
         else wx.showToast({ title: msg, icon: 'none' });
       });
+      return Promise.all([home, this.loadList()]);
     },
 
     apply(d) {
       const today = d.today || {};
       if (today.serverTime) format.syncServerTime(today.serverTime);
-      this._today = today;
 
       const state = d.state || 'idle';
-      const hall = d.hall || { count: 0, urgentCount: 0, items: [] };
-      const current = d.current ? decorate(d.current) : null;
-      const next = d.next ? Object.assign(decorate(d.next), {
-        apptText: d.next.appointmentTime ? format.formatDateTimeShort(d.next.appointmentTime) : '未预约',
-        phoneText: format.formatPhone(d.next.contactPhone),
-        hasLocation: d.next.latitude !== null && d.next.latitude !== undefined && d.next.longitude !== null && d.next.longitude !== undefined && !(d.next.latitude === 0 && d.next.longitude === 0)
-      }) : null;
+      const hall = d.hall || {};
+      const count = hall.count || 0;
+      const urgent = hall.urgentCount || 0;
+      this._current = d.current ? decorate(d.current) : null;
+      this._next = d.next ? decorate(d.next) : null;
 
-      // 后续安排：working 时含 next；再加 upcoming
-      let upcoming = (d.upcoming || []).slice();
-      if (state === 'working' && d.next) upcoming.unshift(d.next);
-      upcoming = upcoming.map(upcomingItem);
-
-      let idleDesc = '';
-      if (hall.count > 0) {
-        idleDesc = '工单大厅有 ' + hall.count + ' 张待认领工单' + (hall.urgentCount > 0 ? '，其中 ' + hall.urgentCount + ' 张紧急' : '') + '。客户直接联系的需求，可自行新建工单。';
-      } else {
-        idleDesc = '工单大厅暂无待认领工单。客户直接联系的需求，可自行新建工单。';
-      }
-
-      this._todayAppts = this.countTodayAppointments(d);
-      this.setData({
+      const patch = {
         status: 'ok',
         state: state,
         transfersToMe: (d.transfersToMe || []).map(transferItem),
-        current: current,
-        steps: current ? buildSteps(current) : [],
-        currentOnsite: !!current && current.serviceType === 'Onsite',
-        currentOnSite: !!current && !!mySince(current),
-        next: next,
-        upcoming: upcoming,
-        hall: { count: hall.count || 0, urgentCount: hall.urgentCount || 0, items: (hall.items || []).map(hallItem) },
-        idleDesc: idleDesc,
-        onHold: (d.onHold || []).map(holdItem),
-        recentDone: (d.recentDone || []).map(doneItem),
-        monthText: format.formatDuration(d.monthMinutes || 0)
-      });
+        hall: { count: count, urgentCount: urgent },
+        hallText: count > 0 ? '工单大厅有 ' + count + ' 张待认领' + (urgent > 0 ? '，其中 ' + urgent + ' 张紧急' : '') : ''
+      };
 
+      const c = this._current;
+      const n = this._next;
+      this._since = null;
+      if (state === 'working' && c) {
+        const since = mySince(c);
+        this._since = since || null;
+        let title = '';
+        if (c.onsite) title = since ? '你正在客户现场' : (c.lastArriveTime ? '已离场 · 工单处理中' : '处理中 · 还没到场');
+        else title = c.factory ? '返厂处理中' : '远程处理中';
+        const p = buildProgress(c, true);
+        Object.assign(patch, {
+          card: {
+            mode: 'working', id: c.id, title: title, sub: this.workingSub(c),
+            onsite: c.onsite, factory: c.factory, assist: c.assist, onSiteNow: !!since
+          },
+          pct: p.pct, ticks: ticksOf(p.pct), stepLine: p.line, steps: p.steps
+        });
+      } else if (state === 'next' && n) {
+        const p = buildProgress(n, false);
+        Object.assign(patch, {
+          card: {
+            mode: 'next', id: n.id,
+            title: '下一单 · ' + (n.appointmentTime ? format.formatDateTimeShort(n.appointmentTime) : '还没预约'),
+            sub: [n.customerName, n.address].filter(Boolean).join(' · '),
+            onsite: n.onsite, factory: n.factory, assist: n.assist,
+            canNavigate: hasLocation(n), hasPhone: !!n.contactPhone
+          },
+          pct: p.pct, ticks: ticksOf(p.pct), stepLine: p.line, steps: p.steps
+        });
+      } else {
+        Object.assign(patch, {
+          card: {
+            mode: 'idle', title: '现在没有进行中的工单',
+            sub: count > 0 ? patch.hallText + '，可以去认领' : '工单大厅暂时没有待认领的工单；客户直接找你的，可以自己新建'
+          },
+          pct: 0, ticks: [], stepLine: '', steps: []
+        });
+      }
+      this.setData(patch);
       this.triggerEvent('meta', { user: d.user || null, tripDay: today.tripDay || 0 });
-      this._lastMinute = -1;
-      this.tick();
       this.startTimer();
     },
 
-    countTodayAppointments(d) {
-      const list = [];
-      if (d.next) list.push(d.next);
-      (d.upcoming || []).forEach((o) => list.push(o));
-      return list.filter((o) => o.appointmentTime && format.isToday(o.appointmentTime))
-        .sort((a, b) => format.parseTime(a.appointmentTime) - format.parseTime(b.appointmentTime));
+    /** 处理中那张卡的副标题：客户 · 已在现场多久 */
+    workingSub(c) {
+      const since = mySince(c);
+      const parts = [c.customerName];
+      if (since) parts.push('已 ' + durText(format.secondsBetween(since) / 60));
+      else if (c.deviceText) parts.push(c.deviceText);
+      return parts.filter(Boolean).join(' · ');
     },
 
-    /* ---------- 计时 ---------- */
+    /* ---------- 在现场时每半分钟刷新一次「已 x 小时 x 分」 ---------- */
     startTimer() {
       this.stopTimer();
-      this._timer = setInterval(() => this.tick(), 1000);
+      if (!this._since) return;
+      this._timer = setInterval(() => {
+        const c = this._current;
+        if (!c || !this.data.card || this.data.card.mode !== 'working') return;
+        const sub = this.workingSub(c);
+        if (sub !== this.data.card.sub) this.setData({ 'card.sub': sub });
+      }, 30000);
     },
 
     stopTimer() {
@@ -222,78 +289,77 @@ Component(subscribe.bindTaps({
       this._timer = null;
     },
 
-    tick() {
-      const today = this._today;
-      if (!today) return;
-      const now = format.now();
-      const running = !!today.running && !!today.runningSince;
-      const seconds = (today.closedMinutes || 0) * 60 + (running ? format.secondsBetween(today.runningSince) : 0);
-      const c = format.splitClock(seconds);
-      const patch = {};
-      if (c.hm !== this.data.clockHm) patch.clockHm = c.hm;
-      const ss = running ? c.ss : '';
-      if (ss !== this.data.clockSs) patch.clockSs = ss;
-      if (running !== this.data.running) patch.running = running;
-
-      const minute = now.getHours() * 60 + now.getMinutes();
-      if (minute !== this._lastMinute) {
-        this._lastMinute = minute;
-        patch.clockSrc = this.buildClock(now, running);
-        patch.heroLines = this.buildHero(running);
-      }
-      if (Object.keys(patch).length) this.setData(patch);
-    },
-
-    buildClock(now, running) {
-      const today = this._today || {};
-      const arcs = (today.entries || []).map((e) => ({
-        start: format.parseTime(e.arrive && e.arrive.time),
-        end: e.leave ? format.parseTime(e.leave.time) : null
-      })).filter((a) => a.start && (a.end || running));
-      let plan = null;
-      if (!arcs.length && this.data.state === 'next' && this._todayAppts && this._todayAppts.length) {
-        const s = format.parseTime(this._todayAppts[0].appointmentTime);
-        if (s && s.getTime() > now.getTime() - 2 * 3600000) plan = { start: s, end: new Date(s.getTime() + 2 * 3600000) };
-      }
-      return clock.build({
-        now: now,
-        arcs: arcs,
-        plan: plan,
-        marker: { start: format.parseTime(today.firstArriveTime), running: running }
+    /* ---------- 列表 ---------- */
+    loadList() {
+      const seq = ++this._seq;
+      return api.orders.mine(this.data.group, { silent: true }, this.data.kind || undefined).then((res) => {
+        if (seq !== this._seq) return;
+        const counts = (res && res.counts) || {};
+        this._all = ((res && res.items) || []).map(toRow);
+        this.setData({
+          listReady: true,
+          listError: '',
+          rows: this.filterRows(this.data.keyword),
+          groups: GROUPS.map((g) => Object.assign({ count: counts[g.key] || 0 }, g))
+        });
+      }).catch((err) => {
+        if (seq !== this._seq) return;
+        const msg = (err && err.message) || '加载失败';
+        if (this._all.length) this.setData({ listReady: true });
+        else this.setData({ listReady: true, listError: msg });
       });
     },
 
-    /** 大计时下方两行说明（dot: ring 黑圈 / red 红点 / gray 灰点 / ''） */
-    buildHero(running) {
-      const today = this._today || {};
-      const state = this.data.state;
-      const lines = [];
-      if (today.firstArriveTime) {
-        lines.push({ dot: 'ring', text: format.formatHm(today.firstArriveTime) + ' 到场' });
-        if (running) lines.push({ dot: 'red', text: '现场计时中' });
-        else lines.push({ dot: '', text: '已离场，当前未计时', muted: true });
-        return lines;
-      }
-      if (state === 'working') {
-        const c = this.data.current;
-        lines.push({ dot: 'gray', text: c && c.serviceType !== 'Onsite' ? enums.label(enums.SERVICE_TYPE, c.serviceType) + '处理中' : '今日尚未到场' });
-        lines.push({ dot: '', text: '本月已计 ' + this.data.monthText, muted: true });
-        return lines;
-      }
-      if (state === 'next') {
-        const appts = this._todayAppts || [];
-        if (appts.length) lines.push({ dot: 'gray', text: format.formatHm(appts[0].appointmentTime) + ' 预约 ' + appts.length + ' 单' });
-        else lines.push({ dot: 'gray', text: '今日暂无预约' });
-        lines.push({ dot: '', text: '到场打卡后开始计时', muted: true });
-        return lines;
-      }
-      lines.push({ dot: '', text: '今日暂无预约工单' });
-      lines.push({ dot: '', text: '本月已计 ', strong: this.data.monthText, muted: true });
-      return lines;
+    filterRows(keyword) {
+      const k = String(keyword || '').trim().toLowerCase();
+      if (!k) return this._all;
+      return this._all.filter((r) => r.text.indexOf(k) >= 0);
+    },
+
+    onGroup(e) {
+      const key = e.currentTarget.dataset.key;
+      if (!key || key === this.data.group) return;
+      this._all = [];
+      this.setData({ group: key, rows: [], listReady: false, listError: '' });
+      this.loadList();
+    },
+
+    onSearch(e) {
+      const v = e.detail.value || '';
+      this.setData({ keyword: v, rows: this.filterRows(v) });
+    },
+
+    onClearSearch() {
+      this.setData({ keyword: '', rows: this.filterRows('') });
+    },
+
+    /** 筛选：维修工单 / 安装调试 */
+    onFilter() {
+      wx.showActionSheet({
+        itemList: KINDS.map((k) => k.label),
+        success: (r) => {
+          const k = KINDS[r.tapIndex];
+          if (!k || k.key === this.data.kind) return;
+          this._all = [];
+          this.setData({ kind: k.key, kindLabel: k.key ? k.label : '筛选', rows: [], listReady: false, listError: '' });
+          this.loadList();
+        },
+        fail: () => {}
+      });
+    },
+
+    onListRetry() {
+      this.setData({ listReady: false, listError: '' });
+      this.loadList();
     },
 
     /* ---------- 交互 ---------- */
     onRetry() { this.refresh(); },
+
+    /** 点进度那一行：展开 / 收起四步 */
+    onToggle() {
+      this.setData({ open: !this.data.open });
+    },
 
     toDetail(e) {
       const id = e.currentTarget.dataset.id;
@@ -308,7 +374,7 @@ Component(subscribe.bindTaps({
     toComplete(e) {
       const id = e.currentTarget.dataset.id;
       if (!id) return;
-      const c = this.data.current;
+      const c = this._current;
       // 有待确认的转交时不能提交完工：进详情页（那里可以撤回转交）并提示
       if (c && c.id === Number(id) && c.transferPending) {
         wx.navigateTo({ url: '/pages/order-detail/index?id=' + id });
@@ -324,18 +390,16 @@ Component(subscribe.bindTaps({
 
     toNew() { wx.navigateTo({ url: '/pages/order-new/index' }); },
 
-    toMyOrders() { wx.navigateTo({ url: '/pages/my-orders/index' }); },
-
     onCall() {
-      const n = this.data.next;
+      const n = this._next;
       const phone = n && String(n.contactPhone || '').replace(/\s/g, '');
       if (!phone) return;
       wx.makePhoneCall({ phoneNumber: phone, fail: () => {} });
     },
 
     onNavigate() {
-      const n = this.data.next;
-      if (!n || !n.hasLocation) {
+      const n = this._next;
+      if (!n || !hasLocation(n)) {
         wx.showToast({ title: '该工单没有客户坐标', icon: 'none' });
         return;
       }

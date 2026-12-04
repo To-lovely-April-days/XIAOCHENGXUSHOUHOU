@@ -1,1 +1,4 @@
-<text wx:if="{{label}}" class="status-tag {{size === 'sm' ? 'sm' : ''}}" style="background: {{bg}}; color: {{fg}};">{{label}}</text>
+<view wx:if="{{label}}" class="status-tag {{size === 'sm' ? 'sm' : ''}}" style="background: {{bg}}; color: {{fg}};">
+  <image wx:if="{{src}}" class="status-ic" src="{{src}}" />
+  <text>{{label}}</text>
+</view>

@@ -1,6 +1,7 @@
 /* pages/home：页头（原型 header 56px，头像 36px） */
 .head { display: flex; align-items: center; box-sizing: border-box; }
-.head-user { display: flex; align-items: center; gap: 20rpx; min-height: 88rpx; min-width: 0; }
+.head-user { flex: 1; display: flex; align-items: center; gap: 20rpx; min-height: 88rpx; min-width: 0; }
+.head-add { flex-shrink: 0; width: 68rpx; height: 68rpx; margin: 0 16rpx 0 12rpx; border-radius: 18rpx; background: #5B77F0; display: flex; align-items: center; justify-content: center; }
 .head-hover { opacity: 0.7; }
 .head-avatar { display: flex; border-radius: 50%; box-shadow: 0 0 0 4rpx #FFFFFF; flex-shrink: 0; }
 .head-text { min-width: 0; }
