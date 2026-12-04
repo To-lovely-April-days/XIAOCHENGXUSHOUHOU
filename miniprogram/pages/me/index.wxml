@@ -34,8 +34,15 @@
 
     <view class="gt">设置</view>
     <view class="ban g">
-      <view wx:if="{{subShow}}" class="mi" hover-class="menu-hover" bindtap="goNotices">
+      <view class="mi" hover-class="menu-hover" bindtap="goInbox">
         <ui-icon name="bell" color="#1D1D1F" size="20" />
+        <text class="mi-t">通知</text>
+        <text wx:if="{{inboxUnread > 0}}" class="menu-badge">{{inboxUnread}}</text>
+        <text wx:else class="mi-x">没有新通知</text>
+        <ui-icon name="right" color="#8A8A8E" size="16" />
+      </view>
+      <view wx:if="{{subShow}}" class="mi" hover-class="menu-hover" bindtap="goNotices">
+        <ui-icon name="sliders" color="#1D1D1F" size="20" />
         <text class="mi-t">提醒设置</text>
         <text class="mi-x">{{subText}}</text>
         <ui-icon name="right" color="#8A8A8E" size="16" />

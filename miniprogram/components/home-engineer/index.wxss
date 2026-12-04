@@ -58,6 +58,7 @@
 .inp-ph { color: #8A8A8E; }
 .inp-x { width: 56rpx; height: 72rpx; margin-right: -16rpx; display: flex; align-items: center; justify-content: center; }
 .fbtn { flex-shrink: 0; height: 72rpx; padding: 0 24rpx; border-radius: 18rpx; box-shadow: inset 0 0 0 2rpx #DCDCE0; display: flex; align-items: center; gap: 12rpx; font-size: 28rpx; font-weight: 600; color: #1D1D1F; }
+.newb { flex-shrink: 0; height: 72rpx; padding: 0 24rpx; border-radius: 18rpx; background: var(--ac); color: #FFFFFF; display: flex; align-items: center; gap: 8rpx; font-size: 28rpx; font-weight: 600; }
 .fbtn.on { box-shadow: inset 0 0 0 3rpx var(--ac); background: var(--acs); color: #3D56C4; }
 
 /* ---------- 工单行 ---------- */

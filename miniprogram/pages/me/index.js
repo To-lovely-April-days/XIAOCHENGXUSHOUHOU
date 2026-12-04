@@ -34,6 +34,7 @@ Page({
     error: '',
     stats: [],
     statsTitle: '',
+    inboxUnread: 0, // v2.6 没看过的通知条数
     uploading: false,
     subShow: false, // 「工单提醒」一行：后端启用订阅消息时才显示
     subText: '',    // 已开启 / 未开启 / 已关闭
@@ -58,6 +59,7 @@ Page({
       tabbar.setTabSelected(this, 'me');
       this.applyUser(user);
       subscribe.refresh().then(() => this.applySubscribe());
+      this.loadInbox();
       return this.load();
     }).catch((err) => {
       if (auth.isLoadFailed(err) && !this.data.user) this.setData({ error: err.message || '网络异常，请重试' });
@@ -185,6 +187,23 @@ Page({
   },
 
   /** v2.2 提醒设置：微信授权 + 选择要打开哪些提醒 */
+  /** v2.6 没看过的通知条数（服务器没更新时接口失败：当作 0） */
+  loadInbox() {
+    api.me.inboxUnread({ silent: true }).then((d) => {
+      const n = (d && d.unread) || 0;
+      const g = getApp().globalData || {};
+      g.inboxUnread = n;
+      g.inboxAt = Date.now();
+      if (n !== this.data.inboxUnread) this.setData({ inboxUnread: n });
+      const bar = typeof this.getTabBar === 'function' && this.getTabBar();
+      if (bar) bar.setData({ meDot: n > 0 });
+    }).catch(() => {});
+  },
+
+  goInbox() {
+    wx.navigateTo({ url: '/pages/inbox/index' });
+  },
+
   goNotices() {
     wx.navigateTo({ url: '/pages/notices/index' });
   },

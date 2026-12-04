@@ -20,3 +20,5 @@
 }
 .center-icon { width: 52rpx; height: 52rpx; }
 .label-center { font-weight: 700; }
+.icon-box { position: relative; width: 48rpx; height: 48rpx; }
+.tab-dot { position: absolute; top: -4rpx; right: -8rpx; width: 18rpx; height: 18rpx; border-radius: 50%; background: #E5484D; border: 4rpx solid #FFFFFF; box-sizing: border-box; }

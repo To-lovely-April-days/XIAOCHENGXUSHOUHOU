@@ -1,5 +1,5 @@
 /**
- * 提醒（v2.6，首页铃铛点进来）。GET /api/me/inbox：最近 50 条站内提醒；打开页面后全部标成已读。
+ * 通知（v2.6，从「我的 → 通知」进来）。GET /api/me/inbox：最近 50 条站内提醒；打开页面后全部标成已读。
  * 每条 = 一次工单动作给我的提醒（指派、转交、申请结果、待验收……），点了进对应的工单。
  */
 const api = require('../../api/index.js');
@@ -48,6 +48,9 @@ Page({
       this.setData({ ready: true, error: '', rows: items.map(toRow) });
       // 看过了：全部标成已读（这次进来还能看到哪些是新的，下次进来蓝点就没了）
       if (d && d.unread > 0) api.me.inboxRead({ silent: true }).catch(() => {});
+      const g = getApp().globalData || {};
+      g.inboxUnread = 0;
+      g.inboxAt = Date.now();
     }).catch((err) => {
       this.setData({ ready: true, error: (err && err.message) || '加载失败' });
     });

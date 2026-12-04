@@ -6,6 +6,7 @@
  */
 const icons = require('../utils/icons.js');
 const subscribe = require('../utils/subscribe.js');
+const api = require('../api/index.js');
 
 const ON = '#5B77F0'; // v2.6：选中统一成蓝色
 const OFF = '#8A8A8E';
@@ -41,6 +42,7 @@ Component(subscribe.bindTaps({
     role: '',
     items: [],
     selected: '',
+    meDot: false, // v2.6 有没看过的通知时，「我的」图标右上角有红点
     hidden: false
   },
   lifetimes: {
@@ -51,6 +53,7 @@ Component(subscribe.bindTaps({
   pageLifetimes: {
     show() {
       this.refresh();
+      this.loadUnread();
     }
   },
   methods: {
@@ -61,6 +64,28 @@ Component(subscribe.bindTaps({
       const role = (user && user.role) || '';
       if (role === this.data.role && this.data.items.length) return;
       this.setData({ role: role, items: buildItems(role) });
+    },
+
+    /**
+     * 没看过的通知条数（结果记在 globalData.inboxUnread，20 秒内不重复问服务器）。
+     * 服务器还没更新到带通知的版本时接口会失败：不提示，只是不显示红点。
+     */
+    loadUnread() {
+      const app = getApp();
+      const g = (app && app.globalData) || {};
+      if (!g.user) return;
+      const apply = () => {
+        const dot = (g.inboxUnread || 0) > 0;
+        if (dot !== this.data.meDot) this.setData({ meDot: dot });
+      };
+      apply();
+      const now = Date.now();
+      if (g.inboxAt && now - g.inboxAt < 20000) return;
+      g.inboxAt = now;
+      api.me.inboxUnread({ silent: true }).then((d) => {
+        g.inboxUnread = (d && d.unread) || 0;
+        apply();
+      }).catch(() => {});
     },
 
     onTap(e) {
