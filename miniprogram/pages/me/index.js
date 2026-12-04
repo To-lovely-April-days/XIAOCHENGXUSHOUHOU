@@ -27,6 +27,16 @@ Page({
     navBarHeight: 44,
     user: null,
     roleName: '',
+    isAssistant: false,
+    phoneText: '',
+    perms: [
+      { ok: true, text: '审批注册申请，给新人定岗位和部门' },
+      { ok: true, text: '看人员名单，改岗位、部门，停用账号' },
+      { ok: true, text: '看所有人的工时，导出 Excel' },
+      { ok: false, text: '看工单、指派、定价' },
+      { ok: false, text: '补录缺卡' },
+      { ok: false, text: '登录电脑后台' }
+    ],
     subline: '',
     isEngineer: false,
     loaded: false,
@@ -77,6 +87,9 @@ Page({
     this.setData({
       user: u,
       roleName: u.roleName || enums.label(enums.ROLE, u.role),
+      // v2.25 总经理助理的「我的」另有一套样子
+      isAssistant: u.role === 'Assistant',
+      phoneText: phone,
       subline: [u.department, phone].filter(Boolean).join(' · '),
       isEngineer: u.role === 'Engineer',
       canApprove: !!u.canApprove

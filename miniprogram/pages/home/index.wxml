@@ -36,6 +36,7 @@
   <home-sales pin-top="{{statusBarHeight + navBarHeight}}" wx:elif="{{role === 'Sales'}}" id="home-child" />
   <home-supervisor pin-top="{{statusBarHeight + navBarHeight}}" wx:elif="{{role === 'Supervisor'}}" id="home-child" bind:meta="onMeta" />
   <home-boss pin-top="{{statusBarHeight + navBarHeight}}" wx:elif="{{role === 'Boss'}}" id="home-child" bind:meta="onMeta" />
+  <home-assistant pin-top="{{statusBarHeight + navBarHeight}}" wx:elif="{{role === 'Assistant'}}" id="home-child" />
   <view wx:elif="{{user}}" class="state">当前账号角色暂不支持，请联系售后主管</view>
   <empty wx:elif="{{loadError}}" text="{{loadError}}">
     <view class="btn-secondary btn-sm" hover-class="btn-hover" bindtap="onRetry">重试</view>

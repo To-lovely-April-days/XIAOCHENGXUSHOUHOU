@@ -1,0 +1,47 @@
+<nav-bar title="{{name ? name + ' · ' + month + ' 月' : '工时明细'}}" />
+<view class="sh-page">
+  <view wx:if="{{status === 'loading'}}" class="az-state">加载中…</view>
+  <view wx:elif="{{status === 'error'}}" class="az-state">
+    <view>{{errorText}}</view>
+    <view class="sh-retry" hover-class="az-btn-hover" bindtap="onRetry" aria-role="button">重试</view>
+  </view>
+
+  <block wx:else>
+    <!-- 小结：大数字 + 每天一根小柱子 + 一行四个数 -->
+    <view class="sh-sum" aria-label="{{year}} 年 {{month}} 月现场 {{total}} 小时，出差 {{sum.trip}} 天，工单 {{sum.orders}} 张，补录 {{sum.supplement}} 次，缺卡 {{sum.missing}} 次">
+      <view class="sh-top">
+        <view>
+          <view class="sh-lb">本月现场</view>
+          <view class="sh-big az-num">{{total}}<text class="sh-unit">h</text></view>
+        </view>
+        <view class="sh-bars">
+          <view wx:for="{{bars}}" wx:key="d" class="sh-bar {{item.cls}}" style="height: {{item.h}}rpx;"></view>
+        </view>
+      </view>
+      <view class="sh-ft">
+        <view class="sh-ft-i"><text class="sh-ft-n az-num">{{sum.trip}}</text>天出差</view>
+        <view class="sh-ft-i"><text class="sh-ft-n az-num">{{sum.orders}}</text>张工单</view>
+        <view class="sh-ft-i"><text class="sh-ft-n az-num">{{sum.supplement}}</text>次补录</view>
+        <view class="sh-ft-i {{sum.missing ? 'is-red' : ''}}"><text class="sh-ft-n az-num">{{sum.missing}}</text>次缺卡</view>
+      </view>
+    </view>
+
+    <view wx:if="{{!days.length}}" class="az-state">这个月没有到场记录。</view>
+    <view wx:else class="az-box sh-list">
+      <block wx:for="{{days}}" wx:for-item="day" wx:for-index="di" wx:key="date">
+        <view wx:for="{{day.entries}}" wx:key="key" class="sh-row {{di === 0 && index === 0 ? 'is-first' : ''}}">
+          <view class="sh-dt">
+            <block wx:if="{{index === 0}}"><view class="sh-dd az-num">{{day.dd}}</view>{{day.week}}</block>
+          </view>
+          <view class="az-grow">
+            <view class="sh-a">{{item.customer}}</view>
+            <view class="sh-b az-num">{{item.arrive}} – <text wx:if="{{item.missing}}" class="sh-miss">没打离场卡</text><text wx:elif="{{item.running}}">还在现场</text><text wx:else>{{item.leave}}</text><text wx:if="{{item.supplement}}">（主管补录）</text></view>
+            <view wx:if="{{item.supplement && item.reason}}" class="sh-b">补录原因：{{item.reason}}</view>
+          </view>
+          <text class="sh-h az-num {{item.missing ? 'is-red' : ''}}">{{item.hours}}</text>
+        </view>
+      </block>
+    </view>
+    <view class="az-note">这里只能看。缺卡要售后主管补录后才会计入工时。</view>
+  </block>
+</view>

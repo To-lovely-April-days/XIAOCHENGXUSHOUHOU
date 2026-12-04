@@ -1,0 +1,101 @@
+<!-- 总经理助理：所有人的工时 + 导出（v2.25） -->
+<view class="hx">
+  <view class="hx-pin" style="top: {{pinTop}}px;">
+    <view class="hx-mo">
+      <view class="hx-arrow" hover-class="az-btn-hover" bindtap="onPrev" aria-role="button" aria-label="上个月"><ui-icon name="arrow-left" color="#1D1D1F" size="16" /></view>
+      <text class="hx-month az-num">{{year}} 年 {{month}} 月</text>
+      <view class="hx-arrow {{canNext ? '' : 'is-off'}}" hover-class="az-btn-hover" bindtap="onNext" aria-role="button" aria-label="下个月"><ui-icon name="right" color="{{canNext ? '#1D1D1F' : '#C7C7CC'}}" size="16" /></view>
+      <view class="hx-ex" hover-class="az-btn-hover" bindtap="onExportOpen" aria-role="button"><ui-icon name="send" color="#FFFFFF" size="15" />导出</view>
+    </view>
+    <view class="hx-sum">
+      <view class="hx-sum-i">现场总工时<view class="hx-sum-v az-num">{{sum.hours}}</view></view>
+      <view class="hx-sum-i">出差<view class="hx-sum-v az-num">{{sum.trip}} 天</view></view>
+      <view class="hx-sum-i">补录<view class="hx-sum-v az-num">{{sum.supplement}}</view></view>
+      <view class="hx-sum-i">缺卡<view class="hx-sum-v az-num {{sum.missing ? 'is-red' : ''}}">{{sum.missing}}</view></view>
+    </view>
+  </view>
+
+  <view wx:if="{{status === 'loading'}}" class="az-state">加载中…</view>
+  <view wx:elif="{{status === 'error'}}" class="az-state">
+    <view>{{errorText}}</view>
+    <view class="hx-retry" hover-class="az-btn-hover" bindtap="onRetry" aria-role="button">重试</view>
+  </view>
+  <view wx:elif="{{!rows.length}}" class="az-state">这个月没有工程师的打卡记录。</view>
+  <block wx:else>
+    <view wx:for="{{rows}}" wx:key="id" class="az-card" hover-class="az-card-hover" data-index="{{index}}" bindtap="onRow" aria-role="button">
+      <view class="az-card-hd">
+        <avatar user="{{item.user}}" size="40" />
+        <view class="az-grow">
+          <view class="az-nm">{{item.name}}</view>
+          <view class="az-sub">点进去看每天的明细</view>
+        </view>
+        <view class="hx-h"><view class="hx-h-v az-num">{{item.hours}}</view>本月现场</view>
+      </view>
+      <view class="az-band {{item.bandClass}}">{{item.band}}</view>
+      <view class="az-kv is-first">
+        <view class="az-kv-i">出差<view class="az-kv-v az-num">{{item.tripDays}} 天</view></view>
+        <view class="az-kv-i">工单<view class="az-kv-v az-num">{{item.orderCount}} 张</view></view>
+        <view class="az-kv-i">补录<view class="az-kv-v az-num">{{item.supplement}}</view></view>
+        <view class="az-kv-i">缺卡<view class="az-kv-v az-num {{item.missing ? 'is-red' : ''}}">{{item.missing}}</view></view>
+      </view>
+    </view>
+    <view class="az-note hx-tail">这里只能看。缺卡要售后主管补录后才会计入工时。</view>
+  </block>
+
+  <!-- 导出：选内容 -->
+  <block wx:if="{{sheet === 'pick'}}">
+    <view class="az-mask" bindtap="onSheetClose" catchtouchmove="noop"></view>
+    <view class="az-sheet" catchtap="noop">
+      <view class="az-sheet-tt">导出数据<view class="az-sheet-x" bindtap="onSheetClose" aria-role="button" aria-label="关闭"><ui-icon name="close" color="#1D1D1F" size="20" /></view></view>
+      <view class="az-sheet-lb">导出什么</view>
+      <view class="az-sheet-box">
+        <view class="az-ck" data-key="hours" bindtap="onKind" aria-role="radio" aria-checked="{{kind === 'hours'}}">
+          <view class="az-ck-box is-round {{kind === 'hours' ? 'is-on' : ''}}"></view>
+          <view>工时表<text class="az-ck-sub">汇总、每日统计、按客户、异常，加原始打卡明细</text></view>
+        </view>
+        <view class="az-ck" data-key="orders" bindtap="onKind" aria-role="radio" aria-checked="{{kind === 'orders'}}">
+          <view class="az-ck-box is-round {{kind === 'orders' ? 'is-on' : ''}}"></view>
+          <view>工单台账<text class="az-ck-sub">总览、按工程师、按建单人、按客户、收费明细，加原始台账</text></view>
+        </view>
+      </view>
+      <view class="az-sheet-lb">月份</view>
+      <view class="az-field"><text class="az-grow az-num">{{year}} 年 {{month}} 月</text><text class="hx-hint">{{kind === 'orders' ? '按建单日期' : '在上一页切换月份'}}</text></view>
+      <block wx:if="{{kind === 'hours' && rows.length}}">
+        <view class="az-sheet-lb">谁的</view>
+        <view class="az-sheet-box">
+          <view class="az-ck hx-ck-ln" bindtap="onAllPeople" aria-role="checkbox" aria-checked="{{allPeople}}">
+            <view class="az-ck-box {{allPeople ? 'is-on' : ''}}"><ui-icon wx:if="{{allPeople}}" name="check" color="#FFFFFF" size="14" /></view>全部工程师
+          </view>
+          <view wx:for="{{rows}}" wx:key="id" class="az-ck" data-id="{{item.id}}" bindtap="onPickPerson" aria-role="checkbox" aria-checked="{{!!picked[item.id]}}">
+            <view class="az-ck-box {{picked[item.id] ? 'is-on' : ''}}"><ui-icon wx:if="{{picked[item.id]}}" name="check" color="#FFFFFF" size="14" /></view>{{item.name}}
+          </view>
+        </view>
+      </block>
+      <view wx:if="{{exportError}}" class="hx-err" role="alert">{{exportError}}</view>
+      <view class="az-sheet-bt">
+        <view class="az-btn is-plain" hover-class="az-btn-hover" bindtap="onSheetClose" aria-role="button">取消</view>
+        <view class="az-btn is-main {{exporting ? 'is-off' : ''}}" hover-class="az-btn-hover" bindtap="onExport" aria-role="button">{{exporting ? '正在生成…' : '生成 Excel'}}</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 导出：生成好了 -->
+  <block wx:if="{{sheet === 'done' && file}}">
+    <view class="az-mask" bindtap="onSheetClose" catchtouchmove="noop"></view>
+    <view class="az-sheet" catchtap="noop">
+      <view class="az-sheet-tt">已经生成<view class="az-sheet-x" bindtap="onSheetClose" aria-role="button" aria-label="关闭"><ui-icon name="close" color="#1D1D1F" size="20" /></view></view>
+      <view class="hx-file">
+        <view class="hx-xls">XLS</view>
+        <view class="az-grow">
+          <view class="hx-file-a">{{file.name}}</view>
+          <view class="hx-file-b">和电脑后台导出的是同一份<text wx:if="{{file.sizeText}}"> · {{file.sizeText}}</text></view>
+        </view>
+      </view>
+      <view class="hx-tip">手机上不能直接存到电脑。可以先打开看一眼，或者发到微信（比如发给「文件传输助手」），再在电脑微信里另存。</view>
+      <view class="az-sheet-bt">
+        <view class="az-btn is-plain" hover-class="az-btn-hover" bindtap="onOpenFile" aria-role="button">打开看看</view>
+        <view class="az-btn is-main" hover-class="az-btn-hover" bindtap="onShareFile" aria-role="button">发到微信</view>
+      </view>
+    </view>
+  </block>
+</view>

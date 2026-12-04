@@ -4,8 +4,36 @@
   <view class="head" style="height: {{navBarHeight}}px;"><text class="head-title">我的</text></view>
 
   <view class="sheet-body">
+    <!-- v2.25 总经理助理：和人员卡片一个样子，下面写清自己能做什么 -->
+    <block wx:if="{{isAssistant}}">
+      <view class="az-card me-az">
+        <view class="az-card-hd">
+          <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" hover-class="btn-hover" aria-label="更换头像">
+            <avatar user="{{user}}" size="44" />
+          </button>
+          <view class="az-grow">
+            <view class="az-nm">{{user ? user.name : ''}}</view>
+            <view class="az-sub az-num">{{phoneText}}</view>
+          </view>
+          <text class="az-rb is-Assistant">{{roleName}}</text>
+        </view>
+        <view class="az-band is-ok">账号在用 · 可以审批注册</view>
+        <view class="az-kv is-first">
+          <view class="az-kv-i">部门<view class="az-kv-v">{{user.department || '总经办'}}</view></view>
+          <view class="az-kv-i">岗位<view class="az-kv-v">{{roleName}}</view></view>
+        </view>
+      </view>
+      <view class="gt">我的权限</view>
+      <view class="ban g me-perm">
+        <view wx:for="{{perms}}" wx:key="text" class="me-perm-i {{item.ok ? '' : 'is-no'}}">
+          <view class="me-perm-ic"><ui-icon name="{{item.ok ? 'check' : 'close'}}" color="{{item.ok ? '#1E7A3C' : '#AEAEB2'}}" size="12" /></view>
+          <text>{{item.text}}</text>
+        </view>
+      </view>
+    </block>
+
     <!-- 资料卡：点头像换微信头像 -->
-    <view class="ban profile">
+    <view wx:else class="ban profile">
       <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" hover-class="btn-hover" aria-label="更换头像">
         <avatar user="{{user}}" size="56" />
       </button>
@@ -53,7 +81,7 @@
         <text class="mi-x">{{uploading ? '上传中' : '相册 / 拍照'}}</text>
         <ui-icon name="right" color="#8A8A8E" size="16" />
       </view>
-      <view wx:if="{{canApprove}}" class="mi" hover-class="menu-hover" bindtap="goApprovals">
+      <view wx:if="{{canApprove && !isAssistant}}" class="mi" hover-class="menu-hover" bindtap="goApprovals">
         <ui-icon name="user-add" color="#1D1D1F" size="20" />
         <text class="mi-t">注册审批</text>
         <text wx:if="{{pendingRegistrations > 0}}" class="menu-badge">{{pendingRegistrations}}</text>

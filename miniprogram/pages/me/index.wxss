@@ -1,3 +1,4 @@
+@import "/styles/asst.wxss";
 /* pages/me（v2.6 新样式：资料卡 + 一行一项） */
 /* 左右不留边；底部必须给自定义底部导航让出位置（写成 padding: 0 会把 .tabbar-space 的底部留白清掉，「退出登录」会被盖住） */
 .me { padding: 0 0 calc(var(--tabbar-height) + env(safe-area-inset-bottom)); }
@@ -33,3 +34,12 @@
 
 .foot-note { margin: 24rpx 4rpx 0; font-size: 24rpx; line-height: 38rpx; color: #8A8A8E; }
 .logout-btn { margin-top: 32rpx; height: 92rpx; border-radius: 20rpx; display: flex; align-items: center; justify-content: center; font-size: 30rpx; font-weight: 500; color: #B42323; background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #DCDCE0; }
+
+/* v2.25 总经理助理的「我的」 */
+.me-az { margin: 0 0 8rpx; }
+.me-az .avatar-btn { flex: none; }
+.me-perm { padding: 12rpx 28rpx; }
+.me-perm-i { display: flex; align-items: center; gap: 16rpx; padding: 12rpx 0; font-size: 26rpx; line-height: 38rpx; color: #3A3A3C; }
+.me-perm-i.is-no { color: #AEAEB2; }
+.me-perm-ic { flex: none; width: 36rpx; height: 36rpx; border-radius: 50%; background: #E6F6EA; display: flex; align-items: center; justify-content: center; }
+.me-perm-i.is-no .me-perm-ic { background: #F1F2F5; }

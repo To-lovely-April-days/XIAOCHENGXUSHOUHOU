@@ -1,0 +1,72 @@
+<nav-bar title="{{p ? p.name : '人员'}}" />
+<view class="st-page">
+  <view wx:if="{{status === 'loading'}}" class="az-state">加载中…</view>
+  <view wx:elif="{{status === 'gone'}}" class="az-state">没有找到这个人，可能已经被删除。</view>
+  <view wx:elif="{{status === 'error'}}" class="az-state">
+    <view>{{errorText}}</view>
+    <view class="st-retry" hover-class="az-btn-hover" bindtap="onRetry" aria-role="button">重试</view>
+  </view>
+
+  <block wx:else>
+    <view class="az-sec">账号信息</view>
+    <view class="az-box">
+      <view class="az-strip">
+        <avatar user="{{p.user}}" size="36" />
+        <view class="az-grow">
+          <view class="az-lb">姓名</view>
+          <view class="az-nm">{{p.name}}</view>
+        </view>
+        <text class="az-rb is-{{p.position}}">{{p.positionName}}</text>
+      </view>
+      <view class="az-kv is-first">
+        <view class="az-kv-i">手机号<view class="az-kv-v az-num">{{p.phone}}</view></view>
+        <view class="az-kv-i">加入时间<view class="az-kv-v az-num">{{p.joinText}}</view></view>
+      </view>
+    </view>
+
+    <view wx:if="{{!p.editable}}" class="az-note">{{p.lockText}}</view>
+
+    <view class="az-sec">岗位<text class="az-sec-n">（决定他能做什么）</text></view>
+    <view class="az-box">
+      <view wx:if="{{p.editable}}" class="az-chips">
+        <view wx:for="{{positions}}" wx:key="key" class="az-chip {{position === item.key ? 'is-on' : ''}}" data-key="{{item.key}}" bindtap="onPosition"
+              aria-role="radio" aria-checked="{{position === item.key}}">{{item.name}}</view>
+      </view>
+      <view wx:else class="az-chips"><view class="az-chip is-on">{{p.positionName}}</view></view>
+    </view>
+
+    <view class="az-sec">部门</view>
+    <view class="az-box">
+      <view class="az-chips">
+        <view wx:for="{{departments}}" wx:key="*this" class="az-chip {{department === item ? 'is-on' : (p.editable ? '' : 'is-off')}}" data-key="{{item}}" bindtap="onDepartment"
+              aria-role="radio" aria-checked="{{department === item}}">{{item}}</view>
+      </view>
+    </view>
+
+    <view class="az-sec">其他</view>
+    <view class="az-box">
+      <view class="az-sw is-first">
+        <view class="az-grow">
+          <view class="az-sw-a">注册审批权限</view>
+          <view class="az-sw-b">{{p.isAdmin ? '管理员自带，关不掉' : '打开后他也能审批别人的注册'}}</view>
+        </view>
+        <switch checked="{{canApprove}}" disabled="{{!p.editable}}" color="#5B77F0" bindchange="onCanApprove" aria-label="注册审批权限" />
+      </view>
+      <view class="az-sw">
+        <view class="az-grow">
+          <view class="az-sw-a">账号在用</view>
+          <view class="az-sw-b">关掉后他登录不了，工单记录都保留</view>
+        </view>
+        <switch checked="{{enabled}}" disabled="{{!p.editable}}" color="#5B77F0" bindchange="onEnabled" aria-label="账号在用" />
+      </view>
+    </view>
+
+    <view wx:if="{{p.editable}}" class="az-note">姓名和手机号在这里不能改；重置密码、给管理员权限，要到电脑后台。</view>
+    <view wx:if="{{formError}}" class="az-err" role="alert">{{formError}}</view>
+  </block>
+</view>
+
+<view wx:if="{{status === 'ok' && p.editable}}" class="az-foot">
+  <view class="az-btn is-plain" hover-class="az-btn-hover" bindtap="onCancel" aria-role="button">取消</view>
+  <view class="az-btn is-main {{dirty && !busy ? '' : 'is-off'}}" hover-class="az-btn-hover" bindtap="onSave" aria-role="button">保存</view>
+</view>

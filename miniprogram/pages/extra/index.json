@@ -3,5 +3,7 @@
   "navigationBarTitleText": "更多",
   "enablePullDownRefresh": true,
   "backgroundTextStyle": "dark",
-  "usingComponents": {}
+  "usingComponents": {
+    "staff-list": "/components/staff-list/index"
+  }
 }

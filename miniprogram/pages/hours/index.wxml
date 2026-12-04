@@ -4,12 +4,15 @@
   <view class="head" style="height: {{navBarHeight}}px;">
     <view>
       <view class="head-title">工时</view>
-      <view class="head-sub">只算到场到离场之间的时间</view>
+      <view class="head-sub">{{role === 'Assistant' ? '所有工程师 · 只看不改' : '只算到场到离场之间的时间'}}</view>
     </view>
   </view>
 
+  <!-- v2.25 总经理助理：所有人的工时 + 导出 -->
+  <hours-all wx:if="{{role === 'Assistant'}}" id="hours-all" pin-top="{{statusBarHeight + navBarHeight}}" />
+
   <!-- 非工程师 -->
-  <view wx:if="{{role && !isEngineer}}" class="sheet-body">
+  <view wx:elif="{{role && !isEngineer}}" class="sheet-body">
     <empty text="工时统计仅对售后工程师开放" desc="销售和主管可在工单详情中查看现场打卡与工时。">
       <view class="btn-secondary btn-sm" hover-class="btn-hover" bindtap="goHome">返回首页</view>
     </empty>

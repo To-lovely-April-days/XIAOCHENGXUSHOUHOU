@@ -28,7 +28,10 @@ const TABS = {
   // v2.18 总经理：首页叫「总览」；「统计」「客户」都在 pages/extra 里，用 mode 区分
   overview: { key: 'home', text: '总览', icon: 'home', path: '/pages/home/index' },
   bossStats: { key: 'extra-stats', mode: 'stats', text: '统计', icon: 'chart', path: '/pages/extra/index' },
-  bossCustomers: { key: 'extra-customers', mode: 'customers', text: '客户', icon: 'team', path: '/pages/extra/index' }
+  bossCustomers: { key: 'extra-customers', mode: 'customers', text: '客户', icon: 'team', path: '/pages/extra/index' },
+  // v2.25 总经理助理：审批（首页）/ 人员（pages/extra）/ 工时 / 我的
+  approve: { key: 'home', text: '审批', icon: 'user-add', nav2: true, path: '/pages/home/index' },
+  people: { key: 'extra', text: '人员', icon: 'team', path: '/pages/extra/index' }
 };
 
 const CENTER = {
@@ -37,7 +40,8 @@ const CENTER = {
 
 function decorate(t) {
   if (t.center) return Object.assign({}, t, { iconSrc: icons.get(t.icon, '#FFFFFF', 2.2) });
-  return Object.assign({}, t, { iconOn: icons.get(t.nav ? t.icon : t.icon + '-fill', ON), iconOff: icons.get(t.icon, OFF) });
+  // 没有实心版本的图标（user-add）选中时用同一个图标换成蓝色
+  return Object.assign({}, t, { iconOn: icons.get(t.nav || t.nav2 ? t.icon : t.icon + '-fill', ON), iconOff: icons.get(t.icon, OFF) });
 }
 
 /** 通知卡片显示用：底下那行字、那条线有多长 */
@@ -60,6 +64,8 @@ function buildItems(role) {
   if (!role) return [];
   // 总经理只看不操作，所以没有中间的新建
   if (role === 'Boss') return [TABS.overview, TABS.orders, TABS.bossStats, TABS.bossCustomers, TABS.me].map(decorate);
+  // 总经理助理不碰工单：只有四个
+  if (role === 'Assistant') return [TABS.approve, TABS.people, TABS.hours, TABS.me].map(decorate);
   const list = role === 'Engineer'
     ? [TABS.home, TABS.hall, CENTER.create, TABS.hours, TABS.me]
     : [TABS.home, TABS.orders, CENTER.create, role === 'Supervisor' ? TABS.stats : TABS.customers, TABS.me];

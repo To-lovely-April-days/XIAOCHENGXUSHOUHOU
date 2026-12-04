@@ -1,0 +1,4 @@
+@import "/styles/asst.wxss";
+page { background: var(--bg); }
+.st-page { padding-bottom: calc(200rpx + env(safe-area-inset-bottom)); }
+.st-retry { margin: 32rpx auto 0; width: 200rpx; height: 72rpx; border-radius: 20rpx; background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #DCDCE0; display: flex; align-items: center; justify-content: center; color: #1D1D1F; font-weight: 600; }

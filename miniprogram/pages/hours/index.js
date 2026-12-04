@@ -80,9 +80,16 @@ Page({
       const isEngineer = user.role === 'Engineer';
       this.setData({ role: user.role, isEngineer: isEngineer, loginError: '' });
       if (isEngineer) return this.loadAll();
+      if (user.role === 'Assistant') return this.refreshAll();
     }).catch((err) => {
       if (auth.isLoadFailed(err) && !this.data.role) this.setData({ loginError: err.message || '网络异常，请重试' });
     });
+  },
+
+  /** v2.25 总经理助理：内容在 components/hours-all */
+  refreshAll() {
+    const c = this.selectComponent('#hours-all');
+    return c && typeof c.refresh === 'function' ? Promise.resolve(c.refresh()).catch(() => {}) : Promise.resolve();
   },
 
   onLoginRetry() {
@@ -96,6 +103,10 @@ Page({
   onPullDownRefresh() {
     if (!this.data.role) {
       this.login().then(() => wx.stopPullDownRefresh(), () => wx.stopPullDownRefresh());
+      return;
+    }
+    if (this.data.role === 'Assistant') {
+      this.refreshAll().then(() => wx.stopPullDownRefresh(), () => wx.stopPullDownRefresh());
       return;
     }
     if (!this.data.isEngineer) {

@@ -147,7 +147,7 @@ Page({
     const boss = role === 'Boss';
     const g = getApp().globalData || {};
     const view = boss ? (g.extraMode === 'customers' ? 'customers' : 'stats')
-      : (role === 'Sales' ? 'customers' : (role === 'Supervisor' ? 'stats' : ''));
+      : (role === 'Sales' ? 'customers' : (role === 'Supervisor' ? 'stats' : (role === 'Assistant' ? 'people' : '')));
     tabbar.setTabSelected(this, boss ? 'extra-' + view : 'extra');
     const patch = { role: role, isBoss: boss, view: view, loginError: '' };
     if (boss !== this.data.isBoss) patch.tabs = boss ? BOSS_TABS : TABS;
@@ -168,6 +168,7 @@ Page({
       const view = this.applyView(user.role);
       if (view === 'customers') return this.loadCustomers();
       if (view === 'stats') return this.loadStats();
+      if (view === 'people') return this.loadPeople();
     }).catch((err) => {
       if (auth.isLoadFailed(err) && !this.data.role) this.setData({ loginError: err.message || '网络异常，请重试' });
     });
@@ -181,6 +182,12 @@ Page({
   onPullDownRefresh() {
     const done = () => wx.stopPullDownRefresh();
     Promise.resolve(this.login()).then(done, done);
+  },
+
+  /* ---------- 总经理助理：人员（v2.25，内容在 components/staff-list） ---------- */
+  loadPeople() {
+    const c = this.selectComponent('#staff');
+    return c && typeof c.refresh === 'function' ? Promise.resolve(c.refresh()).catch(() => {}) : Promise.resolve();
   },
 
   /* ---------- 销售：客户 ---------- */

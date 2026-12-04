@@ -1,0 +1,66 @@
+<!-- 总经理助理首页：注册审批列表（v2.25） -->
+<view class="ha">
+  <view class="ha-pin" style="top: {{pinTop}}px;">
+    <view class="az-tabs">
+      <view wx:for="{{tabs}}" wx:key="key" class="az-tab {{tab === item.key ? 'is-on' : ''}}" data-key="{{item.key}}" bindtap="onTab"
+            aria-role="tab" aria-selected="{{tab === item.key}}">
+        {{item.label}}<text wx:if="{{item.count}}" class="az-tab-n">({{item.count}})</text>
+      </view>
+    </view>
+    <view class="az-sort">
+      <view class="ha-sort" bindtap="onSort" aria-role="button">提交时间：<text class="az-sort-v">{{newest ? '最新在前' : '最早在前'}}</text><ui-icon name="down" color="#1D1D1F" size="16" /></view>
+      <view class="az-sort-r {{filtered ? 'is-on' : ''}}" bindtap="onFilterOpen" aria-role="button"><ui-icon name="sliders" color="{{filtered ? '#3D56C4' : '#1D1D1F'}}" size="16" />{{filtered ? '已筛选' : '筛选'}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{status === 'loading'}}" class="az-state">加载中…</view>
+  <view wx:elif="{{status === 'error'}}" class="az-state">
+    <view>{{errorText}}</view>
+    <view class="ha-retry" hover-class="az-btn-hover" bindtap="onRetry" aria-role="button">重试</view>
+  </view>
+  <view wx:elif="{{!rows.length}}" class="az-state">{{tab === 'Pending' ? '没有等你审批的注册申请' : (tab === 'Approved' ? '还没有通过的记录' : '还没有驳回的记录')}}{{filtered ? '（已按日期筛选）' : ''}}</view>
+  <block wx:else>
+    <view wx:for="{{rows}}" wx:key="id" class="az-card" hover-class="az-card-hover" data-id="{{item.id}}" bindtap="onRow" aria-role="button">
+      <view class="az-card-hd">
+        <view class="az-grow">
+          <view class="az-lb">申请编号</view>
+          <view class="az-id az-num">{{item.no}}</view>
+        </view>
+        <view wx:if="{{item.badge}}" class="az-badge {{item.long ? 'is-warn' : ''}}">{{item.badge}}</view>
+      </view>
+      <view class="az-band {{item.bandClass}}">{{item.band}}</view>
+      <view class="az-kv is-first">
+        <view class="az-kv-i">申请人<view class="az-kv-v">{{item.name}}</view></view>
+        <view class="az-kv-i">手机号<view class="az-kv-v az-num">{{item.phone}}</view></view>
+      </view>
+      <view class="az-kv">
+        <view class="az-kv-i">提交时间<view class="az-kv-v az-num">{{item.submitText}}</view></view>
+        <view wx:if="{{item.status === 'Pending'}}" class="az-kv-i">已等待<view class="az-kv-v {{item.long ? 'is-red' : 'is-blue'}}">{{item.waitText}}</view></view>
+        <view wx:else class="az-kv-i">{{item.status === 'Approved' ? '通过时间' : '驳回时间'}}<view class="az-kv-v az-num">{{item.reviewText || '—'}}</view></view>
+      </view>
+      <view wx:if="{{item.status === 'Rejected' && item.reason}}" class="az-kv">
+        <view class="az-kv-i">驳回原因<view class="az-kv-v is-plain">{{item.reason}}</view></view>
+      </view>
+    </view>
+    <view wx:if="{{tab !== 'Pending'}}" class="az-note ha-tail">只显示最近 50 条处理过的。</view>
+  </block>
+
+  <block wx:if="{{filterOpen}}">
+    <view class="az-mask" bindtap="onFilterClose" catchtouchmove="noop"></view>
+    <view class="az-sheet" catchtap="noop">
+      <view class="az-sheet-tt">筛选<view class="az-sheet-x" bindtap="onFilterClose" aria-role="button" aria-label="关闭"><ui-icon name="close" color="#1D1D1F" size="20" /></view></view>
+      <view class="az-sheet-lb">提交日期 · 从</view>
+      <picker mode="date" value="{{draftFrom}}" bindchange="onFrom">
+        <view class="az-field"><text class="az-grow {{draftFrom ? '' : 'az-ph'}}">{{draftFrom || '不限'}}</text><ui-icon name="down" color="#2F6BEB" size="18" /></view>
+      </picker>
+      <view class="az-sheet-lb">提交日期 · 到</view>
+      <picker mode="date" value="{{draftTo}}" bindchange="onTo">
+        <view class="az-field"><text class="az-grow {{draftTo ? '' : 'az-ph'}}">{{draftTo || '不限'}}</text><ui-icon name="down" color="#2F6BEB" size="18" /></view>
+      </picker>
+      <view class="az-sheet-bt">
+        <view class="az-btn is-plain" hover-class="az-btn-hover" bindtap="onFilterClear" aria-role="button">清空</view>
+        <view class="az-btn is-main" hover-class="az-btn-hover" bindtap="onFilterOk" aria-role="button">确定</view>
+      </view>
+    </view>
+  </block>
+</view>

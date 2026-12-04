@@ -1,0 +1,82 @@
+<nav-bar title="{{reg ? reg.no : '注册申请'}}" />
+<view class="rg-page">
+  <view wx:if="{{status === 'loading'}}" class="az-state">加载中…</view>
+  <view wx:elif="{{status === 'denied'}}" class="az-state">这个账号没有注册审批权限。</view>
+  <view wx:elif="{{status === 'gone'}}" class="az-state">没有等你审批的注册申请了。</view>
+  <view wx:elif="{{status === 'error'}}" class="az-state">
+    <view>{{errorText}}</view>
+    <view class="rg-retry" hover-class="az-btn-hover" bindtap="onRetry" aria-role="button">重试</view>
+  </view>
+
+  <block wx:else>
+    <view class="az-sec">申请人信息</view>
+    <view class="az-box">
+      <view class="az-strip">
+        <view class="az-strip-no az-num">1</view>
+        <view class="az-grow">
+          <view class="az-lb">姓名{{reg.pending ? '（可以改成真名）' : ''}}</view>
+          <input wx:if="{{reg.pending}}" class="az-input" value="{{name}}" maxlength="20" placeholder="请填写姓名" bindinput="onName" aria-label="姓名" />
+          <view wx:else class="az-nm">{{reg.name}}</view>
+        </view>
+      </view>
+      <view class="az-band {{reg.bandClass}}">{{reg.statusText}}</view>
+      <view class="az-kv is-first">
+        <view class="az-kv-i" bindlongpress="onCopyPhone">手机号<view class="az-kv-v az-num">{{reg.phone}}</view></view>
+        <view class="az-kv-i">申请编号<view class="az-kv-v az-num">{{reg.no}}</view></view>
+      </view>
+      <view class="az-kv">
+        <view class="az-kv-i">提交时间<view class="az-kv-v az-num">{{reg.submitText}}</view></view>
+        <view wx:if="{{!reg.pending}}" class="az-kv-i">{{reg.statusText === '已通过' ? '通过时间' : '驳回时间'}}<view class="az-kv-v az-num">{{reg.reviewText || '—'}}</view></view>
+        <view wx:else class="az-kv-i">后面还有<view class="az-kv-v">{{pendingLeft}} 条待审批</view></view>
+      </view>
+      <view wx:if="{{!reg.pending && (reg.reviewer || reg.reason)}}" class="az-kv">
+        <view wx:if="{{reg.reviewer}}" class="az-kv-i">处理人<view class="az-kv-v">{{reg.reviewer}}</view></view>
+        <view wx:if="{{reg.reason}}" class="az-kv-i">驳回原因<view class="az-kv-v is-plain">{{reg.reason}}</view></view>
+      </view>
+    </view>
+
+    <block wx:if="{{reg.pending}}">
+      <view class="az-sec">分配权限 · 岗位<text class="az-sec-n">（必选）</text></view>
+      <view class="az-box">
+        <view wx:for="{{positions}}" wx:key="key" class="az-opt {{index === 0 ? 'is-first' : ''}} {{position === item.key ? 'is-on' : ''}}"
+              data-key="{{item.key}}" bindtap="onPosition" aria-role="radio" aria-checked="{{position === item.key}}">
+          <view class="az-radio"></view>
+          <view class="az-grow">
+            <view class="az-opt-a">{{item.name}}</view>
+            <view class="az-opt-b">{{item.can}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="az-sec">分配权限 · 部门<text class="az-sec-n">（必选）</text></view>
+      <view class="az-box">
+        <view class="az-chips">
+          <view wx:for="{{departments}}" wx:key="*this" class="az-chip {{department === item ? 'is-on' : ''}}" data-key="{{item}}" bindtap="onDepartment"
+                aria-role="radio" aria-checked="{{department === item}}">{{item}}</view>
+        </view>
+      </view>
+
+      <block wx:if="{{picked}}">
+        <view class="az-sec">通过后他能做什么</view>
+        <view class="az-box">
+          <view class="az-kv is-first">
+            <view class="az-kv-i">岗位<view class="az-kv-v">{{picked.name}}</view></view>
+            <view class="az-kv-i">部门<view class="az-kv-v">{{department || '还没选'}}</view></view>
+          </view>
+          <view class="az-kv">
+            <view class="az-kv-i">能做<view class="az-kv-v is-plain">{{picked.can}}</view></view>
+            <view class="az-kv-i">不能做<view class="az-kv-v is-plain">{{picked.cannot}}</view></view>
+          </view>
+        </view>
+      </block>
+
+      <view class="az-note">这里只能分这四个岗位。管理员、总经理、总经理助理，以及「注册审批权限」，要到电脑后台设置；通过之后也可以在「人员」里再改。</view>
+      <view wx:if="{{formError}}" class="az-err" role="alert">{{formError}}</view>
+    </block>
+  </block>
+</view>
+
+<view wx:if="{{status === 'ok' && reg.pending}}" class="az-foot">
+  <view class="az-btn is-reject {{busy ? 'is-off' : ''}}" hover-class="az-btn-hover" bindtap="onReject" aria-role="button">驳回</view>
+  <view class="az-btn is-approve {{busy ? 'is-off' : ''}}" hover-class="az-btn-hover" bindtap="onApprove" aria-role="button">通过</view>
+</view>

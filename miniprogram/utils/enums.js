@@ -81,7 +81,8 @@ const ROLE = {
   Engineer:   { label: '售后工程师' },
   Sales:      { label: '销售' },
   Supervisor: { label: '售后主管' },
-  Boss:       { label: '总经理' } // v2.18
+  Boss:       { label: '总经理' }, // v2.18
+  Assistant:  { label: '总经理助理' } // v2.25
 };
 
 /** 异常 */

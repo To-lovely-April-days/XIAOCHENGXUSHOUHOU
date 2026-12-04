@@ -720,6 +720,44 @@ const admin = {
 };
 
 /* ---------------- 注册审批（v1.8，小程序端） ---------------- */
+/** v2.25 总经理助理：人员名单和权限、所有人的工时、导出 Excel（后台 v2.20） */
+const assistant = {
+  /**
+   * GET /api/assistant/staff
+   * @returns {Promise<{items:{id:number,name:string,phone:string,position:string,positionName:string,department:string,enabled:boolean,
+   *   canApprove:boolean,isAdmin:boolean,avatarUrl:?string,createdAt:string,editable:boolean}[],departments:string[],
+   *   positions:{key:string,name:string}[]}>} phone 中间四位是星号；editable=false 的只能看
+   */
+  staff(opts) {
+    return get('/api/assistant/staff', null, opts);
+  },
+  /**
+   * PUT /api/assistant/staff/{id} 只传要改的：{position?,department?,canApprove?,enabled?}
+   * 改自己 / 管理员 / 总经理 / 助理 → 40300；分管理员、总经理、助理岗位 → 40000
+   */
+  updateStaff(id, body, opts) {
+    return put('/api/assistant/staff/' + id, body, opts);
+  },
+  /** GET /api/assistant/hours?year=&month= 每个工程师一行（和电脑后台「工时」同一份） */
+  hours(year, month, opts) {
+    return get('/api/assistant/hours', { year: year, month: month }, opts);
+  },
+  /** GET /api/assistant/hours/month?engineerId=&year=&month= 一个人这个月每天的明细 */
+  hoursMonth(engineerId, year, month, opts) {
+    return get('/api/assistant/hours/month', { engineerId: engineerId, year: year, month: month }, opts);
+  },
+  /** GET /api/assistant/export/hours → xlsx 本地路径。engineerIds 不传 = 全部 */
+  exportHours(year, month, engineerIds, opts) {
+    const q = { year: year, month: month };
+    if (engineerIds && engineerIds.length) q.engineerIds = engineerIds.join(',');
+    return http.download('/api/assistant/export/hours', q, opts);
+  },
+  /** GET /api/assistant/export/orders?from=&to= → xlsx 本地路径（按建单日期） */
+  exportOrders(from, to, opts) {
+    return http.download('/api/assistant/export/orders', { from: from, to: to }, opts);
+  }
+};
+
 const registrations = {
   /**
    * GET /api/registrations 管理员或有「注册审批权限」的人可用（user.canApprove）
@@ -778,6 +816,7 @@ module.exports = {
   customers,
   stats,
   registrations,
+  assistant,
   auth,
   me,
   files,

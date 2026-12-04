@@ -58,6 +58,11 @@ Page({
         this.setData({ status: 'denied' });
         return;
       }
+      // v2.25 总经理助理有自己的审批界面：从微信通知点进来时，直接打开等得最久的那一条
+      if (user.role === 'Assistant') {
+        wx.redirectTo({ url: '/pages/registration/index' });
+        return;
+      }
       subscribe.refresh().then(() => this.applySubscribe());
       return this.load();
     }).catch(() => {});

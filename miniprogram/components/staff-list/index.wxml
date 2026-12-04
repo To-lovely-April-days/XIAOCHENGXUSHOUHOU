@@ -1,0 +1,48 @@
+<!-- 总经理助理：人员名单（v2.25） -->
+<view class="sl">
+  <view class="sl-pin" style="top: {{pinTop}}px;">
+    <view class="sl-top">
+      <view class="sl-title">人员</view>
+      <view class="sl-sub">共 {{total}} 人<text wx:if="{{offCount}}"> · 已停用 {{offCount}}</text></view>
+    </view>
+    <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="sl-tabs-s">
+      <view class="az-tabs is-scroll">
+        <view wx:for="{{tabs}}" wx:key="key" class="az-tab {{dept === item.key ? 'is-on' : ''}}" data-key="{{item.key}}" bindtap="onTab"
+              aria-role="tab" aria-selected="{{dept === item.key}}">{{item.label}}<text class="az-tab-n">({{item.count}})</text></view>
+      </view>
+    </scroll-view>
+    <view class="sl-search">
+      <ui-icon name="search" color="#AEAEB2" size="18" />
+      <input class="sl-input" value="{{keyword}}" placeholder="搜索姓名或手机号后四位" placeholder-class="sl-ph" confirm-type="search" bindinput="onSearch" aria-label="搜索人员" />
+      <view wx:if="{{keyword}}" class="sl-x" bindtap="onClear" aria-role="button" aria-label="清空"><ui-icon name="close" color="#8A8A8E" size="16" /></view>
+    </view>
+  </view>
+
+  <view wx:if="{{status === 'loading'}}" class="az-state">加载中…</view>
+  <view wx:elif="{{status === 'error'}}" class="az-state">
+    <view>{{errorText}}</view>
+    <view class="sl-retry" hover-class="az-btn-hover" bindtap="onRetry" aria-role="button">重试</view>
+  </view>
+  <view wx:elif="{{!rows.length}}" class="az-state">{{keyword ? '没有找到这个人' : '这个部门还没有人'}}</view>
+  <block wx:else>
+    <view wx:for="{{rows}}" wx:key="id" class="az-card" hover-class="az-card-hover" data-id="{{item.id}}" bindtap="onRow" aria-role="button">
+      <view class="az-card-hd">
+        <avatar user="{{item.user}}" size="40" />
+        <view class="az-grow">
+          <view class="az-nm">{{item.name}}</view>
+          <view class="az-sub az-num">{{item.phone}}</view>
+        </view>
+        <text class="az-rb is-{{item.position}}">{{item.positionName}}</text>
+      </view>
+      <view class="az-band {{item.enabled ? 'is-ok' : 'is-bad'}}">{{item.enabled ? '账号在用' : '已停用'}}</view>
+      <view class="az-kv is-first">
+        <view class="az-kv-i">部门<view class="az-kv-v">{{item.department}}</view></view>
+        <view class="az-kv-i">加入时间<view class="az-kv-v az-num">{{item.joinText}}</view></view>
+      </view>
+      <view class="az-kv sl-ft">
+        <text class="az-grow">额外权限：{{item.extraText}}</text>
+        <text class="sl-go {{item.editable ? '' : 'is-off'}}">{{item.editable ? '改权限' : '查看'}}</text>
+      </view>
+    </view>
+  </block>
+</view>

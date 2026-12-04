@@ -1,0 +1,31 @@
+@import "/styles/asst.wxss";
+page { background: var(--bg); }
+.sh-page { padding: 12rpx 0 calc(60rpx + env(safe-area-inset-bottom)); }
+.sh-retry { margin: 32rpx auto 0; width: 200rpx; height: 72rpx; border-radius: 20rpx; background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #DCDCE0; display: flex; align-items: center; justify-content: center; color: #1D1D1F; font-weight: 600; }
+
+/* 小结（设计稿「七」）：大数字旁边是这个月每天的小柱子，缺卡那天是红的 */
+.sh-sum { margin: 0 28rpx 24rpx; padding: 28rpx; border-radius: 32rpx; background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #E6E8EE; }
+.sh-top { display: flex; align-items: flex-end; gap: 24rpx; }
+.sh-lb { font-size: 24rpx; color: #6E6E73; }
+.sh-big { font-size: 56rpx; line-height: 60rpx; font-weight: 600; color: #1D1D1F; }
+.sh-unit { margin-left: 4rpx; font-size: 26rpx; color: #8A8A8E; font-weight: 400; }
+.sh-bars { flex: 1; min-width: 0; height: 80rpx; display: flex; align-items: flex-end; justify-content: flex-end; gap: 4rpx; }
+.sh-bar { flex: 1; max-width: 10rpx; min-width: 4rpx; border-radius: 4rpx; background: #C9D6FB; }
+.sh-bar.is-full { background: #2F6BEB; }
+.sh-bar.is-none { background: #E9EBF0; }
+.sh-bar.is-miss { background: #E5484D; }
+.sh-ft { margin-top: 24rpx; padding-top: 20rpx; border-top: 2rpx solid #EEF0F4; display: flex; font-size: 24rpx; color: #6E6E73; }
+.sh-ft-i { flex: 1; }
+.sh-ft-n { margin-right: 4rpx; font-size: 28rpx; font-weight: 600; color: #1D1D1F; }
+.sh-ft-i.is-red, .sh-ft-i.is-red .sh-ft-n { color: #C81E2B; }
+
+.sh-list { padding: 0 28rpx; }
+.sh-row { display: flex; align-items: center; gap: 24rpx; padding: 22rpx 0; border-top: 2rpx solid #EEF0F4; }
+.sh-row.is-first { border-top: none; }
+.sh-dt { flex: none; width: 88rpx; text-align: center; font-size: 22rpx; color: #8A8A8E; }
+.sh-dd { font-size: 36rpx; line-height: 40rpx; font-weight: 600; color: #1D1D1F; }
+.sh-a { font-size: 28rpx; line-height: 40rpx; font-weight: 600; color: #1D1D1F; word-break: break-all; }
+.sh-b { margin-top: 2rpx; font-size: 24rpx; line-height: 34rpx; color: #8A8A8E; }
+.sh-miss { color: #C81E2B; font-weight: 600; }
+.sh-h { flex: none; font-size: 30rpx; font-weight: 600; color: #1D1D1F; }
+.sh-h.is-red { color: #C81E2B; }
