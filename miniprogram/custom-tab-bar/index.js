@@ -1,7 +1,8 @@
 /**
  * 自定义 tabBar，按 globalData.user.role 显示：
  *   Engineer：首页 / 工单 / 打卡(v2.6 起和其他项一样是普通图标，navigateTo 打卡页) / 工时 / 我的
- *   Sales、Supervisor：首页 / 工单 / 新建(中间黑色加号，navigateTo 新建工单) / 我的
+ *   Sales：首页 / 工单 / 新建(中间黑色加号，navigateTo 新建工单) / 客户 / 我的
+ *   Supervisor：首页 / 工单 / 新建 / 统计 / 我的
  * 选中项由页面 onShow 调 utils/tabbar.js 的 setTabSelected(this, key) 设置。
  */
 const icons = require('../utils/icons.js');
@@ -15,7 +16,10 @@ const TABS = {
   home: { key: 'home', text: '首页', icon: 'home', path: '/pages/home/index' },
   orders: { key: 'orders', text: '工单', icon: 'orders', path: '/pages/orders/index' },
   hours: { key: 'hours', text: '工时', icon: 'clock', path: '/pages/hours/index' },
-  me: { key: 'me', text: '我的', icon: 'user', path: '/pages/me/index' }
+  me: { key: 'me', text: '我的', icon: 'user', path: '/pages/me/index' },
+  // v2.14 第四个位置：销售是「客户」，主管是「统计」，共用 pages/extra 这一个页面
+  customers: { key: 'extra', text: '客户', icon: 'team', path: '/pages/extra/index' },
+  stats: { key: 'extra', text: '统计', icon: 'chart', path: '/pages/extra/index' }
 };
 
 const CENTER = {
@@ -32,8 +36,7 @@ function buildItems(role) {
   if (!role) return [];
   const list = role === 'Engineer'
     ? [TABS.home, TABS.orders, CENTER.checkin, TABS.hours, TABS.me]
-    // 4 项时「我的」占两格，让中间的新建按钮正好落在屏幕正中
-    : [TABS.home, TABS.orders, CENTER.create, Object.assign({ wide: true }, TABS.me)];
+    : [TABS.home, TABS.orders, CENTER.create, role === 'Supervisor' ? TABS.stats : TABS.customers, TABS.me];
   return list.map(decorate);
 }
 

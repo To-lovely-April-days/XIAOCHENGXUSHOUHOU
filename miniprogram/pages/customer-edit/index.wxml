@@ -1,0 +1,100 @@
+<nav-bar title="{{id ? '编辑客户' : '新建客户'}}" />
+
+<view wx:if="{{loading}}" class="ce-state">加载中…</view>
+<view wx:elif="{{loadError}}" class="ce-state" bindtap="load">{{loadError}}，点击重试</view>
+<block wx:else>
+  <view class="ce-page">
+    <view class="ce-sec ce-sec-first"><view class="ce-bar"></view>基本资料</view>
+    <view class="ce-g" id="f-name">
+      <view class="ce-l {{errKey === 'name' ? 'err' : ''}}"><view>客户单位<text class="ce-req">*</text></view></view>
+      <input class="ce-i {{errKey === 'name' ? 'err' : ''}} {{nameLocked ? 'is-lock' : ''}}" value="{{form.name}}" data-key="name" bindinput="onInput" disabled="{{nameLocked}}" placeholder="客户全称" placeholder-class="ce-ph" maxlength="100" />
+      <view wx:if="{{nameLocked}}" class="ce-hint">这个客户已经有工单，客户单位名称不能改。</view>
+    </view>
+    <view class="ce-g" id="f-contactName">
+      <view class="ce-l {{errKey === 'contactName' ? 'err' : ''}}"><view>联系人<text class="ce-req">*</text></view></view>
+      <input class="ce-i {{errKey === 'contactName' ? 'err' : ''}}" value="{{form.contactName}}" data-key="contactName" bindinput="onInput" placeholder="姓名" placeholder-class="ce-ph" maxlength="50" />
+    </view>
+    <view class="ce-g" id="f-contactPhone">
+      <view class="ce-l {{errKey === 'contactPhone' ? 'err' : ''}}"><view>联系电话<text class="ce-req">*</text></view></view>
+      <input class="ce-i num-font {{errKey === 'contactPhone' ? 'err' : ''}}" type="text" value="{{form.contactPhone}}" data-key="contactPhone" bindinput="onInput" placeholder="手机或座机" placeholder-class="ce-ph" maxlength="24" />
+    </view>
+    <view class="ce-g">
+      <view class="ce-l"><view>客户地址</view><text class="ce-l-r">选填，在地图上选点</text></view>
+      <view class="ce-addr" hover-class="btn-hover" bindtap="onChooseAddress" aria-role="button">
+        <ui-icon name="location" color="#5B77F0" size="20" />
+        <view class="flex1">
+          <block wx:if="{{form.address}}">
+            <view wx:if="{{locName}}" class="ce-addr-t">{{locName}}</view>
+            <view class="{{locName ? 'ce-addr-s' : 'ce-addr-t'}}">{{form.address}}</view>
+          </block>
+          <text wx:else class="ce-ph">在地图上选点</text>
+        </view>
+        <view wx:if="{{form.address}}" class="ce-link" catchtap="onClearAddress" aria-role="button">清除</view>
+        <ui-icon wx:else name="right" color="#8A8A8E" size="16" />
+      </view>
+    </view>
+    <view class="ce-g">
+      <view class="ce-l"><view>备注</view><text class="ce-l-r">选填</text></view>
+      <textarea class="ce-ta" value="{{form.note}}" data-key="note" bindinput="onInput" placeholder="如：进厂要提前一天预约" placeholder-class="ce-ph" maxlength="500" disable-default-padding auto-height />
+    </view>
+
+    <view class="ce-sec"><view class="ce-bar"></view>项目和设备</view>
+    <view class="ce-g" id="f-projectNo">
+      <view class="ce-l {{errKey === 'projectNo' ? 'err' : ''}}"><view>项目编号<text class="ce-req">*</text></view></view>
+      <input class="ce-i {{errKey === 'projectNo' ? 'err' : ''}}" value="{{form.projectNo}}" data-key="projectNo" bindinput="onInput" placeholder="必填" placeholder-class="ce-ph" maxlength="50" />
+    </view>
+    <view class="ce-g">
+      <view class="ce-l"><view>设备</view><text class="ce-l-r">选填，可以加多台</text></view>
+      <view wx:for="{{form.devices}}" wx:key="key" class="ce-dev">
+        <view class="ce-dev-h">
+          <text>设备 {{index + 1}}</text>
+          <view class="ce-dev-del" hover-class="btn-hover" data-index="{{index}}" bindtap="onDeviceRemove" aria-role="button" aria-label="删除设备 {{index + 1}}">删除</view>
+        </view>
+        <view class="ce-dev-r">
+          <text class="ce-dev-l">设备名称</text>
+          <input class="ce-dev-i" value="{{item.name}}" data-index="{{index}}" data-field="name" bindinput="onDeviceInput" placeholder="如 高压反应釜" placeholder-class="ce-ph" maxlength="100" />
+        </view>
+        <view class="ce-dev-r">
+          <text class="ce-dev-l">设备编号</text>
+          <input class="ce-dev-i num-font" value="{{item.sn}}" data-index="{{index}}" data-field="sn" bindinput="onDeviceInput" placeholder="铭牌上的序列号" placeholder-class="ce-ph" maxlength="100" />
+        </view>
+        <view class="ce-dev-r">
+          <text class="ce-dev-l">设备型号</text>
+          <input class="ce-dev-i" value="{{item.model}}" data-index="{{index}}" data-field="model" bindinput="onDeviceInput" placeholder="如 HTR-500" placeholder-class="ce-ph" maxlength="100" />
+        </view>
+      </view>
+      <view class="ce-dev-add" hover-class="btn-hover" bindtap="onDeviceAdd" aria-role="button">
+        <ui-icon name="plus" color="#3D56C4" size="16" />添加设备
+      </view>
+    </view>
+    <view class="ce-g">
+      <view class="ce-l"><view>是否已完成 SAT</view><text class="ce-l-r">选填，再点一下取消</text></view>
+      <view class="ce-opts" aria-role="radiogroup" aria-label="是否已完成 SAT">
+        <view class="ce-o {{form.satSigned === true ? 'is-on' : ''}}" data-v="1" bindtap="onSat" aria-role="radio" aria-checked="{{form.satSigned === true}}">
+          <text>已完成</text>
+          <view wx:if="{{form.satSigned === true}}" class="ce-ck"><ui-icon name="check" color="#FFFFFF" size="10" /></view>
+        </view>
+        <view class="ce-o {{form.satSigned === false ? 'is-on' : ''}}" data-v="0" bindtap="onSat" aria-role="radio" aria-checked="{{form.satSigned === false}}">
+          <text>未完成</text>
+          <view wx:if="{{form.satSigned === false}}" class="ce-ck"><ui-icon name="check" color="#FFFFFF" size="10" /></view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{form.satSigned === true || form.satSigned === false}}" class="ce-g">
+      <view class="ce-l"><view>{{form.satSigned ? 'SAT 完成时间' : '发货时间'}}</view><text class="ce-l-r">选填</text></view>
+      <view class="ce-box">
+        <picker class="flex1" mode="date" fields="day" value="{{form.satDate || today}}" bindchange="onSatDate">
+          <view class="ce-box-v num-font {{form.satDate ? '' : 'ce-ph'}}">{{form.satDate || '选择日期'}}</view>
+        </picker>
+        <view wx:if="{{form.satDate}}" class="ce-link" catchtap="onSatDateClear" aria-role="button">清除</view>
+        <ui-icon wx:else name="down" color="#8A8A8E" size="16" />
+      </view>
+    </view>
+    <view class="ce-space"></view>
+  </view>
+
+  <view class="ce-foot">
+    <view wx:if="{{hint}}" class="ce-foot-hint">{{hint}}</view>
+    <view class="ce-btn {{ready && !submitting ? '' : 'is-off'}}" hover-class="btn-hover" bindtap="onSubmit" aria-role="button" aria-disabled="{{submitting}}">{{submitting ? '保存中…' : '保存客户'}}</view>
+  </view>
+</block>

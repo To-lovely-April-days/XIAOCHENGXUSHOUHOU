@@ -15,7 +15,10 @@
     "pages/checkin/index",
     "pages/complete/index",
     "pages/factory-node/index",
-    "pages/order-new/index"
+    "pages/order-new/index",
+    "pages/extra/index",
+    "pages/customer/index",
+    "pages/customer-edit/index"
   ],
   "window": {
     "backgroundColor": "#F6F6F4",
@@ -34,6 +37,7 @@
       { "pagePath": "pages/home/index", "text": "首页" },
       { "pagePath": "pages/orders/index", "text": "工单" },
       { "pagePath": "pages/hours/index", "text": "工时" },
+      { "pagePath": "pages/extra/index", "text": "更多" },
       { "pagePath": "pages/me/index", "text": "我的" }
     ]
   },

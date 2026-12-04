@@ -739,7 +739,37 @@ const registrations = {
   }
 };
 
+/* ---------- v2.14 销售的客户 / 主管统计 ---------- */
+
+const customers = {
+  /** GET /api/customers 我的客户（第一次打开时把以前工单里的客户整理进来） */
+  list(keyword, opts) {
+    return get('/api/customers', keyword ? { keyword: keyword } : null, opts);
+  },
+  /** GET /api/customers/{id} 客户资料 + 设备 + 报修记录 */
+  detail(id, opts) {
+    return get('/api/customers/' + id, null, opts);
+  },
+  /** POST /api/customers */
+  create(body, opts) {
+    return post('/api/customers', body, opts);
+  },
+  /** PUT /api/customers/{id} */
+  update(id, body, opts) {
+    return put('/api/customers/' + id, body, opts);
+  }
+};
+
+const stats = {
+  /** GET /api/stats/month 主管统计：概览 / 人员 / 客户 / 收费 */
+  month(year, month, opts) {
+    return get('/api/stats/month', { year: year, month: month }, opts);
+  }
+};
+
 module.exports = {
+  customers,
+  stats,
   registrations,
   auth,
   me,

@@ -1,0 +1,58 @@
+/* pages/customer 客户详情（v2.14）：资料 + 设备 + 报修记录 */
+page { background: var(--bg); --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
+.cd-page { padding: 0; }
+.cd-state { padding: 200rpx 0; text-align: center; font-size: 28rpx; color: #6E6E73; }
+.cd { margin-top: 8rpx; }
+.cd-sec { background: #FFFFFF; padding: 32rpx; margin-bottom: 16rpx; }
+.cd-first { border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB; }
+.cd-sec-last { margin-bottom: 2rpx; padding-bottom: 24rpx; }
+.cd-h { display: flex; align-items: center; gap: 24rpx; }
+.cd-tile { flex-shrink: 0; width: 92rpx; height: 92rpx; border-radius: 26rpx; background: var(--acs); color: var(--ac-text); font-size: 36rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.cd-name { font-size: 34rpx; line-height: 46rpx; font-weight: 600; color: #1D1D1F; word-break: break-all; }
+.cd-proj { margin-top: 2rpx; font-size: 24rpx; color: #8A8A8E; }
+.cd-edit { flex-shrink: 0; height: 64rpx; padding: 0 8rpx 0 24rpx; display: flex; align-items: center; font-size: 28rpx; font-weight: 500; color: var(--ac-text); }
+.cd-k { margin-top: 28rpx; display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 24rpx; background: #F6F7FB; padding: 20rpx 0; }
+.cd-kc { padding: 0 24rpx; }
+.cd-kb { border-left: 2rpx solid #E6E8F0; }
+.cd-kv { font-size: 36rpx; line-height: 44rpx; font-weight: 600; color: #1D1D1F; font-family: var(--font-num); }
+.cd-kl { font-size: 22rpx; color: #8A8A8E; }
+.cd-info { margin-top: 24rpx; }
+.cd-in { display: flex; align-items: flex-start; gap: 20rpx; padding: 8rpx 0; font-size: 26rpx; line-height: 40rpx; }
+.cd-in-l { flex-shrink: 0; width: 112rpx; color: #8A8A8E; }
+.cd-in-v { flex: 1; min-width: 0; color: #1D1D1F; word-break: break-all; }
+.cd-btn { margin-top: 28rpx; height: 88rpx; border-radius: 24rpx; background: var(--acs); color: var(--ac-text); font-size: 28rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 16rpx; }
+.cd-btn-ic { width: 40rpx; height: 40rpx; }
+
+.cd-t { display: flex; align-items: baseline; gap: 16rpx; font-size: 30rpx; font-weight: 700; color: #1D1D1F; }
+.cd-t-n { font-size: 26rpx; font-weight: 500; color: #8A8A8E; font-family: var(--font-num); }
+.cd-none { margin-top: 16rpx; font-size: 26rpx; color: #8A8A8E; }
+.cd-dv { display: flex; align-items: center; gap: 24rpx; padding: 22rpx 0; border-bottom: 2rpx solid #EFEFF1; }
+.cd-dv:last-child { border-bottom: none; padding-bottom: 0; }
+.cd-dv-t { flex-shrink: 0; width: 68rpx; height: 68rpx; border-radius: 20rpx; background: #F1F1F3; display: flex; align-items: center; justify-content: center; }
+.cd-dv-n { font-size: 28rpx; font-weight: 600; color: #1D1D1F; }
+.cd-dv-s { margin-top: 2rpx; font-size: 24rpx; color: #8A8A8E; }
+
+.cd-o { background: #FFFFFF; padding: 28rpx 32rpx; margin-bottom: 16rpx; }
+.cd-o-hover { background: #FAFAFB; }
+.cd-o-h { display: flex; align-items: center; gap: 16rpx; margin-bottom: 12rpx; }
+.cd-o-n { flex: 1; min-width: 0; font-size: 30rpx; font-weight: 700; color: #1D1D1F; }
+.cd-o-p { flex-shrink: 0; font-size: 28rpx; font-weight: 600; color: #1D1D1F; font-family: var(--font-num); }
+.cd-o-p.is-un { font-size: 24rpx; font-weight: 500; color: #9A5B00; }
+.cd-o-p.is-free { font-size: 24rpx; font-weight: 500; color: #1F7A44; }
+.cd-space { height: calc(48rpx + env(safe-area-inset-bottom)); }
+
+/* 圆点行：左边圆点，点和点之间一条细线，时间靠右 */
+.cd-r { position: relative; display: flex; align-items: baseline; gap: 20rpx; padding: 10rpx 0 10rpx 36rpx; font-size: 26rpx; line-height: 38rpx; color: #3A3A3C; }
+.cd-r::before { content: ""; position: absolute; left: 4rpx; top: 22rpx; width: 14rpx; height: 14rpx; border-radius: 50%; background: #B4B4B9; }
+.cd-r.d-k::before { background: #1D1D1F; }
+.cd-r.d-b::before { background: #5B77F0; }
+.cd-r.d-gn::before { background: #27A552; }
+.cd-r.d-v::before { background: #7A5CE0; }
+.cd-r.d-a::before { background: #E0920B; }
+.cd-r.d-r::before { background: #D23B3B; }
+.cd-r::after { content: ""; position: absolute; left: 10rpx; top: 40rpx; bottom: -18rpx; width: 2rpx; background: #D5D9E6; }
+.cd-r:last-child::after { display: none; }
+.cd-r.d-k { color: #1D1D1F; }
+.cd-r.is-cur .cd-a { color: #3D56C4; font-weight: 600; }
+.cd-a { flex: 1; min-width: 0; }
+.cd-tm { flex-shrink: 0; font-size: 24rpx; color: #8A8A8E; font-family: var(--font-num); }

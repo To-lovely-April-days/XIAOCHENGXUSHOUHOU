@@ -200,7 +200,7 @@ Page({
     if (!c) return;
     app.globalData.prefillCustomer = null;
     const picked = hasCoords(c.latitude, c.longitude);
-    const satSigned = !!c.satSigned;
+    const satSigned = c.satSigned === null || c.satSigned === undefined ? null : !!c.satSigned;
     this.setData({
       'form.customerName': c.customerName || '',
       'form.contactName': c.contactName || '',

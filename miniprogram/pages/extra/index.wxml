@@ -1,0 +1,186 @@
+<nav-bar back="{{false}}" />
+<view class="page tabbar-space">
+
+  <!-- ============ 销售：客户 ============ -->
+  <block wx:if="{{role === 'Sales'}}">
+    <view class="ex-top">
+      <view class="flex1">
+        <view class="ex-title">客户</view>
+        <view class="ex-sub">我的客户 · {{total}} 家</view>
+      </view>
+      <view class="ex-new" hover-class="btn-hover" bindtap="toNewCustomer" aria-role="button">
+        <image class="ex-new-ic" src="/assets/ui/new-order.svg" mode="aspectFit" />新建客户
+      </view>
+    </view>
+    <view class="ex-sheet">
+      <view class="ex-search-w">
+        <view class="ex-search">
+          <ui-icon name="search" color="#8A8A8E" size="18" />
+          <input class="ex-search-i" value="{{keyword}}" bindinput="onKeyword" confirm-type="search" placeholder="搜客户名、联系人、项目编号" placeholder-class="ex-ph" maxlength="40" />
+          <view wx:if="{{keyword}}" class="ex-search-x" bindtap="onKeywordClear" aria-role="button" aria-label="清空"><ui-icon name="close" color="#8A8A8E" size="16" /></view>
+        </view>
+      </view>
+      <view wx:if="{{cuStatus === 'loading'}}" class="ex-state">加载中…</view>
+      <view wx:elif="{{cuStatus === 'error'}}" class="ex-blank">
+        <empty text="客户加载失败" desc="{{cuError}}">
+          <view class="btn-sm btn-secondary" hover-class="btn-hover" bindtap="loadCustomers">重试</view>
+        </empty>
+      </view>
+      <view wx:elif="{{!customers.length}}" class="ex-blank">
+        <empty text="{{keyword ? '没有找到这个客户' : '还没有客户'}}" desc="{{keyword ? '' : '点右上角「新建客户」，或者提一张工单，客户会自动出现在这里'}}" />
+      </view>
+      <view wx:else class="ex-list">
+        <view wx:for="{{customers}}" wx:key="id" class="cu-row" hover-class="cu-row-hover" data-id="{{item.id}}" bindtap="toCustomer">
+          <view class="cu-tile">{{item.letter}}</view>
+          <view class="flex1">
+            <view class="cu-name ellipsis">{{item.name}}</view>
+            <view class="cu-sub ellipsis">{{item.sub}}</view>
+          </view>
+          <text wx:if="{{item.tag}}" class="cu-tag">{{item.tag}}</text>
+          <ui-icon name="right" color="#B4B4B9" size="16" />
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- ============ 主管：统计 ============ -->
+  <block wx:elif="{{role === 'Supervisor'}}">
+    <view class="ex-top">
+      <view class="flex1">
+        <view class="ex-title">统计</view>
+        <view class="ex-sub">工单和工时，按月看</view>
+      </view>
+    </view>
+    <view class="ex-sheet">
+      <view class="st-head">
+        <view class="st-mo">
+          <text class="st-mo-t">{{monthLabel}}</text>
+          <view class="st-mo-b" hover-class="btn-hover" bindtap="onPrevMonth" aria-role="button" aria-label="上个月"><ui-icon name="arrow-left" color="#1D1D1F" size="16" /></view>
+          <view class="st-mo-b {{isCurrent ? 'is-off' : ''}}" hover-class="{{isCurrent ? 'none' : 'btn-hover'}}" bindtap="onNextMonth" aria-role="button" aria-label="下个月"><ui-icon name="right" color="#1D1D1F" size="16" /></view>
+        </view>
+        <view class="st-tabs" aria-role="tablist">
+          <view wx:for="{{tabs}}" wx:key="key" class="st-tab {{tab === item.key ? 'is-on' : ''}}" data-key="{{item.key}}" bindtap="onTab" aria-role="tab" aria-selected="{{tab === item.key}}">{{item.label}}</view>
+        </view>
+      </view>
+
+      <view wx:if="{{stStatus === 'loading'}}" class="ex-state">加载中…</view>
+      <view wx:elif="{{stStatus === 'error'}}" class="ex-blank">
+        <empty text="统计加载失败" desc="{{stError}}">
+          <view class="btn-sm btn-secondary" hover-class="btn-hover" bindtap="loadStats">重试</view>
+        </empty>
+      </view>
+
+      <view wx:elif="{{tab === 'overview'}}" class="st-body">
+        <view class="st-4">
+          <view class="st-4c">
+            <view class="st-big">{{ov.created}}</view>
+            <view class="st-lbl">新建工单<text wx:if="{{ov.diffText}}" class="st-diff {{ov.diffDown ? 'is-down' : ''}}">{{ov.diffText}}</text></view>
+          </view>
+          <view class="st-4c st-4l">
+            <view class="st-big">{{ov.closed}}</view>
+            <view class="st-lbl">已闭环<text wx:if="{{ov.rateText}}" class="st-diff">{{ov.rateText}}</text></view>
+          </view>
+          <view class="st-4c st-4t">
+            <view class="st-big">{{ov.avgText}}<text wx:if="{{ov.hasAvg}}" class="st-unit">天</text></view>
+            <view class="st-lbl">平均闭环用时<text wx:if="{{ov.avgDiffText}}" class="st-diff {{ov.avgSlow ? 'is-down' : ''}}">{{ov.avgDiffText}}</text></view>
+          </view>
+          <view class="st-4c st-4l st-4t">
+            <view class="st-big">{{ov.hoursText}}<text class="st-unit">小时</text></view>
+            <view class="st-lbl">现场工时合计</view>
+          </view>
+        </view>
+
+        <view class="st-sec"><view class="st-bar"></view>每周新工单</view>
+        <view class="st-wk">
+          <view wx:for="{{ov.weeks}}" wx:key="label" class="st-wk-c {{item.current ? 'is-cur' : ''}}">
+            <text class="st-wk-n">{{item.count}}</text>
+            <view class="st-wk-b" style="height: {{item.h}}rpx;"></view>
+            <text class="st-wk-l">{{item.label}}</text>
+          </view>
+        </view>
+
+        <view class="st-sec"><view class="st-bar"></view>服务方式</view>
+        <view wx:if="{{ov.created > 0}}" class="st-prop">
+          <view wx:if="{{ov.onsite}}" class="st-prop-a" style="flex: {{ov.onsite}};"></view>
+          <view wx:if="{{ov.remote}}" class="st-prop-b" style="flex: {{ov.remote}};"></view>
+          <view wx:if="{{ov.factory}}" class="st-prop-c" style="flex: {{ov.factory}};"></view>
+        </view>
+        <view class="st-lg">
+          <view class="st-lg-i"><view class="st-lg-d st-prop-a"></view>现场 <text class="st-lg-n">{{ov.onsite}}</text></view>
+          <view class="st-lg-i"><view class="st-lg-d st-prop-b"></view>远程 <text class="st-lg-n">{{ov.remote}}</text></view>
+          <view class="st-lg-i"><view class="st-lg-d st-prop-c"></view>返厂 <text class="st-lg-n">{{ov.factory}}</text></view>
+        </view>
+      </view>
+
+      <view wx:elif="{{tab === 'people'}}" class="st-list">
+        <view wx:if="{{!people.length}}" class="ex-blank"><empty text="暂无工程师账号" /></view>
+        <view wx:for="{{people}}" wx:key="id" class="st-card">
+          <view class="st-card-h">
+            <avatar user="{{item.engineer}}" size="24" />
+            <text class="st-card-n ellipsis">{{item.engineer.name}}</text>
+            <text class="st-card-v">{{item.orders}} 张 · {{item.hoursText}}</text>
+          </view>
+          <view class="st-rows">
+            <view class="st-r d-gn"><text class="st-a">已闭环</text><text class="st-tm">{{item.closed}} 张</text></view>
+            <view class="st-r d-a"><text class="st-a">进行中</text><text class="st-tm">{{item.active}} 张</text></view>
+            <view class="st-r d-k"><text class="st-a">出差天数</text><text class="st-tm">{{item.tripDays}} 天</text></view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:elif="{{tab === 'customers'}}" class="st-list">
+        <view class="st-card">
+          <view class="st-3">
+            <view class="st-3c"><view class="st-mid">{{cust.count}}<text class="st-unit">家</text></view><view class="st-lbl">本月报修的客户</view></view>
+            <view class="st-3c st-3l"><view class="st-mid">{{cust.newCount}}<text class="st-unit">家</text></view><view class="st-lbl">新客户</view></view>
+            <view class="st-3c st-3l"><view class="st-mid">{{cust.repeatCount}}<text class="st-unit">家</text></view><view class="st-lbl">报修两次以上</view></view>
+          </view>
+        </view>
+        <view wx:if="{{!cust.top.length}}" class="ex-blank"><empty text="这个月还没有工单" /></view>
+        <view wx:for="{{cust.top}}" wx:key="name" class="st-card">
+          <view class="st-card-h">
+            <text class="st-no {{index < 1 ? 'is-top' : ''}}">{{index + 1}}</text>
+            <text class="st-card-n ellipsis">{{item.name}}</text>
+            <text class="st-card-v">{{item.count}} 张</text>
+          </view>
+          <view class="st-rows">
+            <view wx:if="{{item.deviceText}}" class="st-r d-k"><text class="st-a ellipsis">{{item.deviceText}}</text></view>
+            <view class="st-r d-gn"><text class="st-a">已闭环</text><text class="st-tm">{{item.closed}} 张</text></view>
+            <view wx:if="{{item.active}}" class="st-r d-a"><text class="st-a">进行中</text><text class="st-tm">{{item.active}} 张</text></view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:else class="st-list">
+        <view class="st-card">
+          <view class="st-hero">
+            <view class="st-hero-v">{{charge.totalText}}<text class="st-unit">已定价收费</text></view>
+            <text wx:if="{{charge.diffText}}" class="st-diff {{charge.diffDown ? 'is-down' : ''}}">{{charge.diffText}}</text>
+          </view>
+          <view class="st-3 st-3-top">
+            <view class="st-3c"><view class="st-mid">{{charge.chargedCount}}<text class="st-unit">张</text></view><view class="st-lbl">收费工单</view></view>
+            <view class="st-3c st-3l"><view class="st-mid">{{charge.freeCount}}<text class="st-unit">张</text></view><view class="st-lbl">保内免费</view></view>
+            <view class="st-3c st-3l"><view class="st-mid">{{charge.unpricedCount}}<text class="st-unit">张</text></view><view class="st-lbl">还没定价</view></view>
+          </view>
+        </view>
+        <view wx:if="{{!charge.items.length}}" class="ex-blank"><empty text="这个月还没有收费的工单" /></view>
+        <view wx:for="{{charge.items}}" wx:key="orderId" class="st-card" hover-class="cu-row-hover" data-id="{{item.orderId}}" bindtap="toOrder">
+          <view class="st-card-h">
+            <text class="st-card-n ellipsis">{{item.customerName}}</text>
+            <text class="st-card-v {{item.amountCls}}">{{item.amountText}}</text>
+          </view>
+          <view class="st-rows">
+            <view class="st-r d-k"><text class="st-a ellipsis">{{item.title}}</text></view>
+            <view class="st-r d-{{item.pending ? 'a' : 'gn'}} {{item.pending ? 'is-cur' : ''}}"><text class="st-a ellipsis">{{item.stepText}}</text><text class="st-tm">{{item.timeText}}</text></view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view wx:elif="{{role}}" class="ex-state">这个页面只有销售和主管能用</view>
+  <empty wx:elif="{{loginError}}" text="{{loginError}}">
+    <view class="btn-secondary btn-sm" hover-class="btn-hover" bindtap="onLoginRetry">重试</view>
+  </empty>
+  <view wx:else class="ex-state">加载中…</view>
+</view>

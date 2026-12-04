@@ -1,0 +1,77 @@
+<nav-bar title="客户" />
+<view class="page cd-page">
+  <view wx:if="{{loading && !c}}" class="cd-state">加载中…</view>
+  <empty wx:elif="{{loadError && !c}}" text="{{loadError}}">
+    <view class="btn-sm btn-secondary" hover-class="btn-hover" bindtap="load">重新加载</view>
+  </empty>
+  <view wx:elif="{{c}}" class="cd">
+    <view class="cd-sec cd-first">
+      <view class="cd-h">
+        <view class="cd-tile">{{letter}}</view>
+        <view class="flex1">
+          <view class="cd-name">{{c.name}}</view>
+          <view wx:if="{{c.projectNo}}" class="cd-proj">项目 {{c.projectNo}}</view>
+        </view>
+        <view class="cd-edit" hover-class="btn-hover" bindtap="toEdit" aria-role="button">编辑</view>
+      </view>
+      <view class="cd-k">
+        <view class="cd-kc"><view class="cd-kv">{{c.orderCount}}</view><view class="cd-kl">报修次数</view></view>
+        <view class="cd-kc cd-kb"><view class="cd-kv">{{c.devices.length}}</view><view class="cd-kl">设备台数</view></view>
+        <view class="cd-kc cd-kb"><view class="cd-kv">{{chargeText}}</view><view class="cd-kl">累计收费</view></view>
+      </view>
+      <view class="cd-info">
+        <view class="cd-in" hover-class="btn-hover" bindtap="onCall" aria-role="button">
+          <text class="cd-in-l">联系人</text>
+          <text class="cd-in-v">{{c.contactName}} · {{c.contactPhone}}</text>
+          <ui-icon name="phone" color="#5B77F0" size="15" />
+        </view>
+        <view wx:if="{{c.address}}" class="cd-in" hover-class="{{hasPoint ? 'btn-hover' : 'none'}}" bindtap="onMap" aria-role="button">
+          <text class="cd-in-l">地址</text>
+          <text class="cd-in-v">{{c.address}}</text>
+          <ui-icon wx:if="{{hasPoint}}" name="location" color="#5B77F0" size="15" />
+        </view>
+        <view wx:if="{{satText}}" class="cd-in">
+          <text class="cd-in-l">SAT</text>
+          <text class="cd-in-v">{{satText}}</text>
+        </view>
+        <view wx:if="{{c.note}}" class="cd-in">
+          <text class="cd-in-l">备注</text>
+          <text class="cd-in-v">{{c.note}}</text>
+        </view>
+      </view>
+      <view class="cd-btn" hover-class="btn-hover" bindtap="toNewOrder" aria-role="button">
+        <image class="cd-btn-ic" src="/assets/ui/new-order.svg" mode="aspectFit" />给这个客户新建工单
+      </view>
+    </view>
+
+    <view class="cd-sec">
+      <view class="cd-t">设备<text class="cd-t-n">{{c.devices.length}}</text></view>
+      <view wx:if="{{!c.devices.length}}" class="cd-none">还没有登记设备，点右上角「编辑」可以添加</view>
+      <view wx:for="{{c.devices}}" wx:key="index" class="cd-dv">
+        <view class="cd-dv-t"><ui-icon name="orders" color="#1D1D1F" size="17" /></view>
+        <view class="flex1">
+          <view class="cd-dv-n">{{item.title}}</view>
+          <view wx:if="{{item.sub}}" class="cd-dv-s">{{item.sub}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="cd-sec cd-sec-last">
+      <view class="cd-t">报修记录<text class="cd-t-n">{{orders.length}}</text></view>
+      <view wx:if="{{!orders.length}}" class="cd-none">还没有给这个客户提过工单</view>
+    </view>
+    <view wx:for="{{orders}}" wx:key="id" class="cd-o" hover-class="cd-o-hover" data-id="{{item.id}}" bindtap="toOrder">
+      <view class="cd-o-h">
+        <text class="cd-o-n ellipsis">{{item.title}}</text>
+        <text class="cd-o-p {{item.unpriced ? 'is-un' : (item.free ? 'is-free' : '')}}">{{item.priceText}}</text>
+      </view>
+      <view class="cd-rows">
+        <view wx:for="{{item.nodes}}" wx:for-item="n" wx:key="i" class="cd-r d-{{n.d}} {{n.cur ? 'is-cur' : ''}}">
+          <text class="cd-a ellipsis">{{n.a}}</text>
+          <text wx:if="{{n.t}}" class="cd-tm">{{n.t}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="cd-space"></view>
+  </view>
+</view>
