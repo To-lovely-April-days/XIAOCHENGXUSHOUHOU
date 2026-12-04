@@ -884,7 +884,7 @@ function buildProgress(d, ctx) {
     tone: head.tone, icon: head.icon,
     title: enums.label(enums.STATUS, d.status),
     line: line,
-    count: voided ? '' : doneN + ' / ' + list.length + ' 步',
+    count: voided ? '' : doneN + ' / ' + list.length,
     ticks: ticks,
     steps: steps
   };

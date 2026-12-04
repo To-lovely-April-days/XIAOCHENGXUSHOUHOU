@@ -23,9 +23,9 @@
 
     <view wx:if="{{prog}}" class="eo" bindtap="onToggleSteps" aria-role="button" aria-label="总进度 {{prog.title}}，{{prog.count}}，点一下{{stepsOpen ? '收起' : '展开'}}步骤">
       <view class="eo-h">
-        <view class="eo-ck is-{{prog.tone}}"><ui-icon name="{{prog.icon}}" color="#FFFFFF" size="18" /></view>
+        <view class="eo-ck is-{{prog.tone}}"><ui-icon name="{{prog.icon}}" color="#FFFFFF" size="15" /></view>
         <text class="eo-t">总进度 · <text class="eo-tb">{{prog.title}}</text></text>
-        <view class="eo-go"><ui-icon name="{{stepsOpen ? 'up' : 'down'}}" color="#3A3A3C" size="18" /></view>
+        <view class="eo-go"><ui-icon name="{{stepsOpen ? 'up' : 'down'}}" color="#3A3A3C" size="16" /></view>
       </view>
       <view class="eo-tk">
         <block wx:for="{{prog.ticks}}" wx:key="index">
@@ -41,14 +41,14 @@
       <view wx:for="{{prog.steps}}" wx:key="key" class="es is-{{item.state}}">
         <view class="es-l">
           <view class="es-c">
-            <view wx:if="{{item.state === 'done'}}" class="es-u"><ui-icon name="check" color="#FFFFFF" size="14" /></view>
-            <ui-icon wx:elif="{{item.state === 'cur'}}" name="flash" color="#FFFFFF" size="18" />
+            <view wx:if="{{item.state === 'done'}}" class="es-u"><ui-icon name="check" color="#FFFFFF" size="11" /></view>
+            <ui-icon wx:elif="{{item.state === 'cur'}}" name="flash" color="#FFFFFF" size="14" />
             <view wx:else class="es-u"></view>
           </view>
           <view wx:if="{{!item.last}}" class="es-ln"></view>
         </view>
         <view class="es-cd">
-          <view class="es-rg is-{{item.ring}}"><view class="es-rg-in"><ui-icon name="{{item.icon}}" color="#FFFFFF" size="18" /></view></view>
+          <view class="es-rg is-{{item.ring}}"><view class="es-rg-in"><ui-icon name="{{item.icon}}" color="#FFFFFF" size="14" /></view></view>
           <view class="es-g">
             <view class="es-a">{{item.label}}</view>
             <view class="es-b">{{item.sub}}</view>

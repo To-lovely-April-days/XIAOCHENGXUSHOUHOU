@@ -639,3 +639,32 @@ page { --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
 /* 价格 / 工时 / 建单人这张卡片：上面不再有客户和步骤，去掉那条分隔线 */
 .od-head.od-head-slim { margin-top: 4rpx; padding: 8rpx 28rpx; }
 .od-head-slim .od-grid { margin-top: 0; padding-top: 0; border-top: none; }
+
+/* v2.24.1 顶部细调：只收间距和大小，布局、进度条颜色不变 */
+.eh { padding: 0 4rpx 28rpx; }
+.eh-nm { font-size: 38rpx; line-height: 52rpx; }
+.eh-ad { align-items: center; line-height: 36rpx; }
+.eo { border-radius: 32rpx; padding: 28rpx 28rpx 24rpx; box-shadow: inset 0 0 0 2rpx #E6E8EE; }
+.eo-ck { width: 52rpx; height: 52rpx; }
+.eo-t { font-size: 28rpx; color: #6E6E73; }
+.eo-tb { font-size: 30rpx; }
+.eo-go { width: 56rpx; height: 56rpx; background: #F4F5F7; }
+.eo-tk { margin-top: 24rpx; gap: 5rpx; height: 56rpx; }
+.eo-ti { height: 40rpx; border-radius: 5rpx; }
+.eo-th { width: 10rpx; height: 56rpx; border-radius: 6rpx; }
+.eo-ft { margin-top: 20rpx; }
+.eo-n { font-family: var(--font-num); font-size: 26rpx; font-weight: 600; color: #3A3A3C; }
+.es-sec { margin: 32rpx 4rpx 16rpx; font-size: 26rpx; font-weight: 600; color: #6E6E73; }
+.es { gap: 20rpx; }
+.es-l { width: 56rpx; }
+.es-c { width: 52rpx; height: 52rpx; margin-top: 34rpx; box-shadow: inset 0 0 0 2rpx #DADDE3; }
+.es-u { width: 32rpx; height: 32rpx; }
+.es.is-cur .es-c { box-shadow: 0 0 0 8rpx #FDE5D6; }
+.es-ln { background: #DADDE3; }
+.es-cd { margin-bottom: 16rpx; padding: 20rpx 24rpx; border-radius: 28rpx; box-shadow: inset 0 0 0 2rpx #E6E8EE; }
+.es-rg { width: 80rpx; height: 80rpx; }
+.es-rg-in { width: 56rpx; height: 56rpx; }
+.es-a { font-size: 30rpx; line-height: 42rpx; font-weight: 600; }
+.es-b { margin-top: 2rpx; font-size: 24rpx; line-height: 34rpx; }
+.es.is-no .es-a { font-weight: 500; color: #AEAEB2; }
+.es-x { height: 56rpx; padding: 0 24rpx; font-size: 24rpx; }
