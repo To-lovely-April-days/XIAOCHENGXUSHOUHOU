@@ -45,11 +45,13 @@ function toastView(t) {
   const auto = !t.sticky && t.left > 0;
   let foot = t.foot || '';
   if (t.kind === 'request') foot = t.busy ? '提交中…' : '等你审批，不会自动关闭';
+  else if (t.kind === 'todo') foot = '等你处理，不会自动关闭';
   else if (auto) foot = t.left + ' 秒后自动收起，点一下留住';
   else if (t.held) foot = '已留住，点右上角的叉关闭';
   return {
     key: t.key, kind: t.kind, title: t.title, body: t.body, who: t.who, customer: t.customer, time: t.time || '',
-    open: !!t.open, busy: !!t.busy, color: t.color, iconSrc: t.iconSrc, canView: !!t.orderId,
+    open: !!t.open, busy: !!t.busy, color: t.color, iconSrc: t.iconSrc, canView: !!(t.orderId || t.url),
+    viewText: t.kind === 'todo' ? '去处理' : '去看看',
     foot: foot, auto: auto,
     barWidth: auto ? Math.round(t.left / t.total * 100) + '%' : '100%'
   };
@@ -143,12 +145,18 @@ Component(subscribe.bindTaps({
     /** 看工单 / 去看看：进这张工单；普通通知点了就算看过，卡片收掉 */
     onToastView(e) {
       const t = alerts.find(e.currentTarget.dataset.key);
-      if (!t || !t.orderId) return;
-      if (t.kind !== 'request') alerts.close(t.key);
-      wx.navigateTo({ url: '/pages/order-detail/index?id=' + t.orderId });
+      if (!t || !(t.orderId || t.url)) return;
+      // 等我处理的事点了不收：办完了它自己会消失；普通通知点了就算看过
+      if (t.kind !== 'request' && t.kind !== 'todo') alerts.close(t.key);
+      wx.navigateTo({ url: t.url || '/pages/order-detail/index?id=' + t.orderId });
     },
 
+    /** 「还有 N 条」：主管的待处理都列在首页，其他人去通知页 */
     toInbox() {
+      if (this.data.role === 'Supervisor') {
+        if (this.data.selected !== 'home') wx.switchTab({ url: '/pages/home/index' });
+        return;
+      }
       wx.navigateTo({ url: '/pages/inbox/index' });
     },
 

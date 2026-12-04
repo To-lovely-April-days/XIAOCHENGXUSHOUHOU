@@ -4,6 +4,8 @@
  * 两种来源：
  *   1. 等我审批的申请（只有主管）：GET /api/home/supervisor 的 todos 里 HoldRequest / AssistantRequest。
  *      这种卡片不会自己消失，上面能直接「驳回 / 同意」。本次打开小程序期间点过 ✕ 的不再出现，下次打开还会提醒。
+ *   1b. 其他等我处理的事（之前没处理的也算）：主管的待指派 / 待验收 / 收费确认 / 价格建议 / 缺卡 / 注册申请，
+ *      工程师等确认的转交，销售等报价 / 审核的收费。同样不会自己消失，点「去处理」进去办。
  *   2. 没看过的站内通知（所有角色）：GET /api/me/inbox 里 read=false 的。
  *      只提醒一次（记在本机），几秒后自己收起。
  *
@@ -86,7 +88,8 @@ function has(key) {
 
 /** 要审批的排前面，其余按来的先后 */
 function sortList() {
-  state.list.sort((a, b) => (a.kind === 'request' ? 0 : 1) - (b.kind === 'request' ? 0 : 1));
+  const rank = (x) => (x.kind === 'result' ? 0 : x.kind === 'request' ? 1 : x.kind === 'todo' ? 2 : 3);
+  state.list.sort((a, b) => rank(a) - rank(b));
 }
 
 function push(t) {
@@ -101,11 +104,54 @@ function remove(key) {
 
 /* ---------- 取数据 ---------- */
 
-function loadRequests(user) {
-  if (!user || user.role !== 'Supervisor') return Promise.resolve([]);
-  return api.home.supervisor({ silent: true }).then((d) => {
-    return ((d && d.todos) || []).filter((t) => (t.type === 'HoldRequest' || t.type === 'AssistantRequest') && t.requestId);
-  }).catch(() => null);
+/** 主管的待处理里，除了能直接批的申请以外，这几种也弹卡片（距离异常只是看一眼，不弹） */
+const SUP_TODO = {
+  Unassigned: { title: '有工单等你指派', icon: 'user-add' },
+  Submitted: { title: '有工单等你验收', icon: 'check' },
+  ChargeConfirm: { title: '收费等你确认', icon: 'money' },
+  PriceSuggestion: { title: '有价格建议等你定价', icon: 'money' },
+  MissingPunch: { title: '缺离场卡，等你补录', icon: 'error' }
+};
+const CHARGE_STEP = { Quote: '收费等你报价', Review: '收费等你审核', Confirm: '收费等你确认' };
+
+/**
+ * 等我处理的事，按角色各取各的 → { requests: 能直接批的申请, todos: 其他要处理的 }；取失败给 null（这一轮不动原来的卡片）
+ *   主管：首页的待处理 + 注册申请；工程师：等我确认的转交；销售：等我报价 / 审核的收费
+ */
+function loadPending(user) {
+  const role = user && user.role;
+  if (role === 'Supervisor') {
+    return api.home.supervisor({ silent: true }).then((d) => {
+      const all = (d && d.todos) || [];
+      const requests = all.filter((t) => (t.type === 'HoldRequest' || t.type === 'AssistantRequest') && t.requestId);
+      const todos = [];
+      all.forEach((t) => {
+        const m = SUP_TODO[t.type];
+        if (!m) return;
+        todos.push({ key: 'td' + t.type + t.orderId, title: m.title, icon: m.icon, customer: t.title || '', body: t.subtitle || '', orderId: t.orderId });
+      });
+      const reg = (d && d.pendingRegistrations) || 0;
+      if (reg > 0) todos.push({ key: 'tdReg', title: reg + ' 个注册申请等你审批', icon: 'user-add', customer: '', body: '', url: '/pages/approvals/index' });
+      return { requests: requests, todos: todos };
+    }).catch(() => null);
+  }
+  if (role === 'Engineer') {
+    return api.home.engineer({ silent: true }).then((d) => {
+      const todos = ((d && d.transfersToMe) || []).map((o) => {
+        const t = o.pendingTransfer || {};
+        const from = (t.from && t.from.name) || '';
+        return { key: 'tdTransfer' + o.id, title: '有工单转交给你，等你确认', icon: 'transfer', customer: o.customerName || '', who: from ? from + ' 请你接手' : '', body: t.reason || '', orderId: o.id };
+      });
+      return { requests: [], todos: todos };
+    }).catch(() => null);
+  }
+  if (role === 'Sales') {
+    return api.orders.chargeTodos({ silent: true }).then((list) => {
+      const todos = (list || []).map((t) => ({ key: 'tdCharge' + t.orderId + t.step, title: CHARGE_STEP[t.step] || '收费等你处理', icon: 'money', customer: [t.customerName, t.orderNo].filter(Boolean).join(' · '), body: t.text || '', orderId: t.orderId }));
+      return { requests: [], todos: todos };
+    }).catch(() => null);
+  }
+  return Promise.resolve({ requests: [], todos: [] });
 }
 
 function loadInbox() {
@@ -123,9 +169,10 @@ function refresh() {
     state.dismissed = {};
   }
   state.loading = true;
-  return Promise.all([loadRequests(user), loadInbox()]).then((res) => {
+  return Promise.all([loadPending(user), loadInbox()]).then((res) => {
     state.loading = false;
-    const todos = res[0];
+    const todos = res[0] ? res[0].requests : null;
+    const others = res[0] ? res[0].todos : null;
     const unread = res[1];
 
     if (todos) {
@@ -153,15 +200,31 @@ function refresh() {
       state.list = state.list.filter((x) => x.kind !== 'request' || alive[x.key] || x.busy);
     }
 
+    // 其他等我处理的事（之前没处理的也在内）：不会自己消失，点「去处理」进去办；办完了卡片跟着消失
+    if (others) {
+      const aliveTodo = {};
+      others.forEach((t) => {
+        aliveTodo[t.key] = true;
+        if (state.dismissed[t.key]) return;
+        push({
+          key: t.key, kind: 'todo', tone: 'am', icon: t.icon,
+          title: t.title, body: t.body || '', who: t.who || '', customer: t.customer || '',
+          orderId: t.orderId || 0, url: t.url || '',
+          open: false, sticky: true
+        });
+      });
+      state.list = state.list.filter((x) => x.kind !== 'todo' || aliveTodo[x.key]);
+    }
+
     if (unread) {
       const seen = shownIds();
       const fresh = unread.filter((x) => seen.indexOf(x.id) < 0);
-      const requestOrders = state.list.filter((x) => x.kind === 'request').map((x) => x.orderId);
+      const requestOrders = state.list.filter((x) => x.kind === 'request' || x.kind === 'todo').map((x) => x.orderId);
       const added = [];
       fresh.slice().reverse().forEach((x) => {
         added.push(x.id);
         // 同一张单已经有审批卡片了，就不再重复提醒一遍
-        if (requestOrders.indexOf(x.orderId) >= 0 && (x.title || '').indexOf('申请') >= 0) return;
+        if (requestOrders.indexOf(x.orderId) >= 0) return;
         push({
           key: 'ib' + x.id, kind: 'inbox', tone: 'bl', icon: iconOf(x.title),
           title: x.title || '新通知',
@@ -257,7 +320,7 @@ function hold(key) {
 
 function close(key) {
   const t = find(key);
-  if (t && t.kind === 'request') state.dismissed[key] = true;
+  if (t && (t.kind === 'request' || t.kind === 'todo')) state.dismissed[key] = true;
   remove(key);
   emit();
 }

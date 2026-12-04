@@ -39,7 +39,7 @@
         <view class="ts-b is-link" data-key="{{item.key}}" catchtap="onToastView" aria-role="button">看工单</view>
       </view>
       <view wx:elif="{{item.canView}}" class="ts-bt">
-        <view class="ts-b" hover-class="ts-b-hover" data-key="{{item.key}}" catchtap="onToastView" aria-role="button">去看看</view>
+        <view class="ts-b" hover-class="ts-b-hover" data-key="{{item.key}}" catchtap="onToastView" aria-role="button">{{item.viewText}}</view>
       </view>
     </block>
     <view class="ts-ft" data-key="{{item.key}}" bindtap="onToastHold">
@@ -47,5 +47,5 @@
       <view class="ts-bar" style="width: {{item.barWidth}}; background: {{item.color}};"></view>
     </view>
   </view>
-  <view wx:if="{{toastMore > 0}}" class="ts-more" bindtap="toInbox" aria-role="button">还有 {{toastMore}} 条，去「通知」里看</view>
+  <view wx:if="{{toastMore > 0}}" class="ts-more" bindtap="toInbox" aria-role="button">还有 {{toastMore}} 条{{role === 'Supervisor' ? '，都在首页的待处理里' : '，去「通知」里看'}}</view>
 </view>
