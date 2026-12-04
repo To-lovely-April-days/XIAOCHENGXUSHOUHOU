@@ -2,6 +2,7 @@
  * 主管首页（原型 14）。数据：GET /api/home/supervisor；指派/改派用 <assign-sheet>。
  * 页面调用 refresh() → Promise；事件 meta：{ user }。
  */
+const tabbar = require('../../utils/tabbar.js');
 const api = require('../../api/index.js');
 const format = require('../../utils/format.js');
 const subscribe = require('../../utils/subscribe.js');
@@ -152,6 +153,13 @@ Component(subscribe.bindTaps({
     attached() { this._assigned = {}; }
   },
 
+  observers: {
+    // 点头像弹出的面板打开时收起底部菜单，不然会盖住面板下半截
+    person(p) {
+      const pages = getCurrentPages();
+      tabbar.setTabBarHidden(pages[pages.length - 1], !!p);
+    }
+  },
   methods: {
     toApprovals() {
       if (this.data.canApprove) wx.navigateTo({ url: '/pages/approvals/index' });

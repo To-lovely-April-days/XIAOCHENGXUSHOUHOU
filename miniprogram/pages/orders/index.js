@@ -514,6 +514,7 @@ Page(subscribe.bindTaps({
   /* ---------- 多维筛选抽屉 ---------- */
 
   onFilterOpen() {
+    tabbar.setTabBarHidden(this, true); // 面板打开时收起底部菜单，不然会盖住面板
     this.setData({
       filterOpen: true,
       draftServiceType: this.data.serviceType,
@@ -523,6 +524,7 @@ Page(subscribe.bindTaps({
   },
 
   onFilterClose() {
+    tabbar.setTabBarHidden(this, false);
     this.setData({ filterOpen: false });
   },
 
@@ -552,6 +554,7 @@ Page(subscribe.bindTaps({
     const pendingReqOnly = this.data.role === 'Supervisor' ? this.data.draftPendingReqOnly : false;
     const pills = buildActivePills(serviceType, unpricedOnly, pendingReqOnly, this.data.role);
     this._userToggledExpand = false;
+    tabbar.setTabBarHidden(this, false); // 面板关了，底部菜单放回来
     this.setData({
       filterOpen: false,
       serviceType: serviceType,
