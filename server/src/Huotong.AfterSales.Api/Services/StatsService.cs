@@ -87,6 +87,21 @@ public class StatsService
             Factory = created.Count(o => o.ServiceType == ServiceType.Factory)
         };
 
+        // ---- 销售 ----
+        var salesPeople = await _db.Employees.AsNoTracking().Include(e => e.AvatarFile)
+            .Where(e => e.Role == Role.Sales && e.Enabled).OrderBy(e => e.Id).ToListAsync();
+        var sales = salesPeople.Select(e =>
+        {
+            var mine = created.Where(o => o.CreatorId == e.Id).ToList();
+            return new StatsSales
+            {
+                Sales = _view.Brief(e), Orders = mine.Count, Closed = mine.Count(o => o.Status == OrderStatus.Closed),
+                ChargedCount = mine.Count(o => o.PriceSet && o.Price > 0),
+                ChargeTotal = mine.Where(o => o.PriceSet && o.Price > 0).Sum(o => o.Price),
+                Customers = mine.Select(o => o.CustomerName.Trim()).Distinct().Count()
+            };
+        }).OrderByDescending(x => x.Orders).ThenByDescending(x => x.ChargeTotal).ThenBy(x => x.Sales.Id).ToList();
+
         // ---- 客户 ----
         var firstSeen = all.GroupBy(o => o.CustomerName.Trim()).ToDictionary(g => g.Key, g => g.Min(o => o.CreatedAt));
         var groups = created.GroupBy(o => o.CustomerName.Trim()).ToList();
@@ -145,7 +160,7 @@ public class StatsService
         return new StatsMonthDto
         {
             Year = y, Month = m, IsCurrent = y == now.Year && m == now.Month,
-            Overview = overview, People = people, Customers = customers, Charge = charge
+            Overview = overview, People = people, Sales = sales, Customers = customers, Charge = charge
         };
     }
 }

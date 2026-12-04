@@ -14,17 +14,19 @@ const POS = {
   SalesManager: '销售主管',
   Supervisor: '售后主管',
   Admin: '管理员',
+  GeneralManager: '总经理',
 };
-const ROLE_KEYS = ['Engineer', 'Sales', 'SalesManager', 'Supervisor', 'Admin'];
+const ROLE_KEYS = ['Engineer', 'Sales', 'SalesManager', 'Supervisor', 'Admin', 'GeneralManager'];
 const ROLE_TABS = [{ key: '', label: '全部' }].concat(ROLE_KEYS.map(k => ({ key: k, label: POS[k] })));
 const ROLE = Object.fromEntries(ROLE_KEYS.map(k => [k, { label: POS[k] }]));
 const DEPARTMENTS = ['售后部门', '销售部门', '软件部门', '总经办'];
 /** 选了岗位、还没选部门时的默认部门 */
-const DEFAULT_DEPT = { Engineer: '售后部门', Supervisor: '售后部门', Sales: '销售部门', SalesManager: '销售部门', Admin: '总经办' };
+const DEFAULT_DEPT = { Engineer: '售后部门', Supervisor: '售后部门', Sales: '销售部门', SalesManager: '销售部门', Admin: '总经办', GeneralManager: '总经办' };
 const POS_HINT = {
   SalesManager: '销售主管能看到所有销售建的工单和价格，不能指派和审批。',
   Supervisor: '售后主管在小程序里指派、审批、定价、验收；要登录电脑后台还需勾选管理员权限。',
   Admin: '管理员拥有全部权限：电脑后台、账号管理，以及小程序里售后主管能做的所有操作。',
+  GeneralManager: '总经理在小程序里能看全公司的工单、客户和统计（包括价格），但只看不操作；不能登录电脑后台。',
 };
 const MOBILE_RE = /^1\d{10}$/;
 
@@ -67,8 +69,9 @@ const AccountsEditModal = {
       const cur = this.employee && this.employee.department;
       return cur && !DEPARTMENTS.includes(cur) ? DEPARTMENTS.concat([cur]) : DEPARTMENTS;
     },
-    adminLocked() { return this.form.role === 'Admin' || this.isSelf; },
-    adminOn() { return this.form.role === 'Admin' || this.form.isAdmin; },
+    // v2.18 总经理只看不操作，不能带管理员权限
+    adminLocked() { return this.form.role === 'Admin' || this.form.role === 'GeneralManager' || this.isSelf; },
+    adminOn() { return this.form.role === 'Admin' || (this.form.role !== 'GeneralManager' && this.form.isAdmin); },
     isEdit() { return !!this.employee; },
     isSelf() { return this.isEdit && store.user && store.user.id === this.employee.id; },
     phoneChanged() { return this.isEdit && this.employee.bound && this.form.phone.trim() !== this.employee.phone; },
@@ -307,7 +310,7 @@ const RegistrationApproveModal = {
           <option value="" disabled>请选择</option>
           <option v-for="d in departments" :key="d" :value="d">{{ d }}</option>
         </select></label>
-      <label v-if="form.role && form.role !== 'Admin'" class="accounts-admin-check">
+      <label v-if="form.role && form.role !== 'Admin' && form.role !== 'GeneralManager'" class="accounts-admin-check">
         <input type="checkbox" v-model="form.isAdmin"> 同时给管理员权限（可登录电脑后台、管理账号）
       </label>
       <div v-if="error" class="field-error" role="alert">{{ error }}</div>

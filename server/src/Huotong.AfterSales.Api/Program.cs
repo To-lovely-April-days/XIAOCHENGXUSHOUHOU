@@ -287,6 +287,17 @@ app.UseStaticFiles(new StaticFileOptions
     }
 });
 app.UseAuthentication();
+// v2.18 总经理账号只看不操作（规则见 BossGuard）
+app.Use(async (ctx, next) =>
+{
+    if (ctx.User.Identity?.IsAuthenticated == true
+        && BossGuard.Blocks(ctx.User.FindFirst(ClaimsExtensions.RoleClaim)?.Value, ctx.Request.Method, ctx.Request.Path.Value))
+    {
+        await ExceptionMiddleware.Write(ctx, 403, 40300, BossGuard.Message);
+        return;
+    }
+    await next();
+});
 app.UseAuthorization();
 app.MapControllers();
 app.MapGet("/", () => Results.Ok(ApiResponse.Ok(new { name = "霍桐售后工单 API", status = "ok" }))).ExcludeFromDescription();

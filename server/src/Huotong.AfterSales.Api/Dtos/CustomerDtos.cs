@@ -13,6 +13,11 @@ public class CustomerListItem
     public int ActiveCount { get; set; }
     /// <summary>有收费确认等这位销售报价</summary>
     public bool ChargeTodo { get; set; }
+    /// <summary>v2.18 这家客户是哪位销售的（总经理看全公司客户时用）</summary>
+    public int OwnerId { get; set; }
+    public string OwnerName { get; set; } = "";
+    /// <summary>已经定价的工单金额合计</summary>
+    public decimal ChargeTotal { get; set; }
 }
 
 public class CustomerDetailDto
@@ -34,6 +39,9 @@ public class CustomerDetailDto
     public decimal ChargeTotal { get; set; }
     /// <summary>有工单之后客户单位名称不能改（工单是按名称对上的）</summary>
     public bool NameLocked { get; set; }
+    /// <summary>v2.18 只能看不能改（总经理）</summary>
+    public bool ReadOnly { get; set; }
+    public string OwnerName { get; set; } = "";
     public List<OrderListItem> Orders { get; set; } = new();
 }
 
@@ -62,6 +70,8 @@ public class StatsMonthDto
     public bool IsCurrent { get; set; }
     public StatsOverview Overview { get; set; } = new();
     public List<StatsPerson> People { get; set; } = new();
+    /// <summary>v2.18 每位销售：提的工单、闭环、收费、客户数</summary>
+    public List<StatsSales> Sales { get; set; } = new();
     public StatsCustomers Customers { get; set; } = new();
     public StatsCharge Charge { get; set; } = new();
 }
@@ -145,4 +155,49 @@ public class StatsChargeRow
     public DateTime? Time { get; set; }
     /// <summary>还没走完</summary>
     public bool Pending { get; set; }
+}
+
+public class StatsSales
+{
+    public UserBrief Sales { get; set; } = new();
+    /// <summary>本月提的工单</summary>
+    public int Orders { get; set; }
+    public int Closed { get; set; }
+    /// <summary>已定价且大于 0 的工单数、金额合计</summary>
+    public int ChargedCount { get; set; }
+    public decimal ChargeTotal { get; set; }
+    /// <summary>本月提过工单的客户数</summary>
+    public int Customers { get; set; }
+}
+
+// ---------- v2.18 总经理总览 ----------
+
+public class BossHomeDto
+{
+    public UserDto User { get; set; } = new();
+    public DateTime Now { get; set; }
+    /// <summary>还没闭环的工单（待认领到待验收都算，不算作废）</summary>
+    public int OpenCount { get; set; }
+    public int UrgentCount { get; set; }
+    public int OnSiteCount { get; set; }
+    public int MonthCreated { get; set; }
+    public decimal MonthCharge { get; set; }
+    /// <summary>近 14 天每天新建的工单数，最后一个是今天</summary>
+    public List<int> Daily { get; set; } = new();
+    public List<BossAttentionDto> Attention { get; set; } = new();
+    public List<TimelineRowDto> Timeline { get; set; } = new();
+}
+
+public class BossAttentionDto
+{
+    public int OrderId { get; set; }
+    public string CustomerName { get; set; } = "";
+    public bool Urgent { get; set; }
+    /// <summary>第一行：设备、销售或负责人</summary>
+    public string Line { get; set; } = "";
+    /// <summary>第二行：拖在哪、拖了多久</summary>
+    public string Text { get; set; } = "";
+    public DateTime? Time { get; set; }
+    /// <summary>圆点颜色：r 红 / a 橙</summary>
+    public string Dot { get; set; } = "a";
 }

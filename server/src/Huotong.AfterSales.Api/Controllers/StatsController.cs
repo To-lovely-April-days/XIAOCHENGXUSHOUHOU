@@ -8,7 +8,7 @@ namespace Huotong.AfterSales.Api.Controllers;
 
 /// <summary>v2.14 主管统计（小程序「统计」页）</summary>
 [Route("api/stats")]
-[Authorize(Roles = "Supervisor")]
+[Authorize(Roles = "Supervisor,Boss")]
 public class StatsController : ApiControllerBase
 {
     private readonly StatsService _stats;

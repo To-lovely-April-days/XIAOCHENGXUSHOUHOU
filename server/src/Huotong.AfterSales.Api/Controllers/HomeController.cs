@@ -21,6 +21,11 @@ public class HomeController : ApiControllerBase
     [Authorize(Roles = "Supervisor")]
     public async Task<ApiResponse<SupervisorHomeDto>> Supervisor() => Ok(await _home.Supervisor(Me));
 
+    /// <summary>v2.18 总经理总览</summary>
+    [HttpGet("api/home/boss")]
+    [Authorize(Roles = "Boss")]
+    public async Task<ApiResponse<BossHomeDto>> Boss() => Ok(await _home.Boss(Me));
+
     /// <summary>v2.2 在职销售名单（工程师发起收费确认时选人）</summary>
     [HttpGet("api/sales")]
     public async Task<ApiResponse<List<UserBrief>>> Sales() => Ok(await _home.Sales());

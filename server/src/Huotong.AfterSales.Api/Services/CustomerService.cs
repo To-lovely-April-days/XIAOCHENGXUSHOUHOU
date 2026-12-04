@@ -36,6 +36,12 @@ public class CustomerService
         if (user.Role != Role.Sales) throw BizException.Forbidden("只有销售可以使用客户功能");
     }
 
+    /// <summary>v2.18 总经理可以看全公司的客户，但不能新建、不能改</summary>
+    private static void NeedView(CurrentUser user)
+    {
+        if (user.Role != Role.Sales && user.Role != Role.Boss) throw BizException.Forbidden("只有销售可以使用客户功能");
+    }
+
     private static List<DeviceItemDto> ReadDevices(string? json)
     {
         if (string.IsNullOrWhiteSpace(json)) return new();
@@ -75,18 +81,17 @@ public class CustomerService
         if (added) await _db.SaveChangesAsync();
     }
 
-    public async Task<List<CustomerListItem>> List(CurrentUser user, string? keyword)
+    public async Task<List<CustomerListItem>> List(CurrentUser user, string? keyword, int? ownerId = null)
     {
-        NeedSales(user);
+        NeedView(user);
+        if (user.Role == Role.Boss) return await ListAll(keyword, ownerId);
         var orders = await MyOrders(user.Id);
         await Sync(user.Id, orders);
         var customers = await _db.Customers.AsNoTracking().Where(c => c.OwnerId == user.Id).ToListAsync();
         var kw = (keyword ?? "").Trim();
         if (kw.Length > 0)
         {
-            customers = customers.Where(c => c.Name.Contains(kw, StringComparison.OrdinalIgnoreCase)
-                || c.ContactName.Contains(kw, StringComparison.OrdinalIgnoreCase)
-                || c.ContactPhone.Contains(kw) || c.ProjectNo.Contains(kw, StringComparison.OrdinalIgnoreCase)).ToList();
+            customers = customers.Where(c => Hit(c, kw)).ToList();
         }
         var byName = orders.GroupBy(o => o.CustomerName.Trim()).ToDictionary(g => g.Key, g => g.ToList());
         var quoting = (await _db.OrderCharges.AsNoTracking()
@@ -101,7 +106,45 @@ public class CustomerService
                 {
                     Id = c.Id, Name = c.Name, ContactName = c.ContactName, DeviceCount = ReadDevices(c.DevicesJson).Count,
                     OrderCount = mine.Count, ActiveCount = mine.Count(o => o.Status != OrderStatus.Closed),
-                    ChargeTodo = mine.Any(o => quoting.Contains(o.Id))
+                    ChargeTodo = mine.Any(o => quoting.Contains(o.Id)),
+                    OwnerId = c.OwnerId, ChargeTotal = mine.Where(o => o.PriceSet).Sum(o => o.Price)
+                }
+            };
+        }).OrderByDescending(x => x.Last).ThenByDescending(x => x.Item.Id).Select(x => x.Item).ToList();
+    }
+
+    private static bool Hit(Customer c, string kw) =>
+        c.Name.Contains(kw, StringComparison.OrdinalIgnoreCase) || c.ContactName.Contains(kw, StringComparison.OrdinalIgnoreCase)
+        || c.ContactPhone.Contains(kw) || c.ProjectNo.Contains(kw, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>总经理：所有销售的客户放在一起（先把每位销售工单里的客户整理进来），可以按销售筛</summary>
+    private async Task<List<CustomerListItem>> ListAll(string? keyword, int? ownerId)
+    {
+        var salesPeople = await _db.Employees.AsNoTracking().Where(e => e.Role == Role.Sales).ToListAsync();
+        var names = salesPeople.ToDictionary(e => e.Id, e => e.Name);
+        var ordersBy = new Dictionary<int, List<WorkOrder>>();
+        foreach (var e in salesPeople)
+        {
+            var orders = await MyOrders(e.Id);
+            await Sync(e.Id, orders);
+            ordersBy[e.Id] = orders;
+        }
+        var customers = (await _db.Customers.AsNoTracking().ToListAsync()).Where(c => names.ContainsKey(c.OwnerId)).ToList();
+        if (ownerId != null) customers = customers.Where(c => c.OwnerId == ownerId).ToList();
+        var kw = (keyword ?? "").Trim();
+        if (kw.Length > 0) customers = customers.Where(c => Hit(c, kw)).ToList();
+        return customers.Select(c =>
+        {
+            var mine = ordersBy[c.OwnerId].Where(o => o.CustomerName.Trim() == c.Name).ToList();
+            return new
+            {
+                Last = mine.Count > 0 ? mine[0].CreatedAt : c.UpdatedAt,
+                Item = new CustomerListItem
+                {
+                    Id = c.Id, Name = c.Name, ContactName = c.ContactName, DeviceCount = ReadDevices(c.DevicesJson).Count,
+                    OrderCount = mine.Count, ActiveCount = mine.Count(o => o.Status != OrderStatus.Closed),
+                    OwnerId = c.OwnerId, OwnerName = names[c.OwnerId],
+                    ChargeTotal = mine.Where(o => o.PriceSet).Sum(o => o.Price)
                 }
             };
         }).OrderByDescending(x => x.Last).ThenByDescending(x => x.Item.Id).Select(x => x.Item).ToList();
@@ -109,16 +152,18 @@ public class CustomerService
 
     private async Task<Customer> Mine(int id, CurrentUser user, bool track = false)
     {
-        NeedSales(user);
         var q = track ? _db.Customers : _db.Customers.AsNoTracking();
-        // 别人的客户一律当作不存在
+        // 别人的客户一律当作不存在；总经理可以看任何一位销售的客户（只读）
+        if (user.Role == Role.Boss && !track) return await q.FirstOrDefaultAsync(c => c.Id == id) ?? throw BizException.NotFound("客户不存在");
+        NeedSales(user);
         return await q.FirstOrDefaultAsync(c => c.Id == id && c.OwnerId == user.Id) ?? throw BizException.NotFound("客户不存在");
     }
 
     public async Task<CustomerDetailDto> Detail(int id, CurrentUser user)
     {
         var c = await Mine(id, user);
-        var ids = (await MyOrders(user.Id)).Where(o => o.CustomerName.Trim() == c.Name).Select(o => o.Id).ToList();
+        var owner = await _db.Employees.AsNoTracking().Where(e => e.Id == c.OwnerId).Select(e => e.Name).FirstOrDefaultAsync() ?? "";
+        var ids = (await MyOrders(c.OwnerId)).Where(o => o.CustomerName.Trim() == c.Name).Select(o => o.Id).ToList();
         var orders = await _view.Orders().Where(o => ids.Contains(o.Id))
             .OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id).ToListAsync();
         return new CustomerDetailDto
@@ -127,7 +172,8 @@ public class CustomerService
             Latitude = c.Latitude, Longitude = c.Longitude, ProjectNo = c.ProjectNo, Note = c.Note,
             SatSigned = c.SatSigned, SatDate = c.SatDate, Devices = ReadDevices(c.DevicesJson),
             OrderCount = orders.Count, ChargeTotal = orders.Where(o => o.PriceSet).Sum(o => o.Price),
-            NameLocked = orders.Count > 0, Orders = await _view.BuildList(orders, user)
+            NameLocked = orders.Count > 0, ReadOnly = user.Role != Role.Sales || c.OwnerId != user.Id, OwnerName = owner,
+            Orders = await _view.BuildList(orders, user)
         };
     }
 

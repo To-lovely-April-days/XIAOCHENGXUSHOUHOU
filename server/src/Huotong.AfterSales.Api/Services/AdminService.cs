@@ -291,7 +291,9 @@ public class AdminService
         var e = new Employee
         {
             Name = v.Name, Phone = v.Phone, Position = v.Position, Role = Positions.ToRole(v.Position),
-            IsAdmin = v.Position == Position.Admin || r.IsAdmin == true, CanApprove = r.CanApprove == true,
+            // v2.18 总经理只看不操作：不带管理员权限和注册审批权限
+            IsAdmin = v.Position != Position.GeneralManager && (v.Position == Position.Admin || r.IsAdmin == true),
+            CanApprove = v.Position != Position.GeneralManager && r.CanApprove == true,
             Department = v.Dept, Enabled = true, CreatedAt = _clock.Now
         };
         if (!string.IsNullOrEmpty(r.Password)) e.PasswordHash = PasswordPolicy.Hash(e, r.Password);
@@ -308,7 +310,7 @@ public class AdminService
         var v = await ValidateEmployee(r, id, e.Department);
         var role = Positions.ToRole(v.Position);
         // 没传 isAdmin（旧客户端）时保持原样；管理员岗位恒为管理员
-        var isAdmin = v.Position == Position.Admin || (r.IsAdmin ?? e.IsAdmin);
+        var isAdmin = v.Position != Position.GeneralManager && (v.Position == Position.Admin || (r.IsAdmin ?? e.IsAdmin));
         if (id == user.Id && (r.Enabled == false || role != Role.Supervisor || !isAdmin))
             throw BizException.Conflict("不能停用自己、修改自己的角色或取消自己的管理员权限");
         // v1.3：校验之后的读写包在事务里（停用 / 改角色时要连带失效待确认的转交）；没有待确认转交时行为与以前完全一样
@@ -323,6 +325,7 @@ public class AdminService
         e.Position = v.Position;
         e.IsAdmin = isAdmin;
         if (r.CanApprove != null) e.CanApprove = r.CanApprove.Value; // 没传（旧客户端）保持原样
+        if (v.Position == Position.GeneralManager) e.CanApprove = false;
         e.Department = v.Dept;
         if (r.Enabled != null) e.Enabled = r.Enabled.Value;
         if (wasActiveEngineer && !(e.Enabled && e.Role == Role.Engineer))

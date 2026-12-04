@@ -177,20 +177,10 @@ public class HomeService
         await _db.Punches.Where(p => p.Time >= since)
             .Select(p => new PunchInfo(p.Id, p.OrderId, p.EngineerId, p.Kind, p.Time, p.OutOfRange, p.IsSupplement)).ToListAsync();
 
-    public async Task<SupervisorHomeDto> Supervisor(CurrentUser user)
+    /// <summary>今日现场：每位工程师今天的到场 / 离场（主管首页、总经理总览共用）</summary>
+    private async Task<List<TimelineRowDto>> BuildTimeline(List<Employee> engineers, List<PunchPair> todayPairs, Dictionary<int, string> orderNames)
     {
-        var me = await _view.LoadEmployee(user.Id);
-        var now = _clock.Now;
-        var today = now.Date;
-        var engineers = await _db.Employees.Include(e => e.AvatarFile).Where(e => e.Role == Role.Engineer && e.Enabled).OrderBy(e => e.Id).ToListAsync();
-        var todayPunches = await AllPunchesSince(today);
-        var todayPairs = PunchCalculator.Pair(todayPunches).Where(p => p.Date == today).ToList();
-        var orderNames = await _db.Orders.Select(o => new { o.Id, o.CustomerName }).ToDictionaryAsync(o => o.Id, o => o.CustomerName);
-
-        var dto = new SupervisorHomeDto { User = _view.User(me), Now = now };
-        dto.PendingRegistrations = await _db.Registrations.CountAsync(r => r.Status == RegistrationStatus.Pending);
-        dto.OnSiteCount = todayPairs.Where(p => p.IsRunning(today)).Select(p => p.Arrive.EngineerId).Distinct().Count();
-
+        var rows = new List<TimelineRowDto>();
         var accepted = await _db.Orders.Where(o => o.Status == OrderStatus.Accepted && o.AssigneeId != null)
             .OrderByDescending(o => o.ClaimedAt).ToListAsync();
         foreach (var e in engineers)
@@ -206,8 +196,98 @@ public class HomeService
                 var a = accepted.FirstOrDefault(o => o.AssigneeId == e.Id);
                 note = a != null ? $"已指派{a.CustomerName} · 待启动" : "今日无打卡";
             }
-            dto.Timeline.Add(new TimelineRowDto { Engineer = _view.Brief(e), Segments = segs, Note = note });
+            rows.Add(new TimelineRowDto { Engineer = _view.Brief(e), Segments = segs, Note = note });
         }
+        return rows;
+    }
+
+    private static string Ago(TimeSpan t) => t.TotalDays >= 1 ? $"{(int)t.TotalDays} 天" : $"{Math.Max(1, (int)t.TotalHours)} 小时";
+
+    /// <summary>
+    /// v2.18 总经理总览：只看不操作。
+    /// 「要留意的」：紧急单发布超过 1 小时没人认领；待验收超过 2 天；收费确认在同一步停了超过 2 天。
+    /// </summary>
+    public async Task<BossHomeDto> Boss(CurrentUser user)
+    {
+        var me = await _view.LoadEmployee(user.Id);
+        var now = _clock.Now;
+        var today = now.Date;
+        var engineers = await _db.Employees.Include(e => e.AvatarFile).Where(e => e.Role == Role.Engineer && e.Enabled).OrderBy(e => e.Id).ToListAsync();
+        var todayPairs = PunchCalculator.Pair(await AllPunchesSince(today)).Where(p => p.Date == today).ToList();
+        var orders = await _db.Orders.AsNoTracking().Include(o => o.Creator).Include(o => o.Assignee)
+            .Where(o => o.Status != OrderStatus.Voided).ToListAsync();
+        var orderNames = orders.ToDictionary(o => o.Id, o => o.CustomerName);
+        var open = orders.Where(o => o.Status != OrderStatus.Closed).ToList();
+        var monthStart = new DateTime(now.Year, now.Month, 1);
+        var month = orders.Where(o => o.CreatedAt >= monthStart).ToList();
+
+        var dto = new BossHomeDto
+        {
+            User = _view.User(me), Now = now,
+            OpenCount = open.Count, UrgentCount = open.Count(o => o.Urgency == Urgency.Urgent),
+            OnSiteCount = todayPairs.Where(p => p.IsRunning(today)).Select(p => p.Arrive.EngineerId).Distinct().Count(),
+            MonthCreated = month.Count, MonthCharge = month.Where(o => o.PriceSet && o.Price > 0).Sum(o => o.Price),
+            Daily = Enumerable.Range(0, 14).Select(i => today.AddDays(i - 13)).Select(d => orders.Count(o => o.CreatedAt.Date == d)).ToList(),
+            Timeline = await BuildTimeline(engineers, todayPairs, orderNames)
+        };
+
+        foreach (var o in open.Where(o => o.Status == OrderStatus.Pending && o.Urgency == Urgency.Urgent && now - o.CreatedAt > TimeSpan.FromHours(1)))
+        {
+            dto.Attention.Add(new BossAttentionDto
+            {
+                OrderId = o.Id, CustomerName = o.CustomerName, Urgent = true, Dot = "r", Time = o.CreatedAt,
+                Line = string.Join(" · ", new[] { o.DeviceText, o.Creator != null ? "建单 " + o.Creator.Name : "" }.Where(x => !string.IsNullOrEmpty(x))),
+                Text = $"发布 {Ago(now - o.CreatedAt)}还没人认领"
+            });
+        }
+        foreach (var o in open.Where(o => o.Status == OrderStatus.Submitted && o.SubmittedAt != null && now - o.SubmittedAt.Value > TimeSpan.FromDays(2)))
+        {
+            dto.Attention.Add(new BossAttentionDto
+            {
+                OrderId = o.Id, CustomerName = o.CustomerName, Urgent = o.Urgency == Urgency.Urgent, Time = o.SubmittedAt,
+                Line = string.Join(" · ", new[] { o.DeviceText, o.Assignee != null ? "负责人 " + o.Assignee.Name : "" }.Where(x => !string.IsNullOrEmpty(x))),
+                Text = $"提交完工 {Ago(now - o.SubmittedAt!.Value)}了，还没验收"
+            });
+        }
+        var openIds = open.Select(o => o.Id).ToHashSet();
+        var charges = (await _db.OrderCharges.AsNoTracking().Where(c => c.Status == ChargeStatus.Quoting
+                || c.Status == ChargeStatus.DirectorReview || c.Status == ChargeStatus.SupervisorConfirm).ToListAsync())
+            .Where(c => openIds.Contains(c.OrderId)).GroupBy(c => c.OrderId).Select(g => g.OrderByDescending(c => c.Id).First());
+        foreach (var c in charges)
+        {
+            var (who, since) = c.Status switch
+            {
+                ChargeStatus.Quoting => ("销售", c.CreatedAt),
+                ChargeStatus.DirectorReview => ("销售总监", c.QuotedAt ?? c.CreatedAt),
+                _ => ("售后主管", c.ReviewedAt ?? c.QuotedAt ?? c.CreatedAt)
+            };
+            if (now - since <= TimeSpan.FromDays(2)) continue;
+            var o = open.First(x => x.Id == c.OrderId);
+            dto.Attention.Add(new BossAttentionDto
+            {
+                OrderId = o.Id, CustomerName = o.CustomerName, Urgent = o.Urgency == Urgency.Urgent, Time = since,
+                Line = "收费确认" + (c.Amount != null ? $" · ¥{c.Amount:0.##}" : ""),
+                Text = $"在{who}那里停了 {Ago(now - since)}"
+            });
+        }
+        dto.Attention = dto.Attention.OrderByDescending(a => a.Dot == "r").ThenBy(a => a.Time).Take(20).ToList();
+        return dto;
+    }
+
+    public async Task<SupervisorHomeDto> Supervisor(CurrentUser user)
+    {
+        var me = await _view.LoadEmployee(user.Id);
+        var now = _clock.Now;
+        var today = now.Date;
+        var engineers = await _db.Employees.Include(e => e.AvatarFile).Where(e => e.Role == Role.Engineer && e.Enabled).OrderBy(e => e.Id).ToListAsync();
+        var todayPunches = await AllPunchesSince(today);
+        var todayPairs = PunchCalculator.Pair(todayPunches).Where(p => p.Date == today).ToList();
+        var orderNames = await _db.Orders.Select(o => new { o.Id, o.CustomerName }).ToDictionaryAsync(o => o.Id, o => o.CustomerName);
+
+        var dto = new SupervisorHomeDto { User = _view.User(me), Now = now };
+        dto.PendingRegistrations = await _db.Registrations.CountAsync(r => r.Status == RegistrationStatus.Pending);
+        dto.OnSiteCount = todayPairs.Where(p => p.IsRunning(today)).Select(p => p.Arrive.EngineerId).Distinct().Count();
+        dto.Timeline = await BuildTimeline(engineers, todayPairs, orderNames);
 
         // 待办：固定顺序 HoldRequest → AssistantRequest → Unassigned → Submitted → PriceSuggestion → MissingPunch → DistanceAbnormal
         var pendingRequests = await _db.OrderRequests.Include(r => r.Order).Include(r => r.Requester).Include(r => r.TargetEngineer)

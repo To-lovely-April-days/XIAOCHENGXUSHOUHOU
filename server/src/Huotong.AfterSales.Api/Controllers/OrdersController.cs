@@ -27,7 +27,7 @@ public class OrdersController : ApiControllerBase
         Ok(await _orders.Created(Me, group, kind));
 
     [HttpGet]
-    [Authorize(Roles = "Sales,Supervisor")]
+    [Authorize(Roles = "Sales,Supervisor,Boss")]
     public async Task<ApiResponse<PagedOrders>> Query([FromQuery] string? status, [FromQuery] string? keyword, [FromQuery] string? issue,
         [FromQuery] int? assigneeId, [FromQuery] string? serviceType, [FromQuery] string? from, [FromQuery] string? to,
         [FromQuery] string? priceSet = null, [FromQuery] bool? pendingRequest = null, [FromQuery] string? kind = null,
