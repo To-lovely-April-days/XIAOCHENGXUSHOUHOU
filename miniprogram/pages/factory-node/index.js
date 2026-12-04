@@ -10,7 +10,25 @@ const format = require('../../utils/format.js');
 
 const HOME = '/pages/home/index';
 const MAX_PHOTOS = 9;
-const COURIERS = ['顺丰', '京东', '德邦', '中通', '圆通', '韵达', 'EMS', '跨越'];
+// v2.10 快递公司用方格选，带各家的标志（assets/couriers/*.svg）
+const COURIERS = [
+  { name: '顺丰', logo: '/assets/couriers/sf.svg' },
+  { name: '京东', logo: '/assets/couriers/jd.svg' },
+  { name: '德邦', logo: '/assets/couriers/db.svg' },
+  { name: '中通', logo: '/assets/couriers/zto.svg' },
+  { name: '圆通', logo: '/assets/couriers/yto.svg' },
+  { name: '韵达', logo: '/assets/couriers/yd.svg' },
+  { name: 'EMS', logo: '/assets/couriers/ems.svg' },
+  { name: '跨越', logo: '/assets/couriers/ky.svg' }
+];
+const NODE_ORDER = ['CustomerShipped', 'FactoryReceived', 'Repairing', 'ShippedBack', 'CustomerSigned'];
+/** 填完之后、保存之前，按钮上面那行小字 */
+const AFTER = {
+  CustomerShipped: '保存后负责工程师会收到提醒。',
+  FactoryReceived: '确认后工单自动进入「处理中」。',
+  ShippedBack: '保存后等客户签收；寄回之后就可以提交完工。',
+  CustomerSigned: '保存后返厂流程走完。'
+};
 
 /** 各节点的页面文案 */
 const NODE_UI = {
@@ -78,6 +96,10 @@ Page({
     photoTip: '',
     notePlaceholder: '',
     couriers: COURIERS,
+    stepText: '',       // 第 N 步
+    custom: false,      // 快递公司手动填写
+    hint: '',           // 按钮上面那行小字：还差什么 / 保存后会怎样
+    ready: false,       // 必填的都填了
 
     courier: '',
     trackingNo: '',
@@ -94,10 +116,18 @@ Page({
     const def = enums.FACTORY_NODE[node];
     const ui = NODE_UI[node];
     this.prefilled = false;
+    // 每次数据变化后顺手算一遍「还差什么」，不用在每个改动的地方都调一次
+    const raw = this.setData;
+    this.setData = (patch, cb) => raw.call(this, patch, () => {
+      const h = this.calcHint();
+      if (h.hint !== this.data.hint || h.ready !== this.data.ready) raw.call(this, h);
+      if (cb) cb();
+    });
     this.setData({
       id: id > 0 ? id : 0,
       node: def && ui ? node : '',
       title: def ? def.label : '返厂流程',
+      stepText: NODE_ORDER.indexOf(node) >= 0 ? '第 ' + (NODE_ORDER.indexOf(node) + 1) + ' 步' : '',
       needCourier: !!(def && def.courier),
       courierOptional: !!(NODE_UI[node] && NODE_UI[node].courierOptional),
       photoMode: (def && def.photo) || '',
@@ -178,6 +208,7 @@ Page({
     this.prefilled = true;
     if (!n || !n.recorded) return;
     this.setData({
+      custom: !!n.courier && !COURIERS.some((c) => c.name === n.courier),
       courier: n.courier || '',
       trackingNo: n.trackingNo || '',
       note: n.note || '',
@@ -197,8 +228,30 @@ Page({
   },
 
   onPickCourier(e) {
-    this.setData({ courier: e.currentTarget.dataset.value });
+    this.setData({ courier: e.currentTarget.dataset.value, custom: false });
     this.markDirty();
+  },
+
+  /** 没有要的快递：改成手动填 */
+  onCustomCourier() {
+    const listed = COURIERS.some((c) => c.name === this.data.courier);
+    this.setData({ custom: true, courier: listed ? '' : this.data.courier });
+    this.markDirty();
+  },
+
+  /** 还差哪几样必填的；都齐了就写保存后会怎样 */
+  calcHint() {
+    const d = this.data;
+    if (!d.order || !d.canSubmit) return { hint: '', ready: false };
+    const ui = NODE_UI[d.node] || {};
+    const miss = [];
+    if (d.needCourier && !ui.courierOptional) {
+      if (!trim(d.courier)) miss.push('快递公司');
+      if (!trim(d.trackingNo)) miss.push('快递单号');
+    }
+    if (d.photoMode === 'required' && !d.photos.some((x) => x.status === 'done')) miss.push(d.photoLabel || '照片');
+    if (miss.length) return { hint: '还差：' + miss.join('、'), ready: false };
+    return { hint: d.editing ? '保存后覆盖原来的内容，工单进度里会留一条更正记录。' : (AFTER[d.node] || ''), ready: true };
   },
 
   onScan() {
