@@ -61,6 +61,11 @@ function toHallItem(o) {
     urgency: o.urgency,
     device: o.deviceText || '',
     fault: o.symptom ? '“' + o.symptom + '”' : '',
+    // v2.12 圆点列表用：故障原话不加引号，服务方式和城市一行，发布时间单独放右上角
+    urgent: o.urgency === 'Urgent',
+    symptom: o.symptom || '',
+    place: [typeLabel(o), o.region || o.city].filter(Boolean).join(' · '),
+    timeText: format.timeAgo(o.createdAt),
     meta: [typeLabel(o), o.region || o.city, format.timeAgo(o.createdAt)].filter(Boolean).join(' · ')
   };
 }

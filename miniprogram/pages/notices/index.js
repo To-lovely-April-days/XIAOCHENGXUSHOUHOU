@@ -8,6 +8,8 @@ Page({
     loading: true,
     error: '',
     items: [],
+    // 每一类前面的小图标；后台以后加了新类别就用铃铛
+    icons: { assign: 'transfer', request: 'edit', progress: 'flash', charge: 'money', register: 'user-add' },
     authText: '',
     authOn: false,
     authDesc: ''

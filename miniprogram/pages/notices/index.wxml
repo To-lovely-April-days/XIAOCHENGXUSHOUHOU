@@ -1,26 +1,26 @@
-<view class="nt-page">
+<view class="nt">
   <!-- 微信授权：不授权的话下面开着也收不到 -->
-  <view class="nt-card">
-    <view class="nt-row" hover-class="nt-hover" bindtap="onAuth" aria-role="button">
-      <view class="flex1">
-        <view class="nt-name">微信通知授权</view>
-        <view class="nt-desc">{{authDesc}}</view>
-      </view>
-      <text class="nt-state {{authOn ? 'on' : ''}}">{{authText}}</text>
-      <ui-icon name="right" color="#AEAEB2" size="18" stroke="2" />
+  <view class="nt-auth {{authOn ? 'ok' : 'warn'}}" hover-class="btn-hover" bindtap="onAuth" aria-role="button">
+    <view class="nt-auth-h">
+      <view class="nt-wx"><ui-icon name="wechat" color="#FFFFFF" size="17" /></view>
+      <text class="nt-auth-t">微信通知授权</text>
+      <text class="nt-auth-s">{{authText}}</text>
     </view>
+    <view class="nt-auth-d">{{authDesc}}</view>
+    <view wx:if="{{!authOn}}" class="nt-auth-b"><ui-icon name="wechat" color="#3D56C4" size="17" />去授权</view>
   </view>
 
-  <view class="nt-head">要打开哪些提醒</view>
+  <view class="nt-sec"><view class="nt-bar"></view>要打开哪些提醒</view>
   <view wx:if="{{loading}}" class="nt-tip">加载中…</view>
   <view wx:elif="{{error}}" class="nt-tip" bindtap="load">{{error}}，点击重试</view>
   <view wx:else class="nt-card">
     <view wx:for="{{items}}" wx:key="key" class="nt-row">
+      <view class="nt-tile"><ui-icon name="{{icons[item.key] || 'bell'}}" color="#1D1D1F" size="18" /></view>
       <view class="flex1">
         <view class="nt-name">{{item.name}}</view>
         <view class="nt-desc">{{item.desc}}</view>
       </view>
-      <switch checked="{{item.on}}" color="#1D1D1F" data-key="{{item.key}}" bindchange="onToggle" aria-label="{{item.name}}" />
+      <switch checked="{{item.on}}" color="#5B77F0" data-key="{{item.key}}" bindchange="onToggle" aria-label="{{item.name}}" />
     </view>
   </view>
 

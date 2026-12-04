@@ -41,6 +41,13 @@ const REQUIRED = [
   { key: 'siteEnvironment', msg: '请填写现场环境条件' }
 ];
 
+/** 底部「还差：…」里用的名字 */
+const FIELD_NAMES = {
+  customerName: '客户单位', contactName: '联系人', contactPhone: '联系电话', address: '客户地址',
+  projectNo: '项目编号', satSigned: '是否已完成 SAT', faultTime: '发生时间', symptom: '故障现象',
+  customerTried: '客户已尝试的操作', siteEnvironment: '现场环境条件'
+};
+
 function indexOf(options, value) {
   const i = options.findIndex((o) => o.value === value);
   return i < 0 ? 0 : i;
@@ -132,6 +139,8 @@ Page({
     mediaHintRestrict: attachments.HINT_RESTRICT,
     canRestrict: false, // 当前用户不是工程师时可长按设为「仅销售和主管可见」
     errKey: '',
+    hint: '',
+    ready: false,
     submitting: false
   },
 
@@ -139,6 +148,13 @@ Page({
     TYPE_ORDER = REPAIR_TYPES;
     const m = system.getNavMetrics();
     const today = format.today();
+    // 每次数据变化后顺手算一遍「还差什么」，写在底部按钮上面
+    const raw = this.setData;
+    this.setData = (patch, cb) => raw.call(this, patch, () => {
+      const h = this.calcHint();
+      if (h.hint !== this.data.hint || h.ready !== this.data.ready) raw.call(this, h);
+      if (cb) cb();
+    });
     this.setData({ navHeight: m.totalHeight, dayEnd: today });
     this.dirty = false;
     auth.ensureLogin().then((user) => {
@@ -251,6 +267,13 @@ Page({
     const i = +e.detail.value;
     this.setData({ serviceIndex: i, 'form.serviceType': enums.SERVICE_TYPE_OPTIONS[i].value });
     this.markDirty();
+  },
+
+  /** 类型那几组方格：点哪个就选哪个（和原来的下拉选择走同一套处理） */
+  onOpt(e) {
+    const ds = e.currentTarget.dataset;
+    const fn = { source: 'onPickSource', problem: 'onPickProblem', urgency: 'onPickUrgency', service: 'onPickService' }[ds.group];
+    if (fn) this[fn]({ detail: { value: Number(ds.i) } });
   },
 
   /* ---------- 文本输入 ---------- */
@@ -528,6 +551,29 @@ Page({
     if (this.data.media.some((m) => m.status === 'uploading')) return { key: 'media', msg: '附件还在上传，请稍候' };
     if (this.data.media.some((m) => m.status === 'fail')) return { key: 'media', msg: '有附件上传失败，请点击重试或删除' };
     return null;
+  },
+
+  /** 还差哪几样必填的（和 validate 的规则一致）；都齐了就不写 */
+  calcHint() {
+    const d = this.data;
+    const f = d.form;
+    const install = d.kind === 'Install';
+    const miss = [];
+    REQUIRED.forEach((r) => {
+      if (r.key === 'satSigned') {
+        if (f.satSigned !== true && f.satSigned !== false) miss.push(FIELD_NAMES[r.key]);
+        return;
+      }
+      if (r.key === 'address' && f.serviceType !== 'Onsite') return;
+      if (install && FAULT_KEYS.indexOf(r.key) >= 0) return;
+      const v = r.key === 'faultTime' ? (d.faultDate && d.periodIndex >= 0 ? '1' : '') : f[r.key];
+      if (!trim(v)) miss.push(FIELD_NAMES[r.key]);
+      else if (r.key === 'address' && !hasCoords(f.latitude, f.longitude)) miss.push('在地图上选点');
+    });
+    if (install && d.needAssignee && d.engineerIdx < 0) miss.push('负责工程师');
+    if (!miss.length) return { hint: '', ready: true };
+    const head = miss.slice(0, 3).join('、');
+    return { hint: '还差：' + head + (miss.length > 3 ? ' 等 ' + miss.length + ' 项' : ''), ready: false };
   },
 
   scrollToField(key) {
