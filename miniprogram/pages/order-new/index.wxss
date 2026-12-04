@@ -1,7 +1,7 @@
 /* pages/order-new 新建工单（v2.12 新样式：白色面板，标题在上，选择项用等宽方格，底部写还差什么） */
 page { background: var(--bg); --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
 .num-font { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
-.on { margin-top: 8rpx; padding: 32rpx 32rpx 0; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB; min-height: calc(100vh - 200rpx); }
+.on-page { margin-top: 8rpx; padding: 32rpx 32rpx 0; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB; min-height: calc(100vh - 200rpx); }
 .on-req { color: #D23B3B; margin-left: 4rpx; }
 .on-ph { color: #B4B4B9; }
 

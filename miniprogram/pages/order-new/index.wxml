@@ -1,6 +1,6 @@
 <nav-bar title="新建工单" />
 
-<view class="on">
+<view class="on-page">
   <!-- v2.4 工单种类：维修工单 / 安装调试（销售没有安装调试） -->
   <view wx:if="{{canInstall}}" class="on-kind" aria-role="tablist">
     <view class="on-kind-i {{kind === 'Repair' ? 'on' : ''}}" data-kind="Repair" bindtap="onKind" aria-role="tab" aria-selected="{{kind === 'Repair'}}">维修工单</view>
