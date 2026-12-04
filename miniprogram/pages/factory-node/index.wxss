@@ -30,7 +30,7 @@ page { --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
 .fn-i-mt { margin-top: 16rpx; }
 .fn-ph { color: #B4B4B9; }
 .fn-r { display: flex; gap: 16rpx; }
-.fn-scan { flex-shrink: 0; height: 88rpx; padding: 0 28rpx; border-radius: 20rpx; background: var(--acs); color: var(--ac-text); font-size: 28rpx; font-weight: 600; display: flex; align-items: center; }
+.fn-scan { flex-shrink: 0; height: 88rpx; padding: 0 28rpx; gap: 10rpx; border-radius: 20rpx; background: var(--acs); color: var(--ac-text); font-size: 28rpx; font-weight: 600; display: flex; align-items: center; }
 .fn-ta { display: block; width: 100%; min-height: 112rpx; border-radius: 20rpx; box-shadow: inset 0 0 0 2rpx #DCDCE0; padding: 20rpx 24rpx; font-size: 28rpx; line-height: 42rpx; color: #1D1D1F; }
 
 .fn-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16rpx; }

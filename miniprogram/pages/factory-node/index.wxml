@@ -49,7 +49,7 @@
       <view class="fn-r">
         <input class="fn-i flex1" value="{{trackingNo}}" data-field="trackingNo" bindinput="onInput" maxlength="60"
                placeholder="输入，或者点右边扫码" placeholder-class="fn-ph" />
-        <view class="fn-scan" hover-class="btn-hover" bindtap="onScan" aria-role="button" aria-label="扫码识别快递单号">扫码</view>
+        <view class="fn-scan" hover-class="btn-hover" bindtap="onScan" aria-role="button" aria-label="扫码识别快递单号"><ui-icon name="scan" color="#3D56C4" size="17" /><text>扫码</text></view>
       </view>
     </block>
 
