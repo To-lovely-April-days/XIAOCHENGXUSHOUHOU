@@ -245,16 +245,30 @@
 
       <!-- v2.1 维修登记表：只在对应的流程里上传（上门 = 打卡记录，返厂 = 返厂流程；销售 / 主管在「进度」）；v2.4 安装调试 = 验收报告 + 送货单 -->
       <block wx:if="{{tab === 'punch' || tab === 'factory' || tab === 'progress'}}">
-        <view wx:for="{{formCards}}" wx:key="type" class="od-card od-form">
-          <view class="row-between">
-            <text class="od-h3">{{item.title}}</text>
-            <text class="od-form-state {{item.count ? 'green' : (item.optional ? '' : 'amber')}}">{{item.text}}</text>
+        <!-- v2.9.1 登记表 / 验收报告 / 送货单：没传 = 淡黄底提醒 + 整行上传按钮；传了 = 绿色对勾 + 文件列表 + 继续添加 -->
+        <view wx:for="{{formCards}}" wx:key="type" class="fo {{item.count ? 'ok' : (item.optional ? 'opt' : 'warn')}}">
+          <view class="fo-row">
+            <view wx:if="{{item.count}}" class="fo-mk ok"><ui-icon name="check" color="#FFFFFF" size="12" /></view>
+            <view wx:elif="{{!item.optional}}" class="fo-mk warn">!</view>
+            <text class="fo-t">{{item.title}}</text>
+            <text class="fo-r">{{item.count ? item.sumText : (item.optional ? '未上传（选填）' : '未上传')}}</text>
           </view>
-          <view class="od-form-tip">{{item.tip}}</view>
-          <view class="row od-form-actions">
-            <view wx:if="{{item.canAdd}}" class="od-form-btn primary" hover-class="btn-hover" data-att-type="{{item.type}}" bindtap="openAttachSheet" aria-role="button">{{item.count ? '继续上传' : '上传'}}</view>
-            <view wx:if="{{item.count}}" class="od-form-btn" hover-class="btn-hover" bindtap="goFiles" aria-role="button">查看</view>
-          </view>
+          <block wx:if="{{!item.count}}">
+            <view class="fo-tip">{{item.tip}}</view>
+            <view wx:if="{{item.canAdd}}" class="fo-btn" hover-class="btn-hover" data-att-type="{{item.type}}" bindtap="openAttachSheet" aria-role="button">
+              <ui-icon name="camera" color="#3D56C4" size="17" />{{item.btnText}}
+            </view>
+          </block>
+          <block wx:else>
+            <view wx:for="{{item.files}}" wx:for-item="f" wx:key="id" class="fo-f" hover-class="od-file-hover" data-id="{{f.id}}" bindtap="onAttachmentTap" aria-role="button" aria-label="打开 {{f.name}}">
+              <view class="od-att-badge sm" style="background: {{f.badgeColor}};">{{f.badgeText}}</view>
+              <text class="fo-fn ellipsis">{{f.name}}</text>
+              <text class="fo-fd">{{f.date}}</text>
+            </view>
+            <view wx:if="{{item.canAdd}}" class="fo-more" hover-class="btn-hover" data-att-type="{{item.type}}" bindtap="openAttachSheet" aria-role="button">
+              <ui-icon name="plus" color="#1D1D1F" size="16" />继续添加
+            </view>
+          </block>
         </view>
       </block>
 

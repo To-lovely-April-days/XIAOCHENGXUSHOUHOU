@@ -405,6 +405,8 @@ function buildFormCards(d) {
       : key === 'Factory' ? [{ type: 'FactoryRepairForm', tip: '维修完成后上传；提交完工前必须有' }] : [];
   return defs.map((f) => {
     const items = (d.attachments || []).filter((a) => a.attachmentType === f.type);
+    const SHORT = { OnsiteRepairForm: '登记表', FactoryRepairForm: '登记表', AcceptanceReport: '验收报告', DeliveryNote: '送货单' };
+    const last = items.length ? items[items.length - 1] : null;
     return {
       type: f.type,
       title: enums.ATTACHMENT_TYPE[f.type].label,
@@ -412,7 +414,14 @@ function buildFormCards(d) {
       text: items.length ? '已上传 ' + items.length + ' 份' : '未上传',
       optional: f.type === 'DeliveryNote',
       tip: f.tip,
-      canAdd: !!d.canAddAttachment
+      canAdd: !!d.canAddAttachment,
+      // v2.9.1：已上传的文件直接列在卡片里
+      btnText: '上传' + (SHORT[f.type] || ''),
+      sumText: items.length + ' 份' + (last && last.createdAt ? ' · ' + format.formatMonthDay(last.createdAt) : ''),
+      files: items.map((a) => {
+        const b = attachments.badge(a);
+        return { id: a.id, name: a.name || '', badgeText: b.text, badgeColor: b.color, date: a.createdAt ? format.formatMonthDay(a.createdAt) : '' };
+      })
     };
   });
 }
