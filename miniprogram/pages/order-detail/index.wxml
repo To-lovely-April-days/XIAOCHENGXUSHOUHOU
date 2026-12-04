@@ -790,7 +790,7 @@
           <view class="od-att-switch-title">仅销售和主管可见</view>
           <view class="od-att-switch-sub">打开后本次添加的附件工程师看不到</view>
         </view>
-        <switch checked="{{attachSheet.restricted}}" color="#6B4EE6" bindchange="onAttachRestricted" />
+        <switch checked="{{attachSheet.restricted}}" color="#5B77F0" bindchange="onAttachRestricted" />
       </view>
       <view class="row od-att-picks">
         <view class="od-att-pick" hover-class="btn-hover" data-type="media" bindtap="onAttachPick" aria-role="button">拍照或从相册选择</view>

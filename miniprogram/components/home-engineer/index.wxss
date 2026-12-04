@@ -1,5 +1,5 @@
-/* 工程师首页（1px = 2rpx）：灰底 + 白色圆角面板 + 带细边框的块。v2.7 配色：主按钮黑色，页签选中红底，新建和进度紫色 */
-:host { display: block; --ac: #6B4EE6; --acs: #EFEBFD; }
+/* 工程师首页（v2.6 新样式，1px = 2rpx）：灰底 + 白色圆角面板 + 带细边框的块 + 蓝色主按钮 */
+:host { display: block; --ac: #5B77F0; --acs: #EEF1FE; }
 
 .sheet-top { margin: 8rpx -32rpx 0; padding: 32rpx 32rpx 28rpx; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB; }
 .state-box { padding: 80rpx 0; text-align: center; font-size: 28rpx; color: #6E6E73; }
@@ -30,7 +30,7 @@
 /* ---------- 按钮（高 38px；主按钮蓝色） ---------- */
 .acts { margin-top: 24rpx; display: flex; gap: 16rpx; }
 .btn { flex: 1; min-width: 0; height: 80rpx; border-radius: 18rpx; background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #DCDCE0; color: #1D1D1F; font-size: 28rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 12rpx; }
-.btn.pri { flex: 1.5; background: #1D1D1F; color: #FFFFFF; box-shadow: none; }
+.btn.pri { flex: 1.5; background: var(--ac); color: #FFFFFF; box-shadow: none; }
 .btn.ico { flex: none; width: 80rpx; }
 
 /* ---------- 待我确认的转交 ---------- */
@@ -43,15 +43,14 @@
 .todo-s { font-size: 26rpx; line-height: 38rpx; color: #6E6E73; }
 
 /* ---------- 大厅提示 ---------- */
-.hall-line { margin-top: 20rpx; min-height: 72rpx; padding: 0 24rpx; border-radius: 18rpx; background: var(--acs); display: flex; align-items: center; gap: 8rpx; font-size: 26rpx; color: #5237C9; }
+.hall-line { margin-top: 20rpx; min-height: 72rpx; padding: 0 24rpx; border-radius: 18rpx; background: var(--acs); display: flex; align-items: center; gap: 8rpx; font-size: 26rpx; color: #3D56C4; }
 .hall-go { flex-shrink: 0; font-weight: 600; }
 
 /* ---------- 页签 / 搜索 / 筛选 ---------- */
 .tabs-scroll { margin: 28rpx -32rpx 0; width: auto; white-space: nowrap; }
 .tabs { display: inline-flex; gap: 4rpx; padding: 4rpx 32rpx; }
 .tab-i { flex-shrink: 0; height: 64rpx; padding: 0 22rpx; border-radius: 16rpx; display: flex; align-items: center; gap: 12rpx; font-size: 28rpx; color: #3A3A3C; }
-.tab-i.on { font-weight: 600; color: #FFFFFF; background: #E8443A; }
-.tab-i.on .tab-n { color: #FFFFFF; opacity: 0.8; }
+.tab-i.on { font-weight: 600; color: #1D1D1F; box-shadow: inset 0 0 0 2rpx #DCDCE0, 0 2rpx 4rpx rgba(0, 0, 0, 0.05); }
 .tab-n { font-size: 24rpx; color: #6E6E73; font-weight: 400; font-variant-numeric: tabular-nums; }
 .tools { margin-top: 24rpx; display: flex; gap: 16rpx; }
 .inp { flex: 1; min-width: 0; height: 72rpx; border-radius: 18rpx; box-shadow: inset 0 0 0 2rpx #DCDCE0; padding: 0 24rpx; display: flex; align-items: center; gap: 16rpx; }
@@ -60,14 +59,14 @@
 .inp-x { width: 56rpx; height: 72rpx; margin-right: -16rpx; display: flex; align-items: center; justify-content: center; }
 .fbtn { flex-shrink: 0; height: 72rpx; padding: 0 24rpx; border-radius: 18rpx; box-shadow: inset 0 0 0 2rpx #DCDCE0; display: flex; align-items: center; gap: 12rpx; font-size: 28rpx; font-weight: 600; color: #1D1D1F; }
 .newb { flex-shrink: 0; height: 72rpx; padding: 0 24rpx; border-radius: 18rpx; background: var(--ac); color: #FFFFFF; display: flex; align-items: center; gap: 8rpx; font-size: 28rpx; font-weight: 600; }
-.fbtn.on { box-shadow: inset 0 0 0 3rpx var(--ac); background: var(--acs); color: #5237C9; }
+.fbtn.on { box-shadow: inset 0 0 0 3rpx var(--ac); background: var(--acs); color: #3D56C4; }
 
 /* ---------- 工单行 ---------- */
 .list { margin: 0 -32rpx; background: #FFFFFF; border-top: 2rpx solid #E9E9EB; min-height: 480rpx; }
 .it { padding: 28rpx 32rpx 20rpx; border-bottom: 2rpx solid #E9E9EB; }
 .it-hover { background: #F7F7F8; }
 .ih { display: flex; align-items: center; gap: 16rpx; margin-bottom: 12rpx; }
-.idc { flex-shrink: 0; height: 48rpx; padding: 0 16rpx; border-radius: 14rpx; background: var(--acs); color: #5237C9; font-size: 24rpx; font-weight: 600; display: inline-flex; align-items: center; font-variant-numeric: tabular-nums; }
+.idc { flex-shrink: 0; height: 48rpx; padding: 0 16rpx; border-radius: 14rpx; background: var(--acs); color: #3D56C4; font-size: 24rpx; font-weight: 600; display: inline-flex; align-items: center; font-variant-numeric: tabular-nums; }
 .ic1 { flex: 1; min-width: 0; font-size: 30rpx; font-weight: 500; color: #1D1D1F; }
 .pchip { flex-shrink: 0; height: 44rpx; padding: 0 16rpx; border-radius: 12rpx; background: #F1F1F3; color: #1D1D1F; font-size: 24rpx; font-weight: 500; display: inline-flex; align-items: center; }
 .kv { min-height: 60rpx; display: flex; justify-content: space-between; align-items: center; gap: 32rpx; font-size: 26rpx; }
