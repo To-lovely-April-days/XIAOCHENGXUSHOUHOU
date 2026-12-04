@@ -1,80 +1,74 @@
-<!-- 新建工单 -->
-<view class="new-card" hover-class="btn-hover" bindtap="toNew" aria-role="button" aria-label="新建工单">
-  <view class="flex1">
-    <view class="new-title">新建工单</view>
-    <view class="new-sub">填写客户、设备与故障情况</view>
-  </view>
-  <view class="new-plus"><ui-icon name="plus" color="#1D1D1F" size="24" stroke="2.2" /></view>
-</view>
-
-<!-- 最近客户 -->
-<view wx:if="{{customers.length}}" class="recent">
-  <text class="recent-label">最近客户</text>
-  <scroll-view scroll-x enable-flex class="recent-scroll" show-scrollbar="{{false}}">
-    <view class="recent-inner">
-      <view wx:for="{{customers}}" wx:key="idx" class="recent-chip" hover-class="btn-hover" data-idx="{{item.idx}}" bindtap="onCustomer">{{item.customerName}}</view>
-    </view>
-  </scroll-view>
-</view>
-
-<!-- v2.2 等我处理的收费确认 -->
-<block wx:if="{{chargeTodos.length}}">
-  <view class="sec-head">
-    <text class="sec-title">等我处理的收费 <text class="ct-count">{{chargeTodos.length}}</text></text>
-  </view>
-  <view class="nb-card">
-    <view wx:for="{{chargeTodos}}" wx:key="orderId" class="nb-row" hover-class="row-hover" data-id="{{item.orderId}}" bindtap="toDetail" aria-role="button">
-      <view class="nb-main">
-        <view class="nb-ic todo"><ui-icon name="money" color="#8A5A07" size="20" /></view>
-        <view class="nb-body">
-          <view class="nb-head">
-            <text class="nb-title ellipsis">{{item.customerName}}</text>
-            <text wx:if="{{item.urgent}}" class="ct-urgent">紧急</text>
-          </view>
-          <view class="nb-text">{{item.text}}</view>
-        </view>
-        <view class="nb-side"><view class="nb-btn">{{item.btn}}</view></view>
+<!-- 销售首页（v2.13 新样式）：通栏，一张单一张卡，圆点写出走到哪一步 -->
+<view class="hs">
+  <view class="hs-sec hs-first">
+    <view class="hs-t">
+      <text>我提交的工单</text>
+      <text class="hs-n">{{total}}</text>
+      <view class="hs-new" hover-class="btn-hover" bindtap="toNew" aria-role="button" aria-label="新建工单">
+        <image class="hs-new-ic" src="/assets/ui/new-order.svg" mode="aspectFit" />新建
       </view>
     </view>
+
+    <!-- 最近客户：点一下带着客户资料去新建 -->
+    <view wx:if="{{customers.length}}" class="hs-recent">
+      <text class="hs-recent-l">最近客户</text>
+      <scroll-view scroll-x enable-flex class="hs-recent-s" show-scrollbar="{{false}}">
+        <view class="hs-recent-in">
+          <view wx:for="{{customers}}" wx:key="idx" class="hs-recent-c" hover-class="btn-hover" data-idx="{{item.idx}}" bindtap="onCustomer">{{item.customerName}}</view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- v2.2 等我处理的收费确认：一条淡黄色提示，点开看是哪几张 -->
+    <block wx:if="{{chargeTodos.length}}">
+      <view class="hs-charge" hover-class="btn-hover" bindtap="onChargeBar" aria-role="button">
+        <ui-icon name="money" color="#9A5B00" size="16" />
+        <view class="flex1"><text class="hs-charge-b">{{chargeTodos.length}} 笔收费</text>等你处理</view>
+        <ui-icon name="{{chargeOpen ? 'up' : 'right'}}" color="#9A5B00" size="16" />
+      </view>
+      <view wx:if="{{chargeOpen}}" class="hs-charge-list">
+        <view wx:for="{{chargeTodos}}" wx:key="orderId" class="hs-charge-r" hover-class="row-hover" data-id="{{item.orderId}}" bindtap="toDetail" aria-role="button">
+          <view class="flex1">
+            <view class="hs-charge-n"><text class="ellipsis">{{item.customerName}}</text><text wx:if="{{item.urgent}}" class="hs-ug">紧急</text></view>
+            <view class="hs-charge-x">{{item.text}}</view>
+          </view>
+          <view class="hs-go">{{item.btn}}<ui-icon name="right" color="#3D56C4" size="16" /></view>
+        </view>
+      </view>
+    </block>
+
+    <scroll-view scroll-x enable-flex class="hs-tabs-s" show-scrollbar="{{false}}" aria-label="按状态筛选">
+      <view class="hs-tabs">
+        <view wx:for="{{filters}}" wx:key="key" class="hs-tab {{filter === item.key ? 'is-on' : ''}}" data-key="{{item.key}}" bindtap="onFilter" aria-role="button" aria-selected="{{filter === item.key}}">
+          {{item.label}}<text class="hs-tab-n">{{item.count}}</text>
+        </view>
+      </view>
+    </scroll-view>
   </view>
-</block>
 
-<!-- 我提交的工单 -->
-<view class="sec-head">
-  <text class="sec-title">我提交的工单</text>
-  <view class="sec-link" hover-class="btn-hover" bindtap="toAll">全部工单<ui-icon name="right" color="#1D1D1F" size="16" stroke="2" /></view>
-</view>
-
-<scroll-view scroll-x enable-flex class="filter-scroll" show-scrollbar="{{false}}" aria-label="按状态筛选">
-  <view class="filter-inner">
-    <view wx:for="{{filters}}" wx:key="key" class="chip {{filter === item.key ? 'active' : ''}}" data-key="{{item.key}}" bindtap="onFilter" aria-role="button" aria-selected="{{filter === item.key}}">
-      {{item.label}}<text class="chip-count">{{item.count}}</text>
-    </view>
+  <view wx:if="{{status === 'loading'}}" class="hs-state">加载中…</view>
+  <view wx:elif="{{status === 'error'}}" class="hs-blank">
+    <empty text="工单加载失败" desc="{{errorText}}">
+      <view class="btn-sm btn-secondary" hover-class="btn-hover" bindtap="onRetry">重试</view>
+    </empty>
   </view>
-</scroll-view>
-
-<view wx:if="{{status === 'loading'}}" class="state-box">加载中…</view>
-<view wx:elif="{{status === 'error'}}">
-  <empty text="工单加载失败" desc="{{errorText}}">
-    <view class="btn-sm btn-secondary" hover-class="btn-hover" bindtap="onRetry">重试</view>
-  </empty>
-</view>
-<view wx:elif="{{!items.length}}">
-  <empty text="{{filter === 'all' ? '还没有提交过工单' : '该状态下暂无工单'}}" desc="{{filter === 'all' ? '点上方「新建工单」，提交后可在这里跟踪进度' : ''}}" />
-</view>
-<view wx:else class="list-card {{listLoading ? 'dim' : ''}}">
-  <view wx:for="{{items}}" wx:key="id" class="o-item" hover-class="row-hover" data-id="{{item.id}}" bindtap="toDetail">
-    <view class="o-top">
-      <text class="o-name ellipsis">{{item.customerName}}</text>
-      <urgency-tag urgency="{{item.urgency}}" />
-      <text class="{{item.unpriced ? 'o-unpriced' : (item.free ? 'o-free' : 'o-price')}}">{{item.priceText}}</text>
+  <view wx:elif="{{!items.length}}" class="hs-blank">
+    <empty text="{{filter === 'all' ? '还没有提交过工单' : '该状态下暂无工单'}}" desc="{{filter === 'all' ? '点右上角「新建」，提交后可在这里跟踪进度' : ''}}" />
+  </view>
+  <view wx:else class="hs-list {{listLoading ? 'is-dim' : ''}}">
+    <view wx:for="{{items}}" wx:key="id" class="hs-c" hover-class="hs-c-hover" data-id="{{item.id}}" bindtap="toDetail">
+      <view class="hs-h">
+        <text class="hs-name ellipsis">{{item.customerName}}</text>
+        <text wx:if="{{item.urgency === 'Urgent'}}" class="hs-ug">紧急</text>
+        <text class="hs-price {{item.unpriced ? 'is-un' : (item.free ? 'is-free' : '')}}">{{item.priceText}}</text>
+      </view>
+      <view class="hs-rows">
+        <view wx:for="{{item.nodes}}" wx:for-item="n" wx:key="i" class="hs-r d-{{n.d}} {{n.cur ? 'is-cur' : ''}}">
+          <text class="hs-a ellipsis">{{n.a}}</text>
+          <text wx:if="{{n.t}}" class="hs-tm">{{n.t}}</text>
+        </view>
+      </view>
     </view>
-    <view class="o-mid">
-      <status-tag status="{{item.status}}" />
-      <avatar wx:if="{{item.assignee}}" user="{{item.assignee}}" size="20" />
-      <text class="o-note ellipsis {{item.status === 'OnHold' ? 'o-note-hold' : ''}}">{{item.note}}</text>
-      <text wx:if="{{item.assistText}}" class="o-assist">{{item.assistText}}</text>
-    </view>
-    <view class="o-segs"><progress-bar order="{{item}}" show-text="{{false}}" /></view>
+    <view class="hs-all" hover-class="btn-hover" bindtap="toAll" aria-role="button">全部工单<ui-icon name="right" color="#3D56C4" size="16" /></view>
   </view>
 </view>

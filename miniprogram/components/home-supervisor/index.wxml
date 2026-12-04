@@ -1,76 +1,81 @@
-<!-- 问候 -->
-<view class="greet">
-  <view class="greet-title">{{greeting}}</view>
-  <view class="greet-sub">今日 <text class="greet-num">{{onSiteCount}}</text> 人在客户现场 · <text class="greet-num">{{todoCount}}</text> 项待处理</view>
-</view>
-
-<view wx:if="{{status === 'loading'}}" class="state-box">加载中…</view>
-<view wx:elif="{{status === 'error'}}" class="mt12">
-  <empty text="首页加载失败" desc="{{errorText}}">
-    <view class="btn-sm btn-secondary" hover-class="btn-hover" bindtap="onRetry">重试</view>
-  </empty>
-</view>
-
-<view wx:else class="main">
-  <!-- v1.5 待审批的注册申请；v1.8 能审批的人点进去直接审批 -->
-  <view wx:if="{{pendingRegistrations > 0}}" class="nb-card reg-banner" hover-class="row-hover" bindtap="toApprovals" aria-role="button">
-    <view class="nb-row">
-      <view class="nb-main">
-        <view class="nb-ic todo"><ui-icon name="user-add" color="#8A5A07" size="20" /></view>
-        <view class="nb-body">
-          <view class="nb-title">{{pendingRegistrations}} 个账号待审批</view>
-          <view class="nb-text">{{canApprove ? '新同事申请注册，点这里审批' : '请到电脑后台「账号管理」里通过或驳回'}}</view>
-        </view>
-        <view wx:if="{{canApprove}}" class="nb-side"><ui-icon name="right" color="#8E8E93" size="20" /></view>
-      </view>
-    </view>
-  </view>
-
-  <!-- 今日现场时间轴 -->
-  <view class="tl-card" aria-label="今日现场时间轴">
-    <view class="tl-head">
-      <text class="tl-title">今日现场时间轴</text>
-      <text class="tl-now">现在 {{nowText}}</text>
-    </view>
-    <view wx:if="{{!rows.length}}" class="tl-empty">暂无工程师账号</view>
-    <view wx:else class="tl-body">
-      <view wx:for="{{rows}}" wx:key="key" class="tl-row">
-        <avatar user="{{item.engineer}}" size="28" />
-        <text class="tl-name ellipsis">{{item.name}}</text>
-        <view class="tl-track" aria-label="{{item.aria}}">
-          <view wx:for="{{grid}}" wx:for-item="g" wx:key="h" class="tl-grid" style="left: {{g.left}};"></view>
-          <view wx:for="{{item.segs}}" wx:for-item="s" wx:key="i" class="tl-bar" style="left: {{s.left}}; width: {{s.width}};" data-id="{{s.orderId}}" catchtap="toDetail"></view>
-          <text wx:if="{{item.empty}}" class="tl-note ellipsis">{{item.empty}}</text>
-          <view wx:if="{{showNow}}" class="tl-nowline" style="left: {{nowLeft}};"></view>
+<!-- 主管首页（v2.13 新样式）：问候 + 一排头像（绿圈是在现场，点一下看今天的到场记录）+ 待处理按类型分组 -->
+<view class="sv">
+  <view class="sv-sec">
+    <view class="sv-greet">{{greeting}}</view>
+    <view class="sv-sub">今日 <text class="sv-num">{{onSiteCount}}</text> 人在客户现场 · <text class="sv-num">{{todoCount}}</text> 项待处理</view>
+    <scroll-view wx:if="{{status === 'ok' && rows.length}}" scroll-x enable-flex class="sv-people-s" show-scrollbar="{{false}}" aria-label="今日现场">
+      <view class="sv-people">
+        <view wx:for="{{rows}}" wx:key="key" class="sv-p {{item.onSite ? 'is-on' : ''}}" hover-class="btn-hover" data-index="{{index}}" bindtap="onPerson" aria-role="button" aria-label="{{item.aria}}">
+          <view class="sv-ring"><avatar user="{{item.engineer}}" size="44" /></view>
+          <text class="sv-p-n ellipsis">{{item.name}}</text>
+          <text class="sv-p-s">{{item.stateText}}</text>
         </view>
       </view>
-      <view class="tl-axis">
-        <text wx:for="{{ticks}}" wx:key="h" class="tl-tick" style="left: {{item.left}};">{{item.h}}</text>
-      </view>
-    </view>
-    <view class="tl-foot">红色条为到场至离场的现场时间，来自打卡记录</view>
+    </scroll-view>
   </view>
 
-  <!-- 待处理事项 -->
-  <view aria-label="待处理事项">
-    <view class="sec-head">
-      <text class="sec-title">待处理事项 <text class="sec-count">{{todoCount}}</text></text>
-      <text class="sec-tip">补录、导出请在电脑后台</text>
+  <view wx:if="{{status === 'loading'}}" class="sv-state">加载中…</view>
+  <view wx:elif="{{status === 'error'}}" class="sv-blank">
+    <empty text="首页加载失败" desc="{{errorText}}">
+      <view class="btn-sm btn-secondary" hover-class="btn-hover" bindtap="onRetry">重试</view>
+    </empty>
+  </view>
+  <block wx:else>
+    <view wx:if="{{!groups.length && !pendingRegistrations}}" class="sv-blank">
+      <empty text="暂无待处理事项" desc="新的申请、待指派、待验收、收费确认、价格建议和打卡异常会出现在这里" />
     </view>
-    <empty wx:if="{{!todos.length}}" text="暂无待处理事项" desc="新的申请、待指派、待验收、收费确认、价格建议和打卡异常会出现在这里" />
-    <view wx:else class="list-card">
-      <view wx:for="{{todos}}" wx:key="key" class="todo">
+    <block wx:for="{{groups}}" wx:for-item="g" wx:key="key">
+      <view class="sv-gh">{{g.label}} · {{g.items.length}}</view>
+      <view wx:for="{{g.items}}" wx:key="key" class="sv-row d-{{item.dot}}">
         <view class="flex1" data-id="{{item.orderId}}" bindtap="toDetail" hover-class="row-hover">
-          <view class="todo-title">
-            <text class="todo-name ellipsis">{{item.title}}</text>
-            <text wx:if="{{item.urgent}}" class="todo-urgent">紧急</text>
-            <text wx:if="{{item.suffix}}" class="todo-suffix">· {{item.suffix}}</text>
+          <view class="sv-row-t">
+            <text class="ellipsis">{{item.title}}</text>
+            <text wx:if="{{item.urgent}}" class="sv-ug">紧急</text>
+            <text wx:if="{{item.suffix && g.mixed}}" class="sv-sfx">{{item.suffix}}</text>
           </view>
-          <view class="todo-sub {{item.tone}}">{{item.subtitle}}</view>
+          <view class="sv-row-s">{{item.subtitle}}</view>
         </view>
-        <view class="todo-btn {{item.primary ? 'primary' : ''}}" hover-class="btn-hover" data-index="{{index}}" bindtap="onTodo" aria-role="button">{{item.btn}}</view>
+        <view class="sv-go" hover-class="btn-hover" data-index="{{item.idx}}" bindtap="onTodo" aria-role="button">{{item.btn}}<ui-icon name="right" color="#3D56C4" size="16" /></view>
       </view>
+    </block>
+    <!-- v1.5 待审批的注册申请；v1.8 能审批的人点进去直接审批 -->
+    <block wx:if="{{pendingRegistrations > 0}}">
+      <view class="sv-gh">账号审批 · {{pendingRegistrations}}</view>
+      <view class="sv-row d-b" hover-class="row-hover" bindtap="toApprovals" aria-role="button">
+        <view class="flex1">
+          <view class="sv-row-t"><text>{{pendingRegistrations}} 个账号待审批</text></view>
+          <view class="sv-row-s">{{canApprove ? '新同事申请注册，点这里审批' : '请到电脑后台「账号管理」里通过或驳回'}}</view>
+        </view>
+        <view wx:if="{{canApprove}}" class="sv-go">去审批<ui-icon name="right" color="#3D56C4" size="16" /></view>
+      </view>
+    </block>
+    <view class="sv-tip">补录、导出请在电脑后台</view>
+  </block>
+</view>
+
+<!-- 点头像：从底部弹出这个人今天的到场记录 -->
+<view wx:if="{{person}}" class="sv-root">
+  <view class="sv-mask" bindtap="onPersonClose" catchtouchmove="noop" aria-role="button" aria-label="关闭"></view>
+  <view class="sv-sheet" aria-role="dialog" aria-label="{{person.name}}今天的到场记录">
+    <view class="sv-handle"></view>
+    <view class="sv-sh-h">
+      <avatar user="{{person.engineer}}" size="36" />
+      <text class="sv-sh-n">{{person.name}}</text>
+      <view class="sv-sh-st {{person.onSite ? 'is-on' : ''}}"><view class="sv-sh-dot"></view>{{person.stateText}}</view>
     </view>
+    <view wx:if="{{!person.recs.length}}" class="sv-sh-empty">{{person.empty || '今天没有到场记录'}}</view>
+    <block wx:else>
+      <scroll-view scroll-y class="sv-sh-list">
+        <view class="sv-sh-rows">
+          <view wx:for="{{person.recs}}" wx:key="i" class="sv-r d-{{item.d}} {{item.cur ? 'is-cur' : ''}}" hover-class="{{item.orderId ? 'row-hover' : 'none'}}" data-id="{{item.orderId}}" bindtap="onPersonRec">
+            <text class="sv-a ellipsis">{{item.a}}</text>
+            <text class="sv-tm">{{item.t}}</text>
+            <ui-icon wx:if="{{item.orderId}}" name="right" color="#B4B4B9" size="14" />
+          </view>
+        </view>
+      </scroll-view>
+      <view class="sv-sh-sum"><text>今天现场时间</text><text class="sv-sh-sum-v">{{person.totalText}}</text></view>
+    </block>
   </view>
 </view>
 

@@ -43,6 +43,10 @@ function buildRow(row, now, idx) {
       left: l.toFixed(2) + '%',
       width: Math.max(r - l, 0.8).toFixed(2) + '%',
       open: !s.end,
+      customerName: s.customerName || '',
+      startHm: format.formatHm(a),
+      endHm: s.end ? format.formatHm(s.end) : '',
+      minutes: Math.max(0, Math.round(((b || now) - a) / 60000)),
       text: (s.customerName || '') + '，' + format.formatHm(a) + ' 到场' + (s.end ? '，' + format.formatHm(s.end) + ' 离场' : '，现场中')
     };
   }).filter(Boolean);
@@ -52,9 +56,46 @@ function buildRow(row, now, idx) {
     engineer: row.engineer,
     name: name,
     segs: segs,
+    // v2.13 头像下面那一行字：有没离场的就是在现场
+    onSite: segs.some((s) => s.open),
+    stateText: segs.some((s) => s.open) ? '在现场' : (segs.length ? '已离场' : (row.note || '没到场')),
     empty: segs.length ? '' : (row.note || '今日无打卡'),
     aria: name + '：' + (segs.length ? segs.map((s) => s.text).join('；') : (row.note || '今日无打卡'))
   };
+}
+
+/** v2.13 待处理按类型分组：顺序就是显示顺序；dot 是左边圆点颜色（r 红 / v 紫 / a 橙 / g 灰） */
+const GROUPS = [
+  { key: 'assign', label: '待指派', types: ['Unassigned'], dot: 'r' },
+  { key: 'check', label: '待验收', types: ['Submitted'], dot: 'v' },
+  { key: 'request', label: '申请', types: ['HoldRequest', 'AssistantRequest'], dot: 'a', mixed: true },
+  { key: 'charge', label: '收费确认', types: ['ChargeConfirm'], dot: 'a' },
+  { key: 'price', label: '价格建议', types: ['PriceSuggestion'], dot: 'a' },
+  { key: 'punch', label: '打卡异常', types: ['MissingPunch', 'DistanceAbnormal'], dot: 'r' }
+];
+
+function groupTodos(todos) {
+  const used = {};
+  const out = GROUPS.map((g) => {
+    const items = [];
+    todos.forEach((t, idx) => {
+      if (g.types.indexOf(t.type) < 0) return;
+      used[idx] = true;
+      items.push(Object.assign({}, t, { idx: idx, dot: t.assigned ? 'g' : g.dot }));
+    });
+    return { key: g.key, label: g.label, mixed: !!g.mixed, items: items };
+  });
+  const rest = [];
+  todos.forEach((t, idx) => { if (!used[idx]) rest.push(Object.assign({}, t, { idx: idx, dot: 'a' })); });
+  if (rest.length) out.push({ key: 'other', label: '其他', mixed: true, items: rest });
+  return out.filter((g) => g.items.length);
+}
+
+/** 135 → '2 小时 15 分' */
+function durText(min) {
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return (h ? h + ' 小时 ' : '') + m + ' 分';
 }
 
 function buildTodo(t, i) {
@@ -96,6 +137,8 @@ Component(subscribe.bindTaps({
     ticks: TICKS,
     grid: GRID,
     todos: [],
+    groups: [],
+    person: null,
     pendingRegistrations: 0,
     canApprove: false,
     sheetShow: false,
@@ -159,12 +202,48 @@ Component(subscribe.bindTaps({
         nowLeft: pct(nowH).toFixed(2) + '%',
         showNow: nowH >= START_H && nowH <= END_H,
         rows: (d.timeline || []).map((r, i) => buildRow(r, now, i)),
-        todos: todos
+        todos: todos,
+        groups: groupTodos(todos)
       });
       this.triggerEvent('meta', { user: d.user || null });
     },
 
     onRetry() { this.refresh(); },
+
+    noop() {},
+
+    /** 点头像：底部弹出这个人今天的到场记录 */
+    onPerson(e) {
+      const row = this.data.rows[e.currentTarget.dataset.index];
+      if (!row) return;
+      const recs = [];
+      let total = 0;
+      row.segs.forEach((s) => {
+        total += s.minutes || 0;
+        recs.push({ d: s.open ? 'b' : 'gn', a: (s.customerName ? s.customerName + ' · ' : '') + '到场', t: s.startHm, orderId: s.orderId, cur: s.open });
+        if (s.endHm) recs.push({ d: 'gn', a: '离场', t: s.endHm });
+      });
+      this.setData({
+        person: {
+          name: row.name,
+          engineer: row.engineer,
+          onSite: row.onSite,
+          stateText: row.stateText,
+          empty: row.empty,
+          recs: recs.map((r, i) => Object.assign({ i: i }, r)),
+          totalText: durText(total)
+        }
+      });
+    },
+
+    onPersonClose() { this.setData({ person: null }); },
+
+    onPersonRec(e) {
+      const id = e.currentTarget.dataset.id;
+      if (!id) return;
+      this.setData({ person: null });
+      wx.navigateTo({ url: '/pages/order-detail/index?id=' + id });
+    },
 
     toDetail(e) {
       const id = e.currentTarget.dataset.id;

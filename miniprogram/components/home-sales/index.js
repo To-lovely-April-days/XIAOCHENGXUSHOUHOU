@@ -61,6 +61,52 @@ function baseNoteOf(o, who, join) {
   }
 }
 
+/** 节点时间：今天写「今天 09:10」，别的写「12-03 09:10」 */
+function nodeTime(v) {
+  const t = format.parseTime(v);
+  if (!t) return '';
+  const p = (n) => (n < 10 ? '0' + n : '' + n);
+  return (format.isToday(t) ? '今天 ' : p(t.getMonth() + 1) + '-' + p(t.getDate()) + ' ') + format.formatHm(t);
+}
+
+/**
+ * v2.13 每张单写出走到哪一步：设备 → 认领 → 到场 → 现在这一步（蓝字）。
+ * d 是圆点颜色：k 黑 / b 蓝 / gn 绿 / v 紫 / a 橙 / r 红
+ */
+function nodesOf(o) {
+  const rows = [];
+  if (o.deviceText) rows.push({ d: 'k', a: o.deviceText });
+  const who = (o.assignee && o.assignee.name) || '';
+  if (o.status === 'Pending') {
+    rows.push({ d: o.urgency === 'Urgent' ? 'r' : 'b', a: '发布，等人认领', t: nodeTime(o.createdAt), cur: true });
+  } else {
+    if (o.claimedAt) rows.push({ d: 'gn', a: who ? who + '认领' : '已认领', t: nodeTime(o.claimedAt) });
+    else if (who) rows.push({ d: 'gn', a: who + '负责' });
+    if (o.serviceType === 'Onsite' && o.lastArriveTime && o.status !== 'Accepted') rows.push({ d: 'gn', a: '到场', t: nodeTime(o.lastArriveTime) });
+    const holdText = enums.holdTextOf(o);
+    switch (o.status) {
+      case 'Accepted':
+        rows.push({ d: 'b', a: o.factoryText || (o.appointmentTime ? '预约 ' + format.formatDateTimeShort(o.appointmentTime) : '待预约'), cur: true });
+        break;
+      case 'InProgress':
+        rows.push({ d: 'b', a: o.factoryText || (o.serviceType === 'Onsite' ? '处理中' : enums.label(enums.SERVICE_TYPE, o.serviceType) + '处理中'), cur: true });
+        break;
+      case 'OnHold':
+        rows.push({ d: 'a', a: '暂停' + (holdText ? ' · ' + holdText : '搁置中'), cur: true });
+        break;
+      case 'Submitted':
+        rows.push({ d: 'v', a: '提交完工，等验收', t: nodeTime(o.submittedAt), cur: true });
+        break;
+      case 'Closed':
+        rows.push({ d: 'gn', a: '主管验收闭环', t: nodeTime(o.closedAt) });
+        break;
+      default:
+        break;
+    }
+  }
+  return rows.map((r, i) => Object.assign({ i: i }, r));
+}
+
 function decorate(o) {
   const unpriced = o.priceSet === false || o.price === null || o.price === undefined;
   const assistCount = (o.assistants || []).length;
@@ -69,6 +115,7 @@ function decorate(o) {
     unpriced: unpriced,
     free: !unpriced && Number(o.price) === 0,
     note: noteOf(o),
+    nodes: nodesOf(o),
     assistText: assistCount ? '+' + assistCount + ' 协助' : ''
   });
 }
@@ -84,6 +131,8 @@ Component(subscribe.bindTaps({
     items: [],
     listLoading: false,
     customers: [],
+    total: 0,
+    chargeOpen: false,
     chargeTodos: [] // v2.2 等我处理的收费确认（销售：报价；销售总监：审核）
   },
 
@@ -117,6 +166,7 @@ Component(subscribe.bindTaps({
           status: 'ok',
           listLoading: false,
           items: ((d && d.items) || []).map(decorate),
+          total: counts.all || 0,
           filters: FILTERS.map((f) => Object.assign({}, f, { count: counts[f.key] || 0 }))
         });
       }, (err) => {
@@ -132,6 +182,16 @@ Component(subscribe.bindTaps({
       this.loadList().catch((err) => {
         wx.showToast({ title: (err && err.message) || '加载失败', icon: 'none' });
       });
+    },
+
+    /** 淡黄色那一条：只有一笔就直接进工单，多笔就展开 / 收起 */
+    onChargeBar() {
+      const list = this.data.chargeTodos;
+      if (list.length === 1) {
+        wx.navigateTo({ url: '/pages/order-detail/index?id=' + list[0].orderId });
+        return;
+      }
+      this.setData({ chargeOpen: !this.data.chargeOpen });
     },
 
     onRetry() { this.refresh(); },
