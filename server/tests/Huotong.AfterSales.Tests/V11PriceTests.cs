@@ -239,7 +239,7 @@ public sealed class V11PriceTests : V11TestBase
     public async Task ExportShowsUnpriced()
     {
         using var wb = new XLWorkbook(new MemoryStream(await Admin.ExportOrders(null, null, null)));
-        var ws = wb.Worksheet(1);
+        var ws = wb.Worksheets.Last();
         Assert.Equal("是否收费", ws.Cell(1, 16).GetString());
         Assert.Equal("服务价格", ws.Cell(1, 17).GetString());
         Assert.Equal(new[] { "协助人", "人员工时", "暂停原因", "返厂进度", "寄回单号" },

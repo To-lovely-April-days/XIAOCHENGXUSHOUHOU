@@ -1,14 +1,15 @@
 namespace Huotong.AfterSales.Api.Domain;
 
 /// <summary>v2.18 Boss：总经理，全公司的工单、客户、统计都能看，但只看不操作</summary>
-public enum Role { Engineer, Sales, Supervisor, Boss }
+/// <summary>v2.20 Assistant：总经理助理，只管人和工时：审批注册、分配岗位部门、看工时、导出；不碰工单</summary>
+public enum Role { Engineer, Sales, Supervisor, Boss, Assistant }
 
 /// <summary>
 /// v1.7 岗位（显示用的角色）。权限判断仍然只看 Role：
 /// Engineer → Role.Engineer；Sales / SalesManager → Role.Sales；Supervisor / Admin → Role.Supervisor。
 /// 销售主管比销售多看到「所有销售建的工单」；管理员岗位自带管理员权限（Employee.IsAdmin）。
 /// </summary>
-public enum Position { Engineer, Sales, SalesManager, Supervisor, Admin, GeneralManager }
+public enum Position { Engineer, Sales, SalesManager, Supervisor, Admin, GeneralManager, Assistant }
 
 public static class Positions
 {
@@ -17,6 +18,7 @@ public static class Positions
         Position.Engineer => Role.Engineer,
         Position.Sales or Position.SalesManager => Role.Sales,
         Position.GeneralManager => Role.Boss,
+        Position.Assistant => Role.Assistant,
         _ => Role.Supervisor
     };
 
@@ -25,8 +27,12 @@ public static class Positions
         Role.Engineer => Position.Engineer,
         Role.Sales => Position.Sales,
         Role.Boss => Position.GeneralManager,
+        Role.Assistant => Position.Assistant,
         _ => Position.Supervisor
     };
+
+    /// <summary>v2.20 总经理助理在小程序里能分给别人的岗位：只有这四个普通岗位（管理员 / 总经理 / 助理要去电脑后台）</summary>
+    public static readonly Position[] Basic = { Position.Engineer, Position.Sales, Position.SalesManager, Position.Supervisor };
 
     public static string Name(Position p) => p switch
     {
@@ -36,6 +42,7 @@ public static class Positions
         Position.Supervisor => "售后主管",
         Position.Admin => "管理员",
         Position.GeneralManager => "总经理",
+        Position.Assistant => "总经理助理",
         _ => p.ToString()
     };
 }

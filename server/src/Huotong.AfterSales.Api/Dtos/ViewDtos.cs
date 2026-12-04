@@ -354,3 +354,38 @@ public class SubscribeConfigDto
     public bool Enabled { get; set; }
     public List<string> TemplateIds { get; set; } = new();
 }
+
+// ---------- v2.20 总经理助理：人员名单 ----------
+
+public class StaffDto
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    /// <summary>中间四位打了星号</summary>
+    public string Phone { get; set; } = "";
+    public Position Position { get; set; }
+    public string PositionName { get; set; } = "";
+    public string Department { get; set; } = "";
+    public bool Enabled { get; set; }
+    /// <summary>能不能审批注册（管理员自带）</summary>
+    public bool CanApprove { get; set; }
+    public bool IsAdmin { get; set; }
+    public string? AvatarUrl { get; set; }
+    public DateTime CreatedAt { get; set; }
+    /// <summary>助理能不能改这个账号（自己、管理员、总经理、别的助理都不能改）</summary>
+    public bool Editable { get; set; }
+}
+
+public class StaffPositionDto
+{
+    public Position Key { get; set; }
+    public string Name { get; set; } = "";
+}
+
+public class StaffListDto
+{
+    public List<StaffDto> Items { get; set; } = new();
+    public List<string> Departments { get; set; } = new();
+    /// <summary>助理能分给别人的岗位</summary>
+    public List<StaffPositionDto> Positions { get; set; } = new();
+}

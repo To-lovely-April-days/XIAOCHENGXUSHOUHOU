@@ -252,7 +252,7 @@ public sealed class V11AssistTests : V11TestBase
         // 工时导出第 10 列：本单角色
         using (var wb = new XLWorkbook(new MemoryStream(await Admin.ExportHours(2026, 11))))
         {
-            var ws = wb.Worksheet(1);
+            var ws = wb.Worksheets.Last();
             Assert.Equal("本单角色", ws.Cell(1, 10).GetString());
             Assert.Equal("补录原因", ws.Cell(1, 9).GetString());
             var rows = ws.RowsUsed().Where(r => r.Cell(4).GetString() == "按人工时客户").ToList();
@@ -265,7 +265,7 @@ public sealed class V11AssistTests : V11TestBase
         // 台账：协助人、人员工时
         using (var wb = new XLWorkbook(new MemoryStream(await Admin.ExportOrders(null, null, null))))
         {
-            var row = wb.Worksheet(1).RowsUsed().Single(r => r.Cell(3).GetString() == "按人工时客户");
+            var row = wb.Worksheets.Last().RowsUsed().Single(r => r.Cell(3).GetString() == "按人工时客户");
             Assert.Equal("刘工", row.Cell(12).GetString());
             Assert.Equal(3.0, row.Cell(18).GetDouble());
             Assert.Equal("王工", row.Cell(23).GetString());
@@ -279,7 +279,7 @@ public sealed class V11AssistTests : V11TestBase
         Assert.Equal(180, d.TotalMinutes);
         Assert.Equal(ParticipantRole.Former, (await Hours.Today(wang.Id)).Entries.Single().Role);
         using (var wb = new XLWorkbook(new MemoryStream(await Admin.ExportHours(2026, 11))))
-            Assert.Equal("已退出", wb.Worksheet(1).RowsUsed().Single(r => r.Cell(4).GetString() == "按人工时客户" && r.Cell(1).GetString() == "王工").Cell(10).GetString());
+            Assert.Equal("已退出", wb.Worksheets.Last().RowsUsed().Single(r => r.Cell(4).GetString() == "按人工时客户" && r.Cell(1).GetString() == "王工").Cell(10).GetString());
     }
 
     [Fact]

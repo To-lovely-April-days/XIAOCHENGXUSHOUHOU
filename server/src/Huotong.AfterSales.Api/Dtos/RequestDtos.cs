@@ -253,3 +253,12 @@ public class NoticeToggleRequest
     public string? Key { get; set; }
     public bool? On { get; set; }
 }
+
+/// <summary>v2.20 总经理助理改一个人：只传要改的那几项</summary>
+public class StaffUpdateRequest
+{
+    public Position? Position { get; set; }
+    public string? Department { get; set; }
+    public bool? CanApprove { get; set; }
+    public bool? Enabled { get; set; }
+}

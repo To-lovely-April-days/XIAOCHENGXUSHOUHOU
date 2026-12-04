@@ -400,7 +400,7 @@ public sealed class V13DeviceTests : V13TestBase
         await Orders.Create(none, Wm);
 
         using var wb = new XLWorkbook(new MemoryStream(await Admin.ExportOrders(null, null, null)));
-        var ws = wb.Worksheet(1);
+        var ws = wb.Worksheets.Last();
         Assert.Equal(31, ws.Row(1).LastCellUsed()!.Address.ColumnNumber);
         Assert.Equal(new[] { "项目编号", "工单号", "客户全称", "设备型号", "设备编号", "产品阶段" }, Enumerable.Range(1, 6).Select(c => ws.Cell(1, c).GetString()));
         Assert.Equal("寄回单号", ws.Cell(1, 27).GetString());

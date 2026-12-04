@@ -291,6 +291,8 @@ public class AccountService
             throw BizException.BadRequest("管理员权限请到电脑后台设置");
         // v2.18 总经理岗位只在电脑后台设置
         if (!allowAdmin && req.Position == Position.GeneralManager) throw BizException.BadRequest("总经理岗位请到电脑后台设置");
+        // v2.20 总经理助理岗位也只在电脑后台设置
+        if (!allowAdmin && req.Position == Position.Assistant) throw BizException.BadRequest("总经理助理岗位请到电脑后台设置");
         var position = AdminService.ResolvePosition(req.Position, req.Role);
         var name = string.IsNullOrWhiteSpace(req.Name) ? null : req.Name.Trim();
         if (name != null && name.Length > 20) throw BizException.BadRequest("姓名不能超过 20 个字");
@@ -304,7 +306,8 @@ public class AccountService
         var emp = new Employee
         {
             Name = name ?? r.Name, Phone = r.Phone, Position = position, Role = Positions.ToRole(position),
-            IsAdmin = position != Position.GeneralManager && (position == Position.Admin || req.IsAdmin == true), Department = dept, Enabled = true,
+            IsAdmin = position != Position.GeneralManager && position != Position.Assistant && (position == Position.Admin || req.IsAdmin == true),
+            CanApprove = position == Position.Assistant, Department = dept, Enabled = true,
             PasswordHash = r.PasswordHash, CreatedAt = now
         };
         _db.Employees.Add(emp);

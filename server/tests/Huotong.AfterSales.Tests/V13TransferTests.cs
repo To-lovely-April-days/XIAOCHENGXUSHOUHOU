@@ -920,12 +920,12 @@ public sealed class V13TransferTests : V13TestBase
         var entry = month.Days.SelectMany(x => x.Entries).Single(e => e.OrderId == id);
         Assert.Equal((35, ParticipantRole.Former), (entry.Minutes, entry.Role));
         using var wb = new XLWorkbook(new MemoryStream(await Admin.ExportHours(Clock.Now.Year, Clock.Now.Month)));
-        var row = wb.Worksheet(1).RowsUsed().Single(r => r.Cell(1).GetString() == "王工" && r.Cell(4).GetString() == "工时保留客户");
+        var row = wb.Worksheets.Last().RowsUsed().Single(r => r.Cell(1).GetString() == "王工" && r.Cell(4).GetString() == "工时保留客户");
         Assert.Equal("已退出", row.Cell(10).GetString());
         Assert.Equal(0.6, row.Cell(7).GetDouble(), 1);
         // 工单导出的人员工时
         using var wb2 = new XLWorkbook(new MemoryStream(await Admin.ExportOrders(null, null, null)));
-        var orow = wb2.Worksheet(1).RowsUsed().Single(r => r.Cell(3).GetString() == "工时保留客户");
+        var orow = wb2.Worksheets.Last().RowsUsed().Single(r => r.Cell(3).GetString() == "工时保留客户");
         Assert.Equal("刘工", orow.Cell(12).GetString());
         Assert.Contains("王工 0.6h", orow.Cell(24).GetString());
         AssertInvariants();

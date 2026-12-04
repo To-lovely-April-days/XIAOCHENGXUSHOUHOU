@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Huotong.AfterSales.Api.Services;
 
-public class AdminService
+public partial class AdminService
 {
     private readonly AppDbContext _db;
     private readonly IClock _clock;
@@ -125,9 +125,11 @@ public class AdminService
             "工单种类"
         };
         using var wb = new XLWorkbook();
-        var ws = wb.AddWorksheet("售后进度台账");
+        var ws = wb.AddWorksheet(RawOrdersSheet);
         WriteHeader(ws, headers);
         var row = 2;
+        var stat = new List<OrderStat>();
+        var charges = (await _db.OrderCharges.Include(c => c.Sales).Where(c => orderIds.Contains(c.OrderId)).ToListAsync()).ToDictionary(c => c.OrderId);
         foreach (var o in orders)
         {
             var punches = map.GetValueOrDefault(o.Id) ?? new();
@@ -163,13 +165,18 @@ public class AdminService
                 EnumText.Kind(o.Kind)
             };
             WriteRow(ws, row++, values);
+            stat.Add(new OrderStat(o, minutes, charges.GetValueOrDefault(o.Id)));
         }
         ws.Column(17).Style.NumberFormat.Format = "#,##0.00";
         ws.Column(18).Style.NumberFormat.Format = "0.0";
+        // v2.20 前面加算好的统计表，原始台账放最后
+        AddOrderStats(wb, stat, f, t);
+        ws.Position = wb.Worksheets.Count;
+        wb.Worksheet(1).SetTabActive();
         return Save(wb, ws);
     }
 
-    public async Task<byte[]> ExportHours(int year, int month)
+    public async Task<byte[]> ExportHours(int year, int month, IReadOnlyCollection<int>? engineerIds = null)
     {
         if (year < 2000 || year > 2100 || month < 1 || month > 12) throw BizException.BadRequest("年月不正确");
         var today = _clock.Now.Date;
@@ -178,15 +185,17 @@ public class AdminService
         var punches = await _db.Punches.Include(p => p.Engineer).Where(p => p.Time >= start && p.Time < end.AddDays(1)).ToListAsync();
         var byId = punches.ToDictionary(p => p.Id);
         var pairs = PunchCalculator.Pair(punches.Select(Info)).Where(p => p.Date >= start && p.Date < end)
+            .Where(p => engineerIds == null || engineerIds.Count == 0 || engineerIds.Contains(p.Arrive.EngineerId))
             .OrderBy(p => byId[p.Arrive.Id].Engineer?.Name).ThenBy(p => p.Arrive.Time).ToList();
         var orderIds = pairs.Select(p => p.Arrive.OrderId).Distinct().ToList();
         var orders = await _db.Orders.Include(o => o.Assistants).Where(o => orderIds.Contains(o.Id)).ToDictionaryAsync(o => o.Id);
 
         string[] headers = { "工程师", "日期", "工单号", "客户", "到场", "离场", "工时(小时)", "是否补录", "补录原因", "本单角色" };
         using var wb = new XLWorkbook();
-        var ws = wb.AddWorksheet($"{year}年{month}月工时");
+        var ws = wb.AddWorksheet(RawHoursSheet);
         WriteHeader(ws, headers);
         var row = 2;
+        var stat = new List<HourStat>();
         foreach (var p in pairs)
         {
             var a = byId[p.Arrive.Id];
@@ -202,8 +211,14 @@ public class AdminService
                 TimeText.Hours1(p.Minutes), p.IsSupplement ? "主管补录" : "否", reason ?? "", EnumText.Participant(role)
             };
             WriteRow(ws, row++, values);
+            stat.Add(new HourStat(a.Engineer?.Name ?? "", p.Date, o?.OrderNo ?? "", o?.CustomerName ?? "", p.Minutes, p.IsSupplement,
+                l == null && !p.IsRunning(today), reason ?? "", a.OutOfRange || l?.OutOfRange == true, a.Time, l?.Time));
         }
         ws.Column(7).Style.NumberFormat.Format = "0.0";
+        // v2.20 前面加算好的统计表，原始明细放最后
+        AddHoursStats(wb, year, month, stat);
+        ws.Position = wb.Worksheets.Count;
+        wb.Worksheet(1).SetTabActive();
         return Save(wb, ws);
     }
 
@@ -292,8 +307,9 @@ public class AdminService
         {
             Name = v.Name, Phone = v.Phone, Position = v.Position, Role = Positions.ToRole(v.Position),
             // v2.18 总经理只看不操作：不带管理员权限和注册审批权限
-            IsAdmin = v.Position != Position.GeneralManager && (v.Position == Position.Admin || r.IsAdmin == true),
-            CanApprove = v.Position != Position.GeneralManager && r.CanApprove == true,
+            // v2.20 总经理助理：自带注册审批权限，不带管理员权限
+            IsAdmin = v.Position != Position.GeneralManager && v.Position != Position.Assistant && (v.Position == Position.Admin || r.IsAdmin == true),
+            CanApprove = v.Position == Position.Assistant || (v.Position != Position.GeneralManager && r.CanApprove == true),
             Department = v.Dept, Enabled = true, CreatedAt = _clock.Now
         };
         if (!string.IsNullOrEmpty(r.Password)) e.PasswordHash = PasswordPolicy.Hash(e, r.Password);
@@ -310,7 +326,7 @@ public class AdminService
         var v = await ValidateEmployee(r, id, e.Department);
         var role = Positions.ToRole(v.Position);
         // 没传 isAdmin（旧客户端）时保持原样；管理员岗位恒为管理员
-        var isAdmin = v.Position != Position.GeneralManager && (v.Position == Position.Admin || (r.IsAdmin ?? e.IsAdmin));
+        var isAdmin = v.Position != Position.GeneralManager && v.Position != Position.Assistant && (v.Position == Position.Admin || (r.IsAdmin ?? e.IsAdmin));
         if (id == user.Id && (r.Enabled == false || role != Role.Supervisor || !isAdmin))
             throw BizException.Conflict("不能停用自己、修改自己的角色或取消自己的管理员权限");
         // v1.3：校验之后的读写包在事务里（停用 / 改角色时要连带失效待确认的转交）；没有待确认转交时行为与以前完全一样
@@ -326,6 +342,7 @@ public class AdminService
         e.IsAdmin = isAdmin;
         if (r.CanApprove != null) e.CanApprove = r.CanApprove.Value; // 没传（旧客户端）保持原样
         if (v.Position == Position.GeneralManager) e.CanApprove = false;
+        if (v.Position == Position.Assistant) e.CanApprove = true;
         e.Department = v.Dept;
         if (r.Enabled != null) e.Enabled = r.Enabled.Value;
         if (wasActiveEngineer && !(e.Enabled && e.Role == Role.Engineer))

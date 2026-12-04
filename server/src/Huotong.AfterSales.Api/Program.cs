@@ -72,6 +72,7 @@ builder.Services.AddScoped<HoursService>();
 builder.Services.AddScoped<HomeService>();
 builder.Services.AddScoped<AdminService>();
 builder.Services.AddScoped<AdminReportService>();
+builder.Services.AddScoped<AssistantService>();
 builder.Services.AddScoped<FileCenterService>();
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddSingleton<LoginThrottle>();
@@ -314,6 +315,13 @@ app.Use(async (ctx, next) =>
         && BossGuard.Blocks(ctx.User.FindFirst(ClaimsExtensions.RoleClaim)?.Value, ctx.Request.Method, ctx.Request.Path.Value))
     {
         await ExceptionMiddleware.Write(ctx, 403, 40300, BossGuard.Message);
+        return;
+    }
+    // v2.20 总经理助理只管人和工时（规则见 AssistantGuard）
+    if (ctx.User.Identity?.IsAuthenticated == true
+        && AssistantGuard.Blocks(ctx.User.FindFirst(ClaimsExtensions.RoleClaim)?.Value, ctx.Request.Path.Value))
+    {
+        await ExceptionMiddleware.Write(ctx, 403, 40300, AssistantGuard.Message);
         return;
     }
     await next();
