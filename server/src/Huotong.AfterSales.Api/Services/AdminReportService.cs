@@ -134,7 +134,7 @@ public class AdminReportService
                 SupplementCount = entries.Count(x => x.IsSupplement),
                 MissingCount = entries.Count(x => x.Missing),
                 RunningNow = m.Days.Any(d => d.Running),
-                Days = m.Days.OrderBy(d => d.Date).Select(d => new AdminHoursDayDto { Date = d.Date, Minutes = d.Minutes }).ToList()
+                Days = m.Days.OrderBy(d => d.Date).Select(d => new AdminHoursDayDto { Date = d.Date, Minutes = d.Minutes, Missing = d.Entries.Any(x => x.Missing) }).ToList()
             });
         }
 

@@ -277,6 +277,8 @@ public class AdminPunchPageDto
 
 public class AdminHoursDayDto
 {
+    /// <summary>v2.22 这一天有没有缺离场卡（小程序里全组的小柱子把这天画成红的）</summary>
+    public bool Missing { get; set; }
     public DateOnly Date { get; set; }
     public int Minutes { get; set; }
 }

@@ -5,11 +5,22 @@
 .hx-month { font-size: 34rpx; font-weight: 600; color: #1D1D1F; }
 .hx-arrow { flex: none; width: 60rpx; height: 60rpx; border-radius: 50%; background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #E6E8EE; display: flex; align-items: center; justify-content: center; }
 .hx-ex { margin-left: auto; height: 68rpx; padding: 0 28rpx; border-radius: 20rpx; background: #2F6BEB; color: #FFFFFF; font-size: 26rpx; font-weight: 600; display: flex; align-items: center; gap: 12rpx; }
-.hx-sum { margin: 0 28rpx; display: flex; background: #FFFFFF; border-radius: 24rpx; box-shadow: inset 0 0 0 2rpx #E6E8EE; }
-.hx-sum-i { flex: 1; min-width: 0; padding: 20rpx 20rpx; font-size: 22rpx; color: #6E6E73; border-left: 2rpx solid #EEF0F4; }
-.hx-sum-i:first-child { border-left: none; }
-.hx-sum-v { font-size: 34rpx; line-height: 44rpx; font-weight: 600; color: #1D1D1F; }
-.hx-sum-v.is-red, .az-kv-v.is-red { color: #C81E2B; }
+/* 全组小结：大数字旁边是这个月每天的小柱子，有人缺卡的那天是红的 */
+.hx-sum { margin: 0 28rpx; padding: 28rpx; border-radius: 32rpx; background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #E6E8EE; }
+.hx-sum-top { display: flex; align-items: flex-end; gap: 24rpx; }
+.hx-sum-lb { font-size: 24rpx; color: #6E6E73; white-space: nowrap; }
+.hx-big { font-size: 56rpx; line-height: 60rpx; font-weight: 600; color: #1D1D1F; white-space: nowrap; }
+.hx-unit { margin-left: 4rpx; font-size: 26rpx; color: #8A8A8E; font-weight: 400; }
+.hx-bars { flex: 1; min-width: 0; height: 80rpx; display: flex; align-items: flex-end; justify-content: flex-end; gap: 4rpx; }
+.hx-bar { flex: 1; max-width: 10rpx; min-width: 4rpx; border-radius: 4rpx; background: #C9D6FB; }
+.hx-bar.is-full { background: #2F6BEB; }
+.hx-bar.is-none { background: #E9EBF0; }
+.hx-bar.is-miss { background: #E5484D; }
+.hx-sum-ft { margin-top: 24rpx; padding-top: 20rpx; border-top: 2rpx solid #EEF0F4; display: flex; font-size: 24rpx; color: #6E6E73; }
+.hx-sum-i { flex: 1; }
+.hx-sum-n { margin-right: 4rpx; font-size: 28rpx; font-weight: 600; color: #1D1D1F; }
+.hx-sum-i.is-red, .hx-sum-i.is-red .hx-sum-n { color: #C81E2B; }
+.az-kv-v.is-red { color: #C81E2B; }
 .hx-h { flex: none; text-align: right; font-size: 22rpx; color: #6E6E73; }
 .hx-h-v { font-size: 40rpx; line-height: 44rpx; font-weight: 600; color: #3D56C4; }
 .az-band.is-none { background: #F4F5F7; color: #8A8A8E; }

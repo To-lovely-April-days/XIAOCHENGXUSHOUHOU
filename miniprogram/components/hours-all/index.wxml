@@ -7,11 +7,23 @@
       <view class="hx-arrow {{canNext ? '' : 'is-off'}}" hover-class="az-btn-hover" bindtap="onNext" aria-role="button" aria-label="下个月"><ui-icon name="right" color="{{canNext ? '#1D1D1F' : '#C7C7CC'}}" size="16" /></view>
       <view class="hx-ex" hover-class="az-btn-hover" bindtap="onExportOpen" aria-role="button"><ui-icon name="send" color="#FFFFFF" size="15" />导出</view>
     </view>
-    <view class="hx-sum">
-      <view class="hx-sum-i">现场总工时<view class="hx-sum-v az-num">{{sum.hours}}</view></view>
-      <view class="hx-sum-i">出差<view class="hx-sum-v az-num">{{sum.trip}} 天</view></view>
-      <view class="hx-sum-i">补录<view class="hx-sum-v az-num">{{sum.supplement}}</view></view>
-      <view class="hx-sum-i">缺卡<view class="hx-sum-v az-num {{sum.missing ? 'is-red' : ''}}">{{sum.missing}}</view></view>
+    <!-- 全组小结：大数字 + 这个月每天一根小柱子 + 一行四个数 -->
+    <view class="hx-sum" aria-label="全组 {{year}} 年 {{month}} 月现场 {{sum.hours}} 小时，{{sum.people}} 人，出差 {{sum.trip}} 天，补录 {{sum.supplement}} 次，缺卡 {{sum.missing}} 次">
+      <view class="hx-sum-top">
+        <view>
+          <view class="hx-sum-lb">全组本月现场</view>
+          <view class="hx-big az-num">{{sum.hours}}<text class="hx-unit">h</text></view>
+        </view>
+        <view class="hx-bars">
+          <view wx:for="{{bars}}" wx:key="d" class="hx-bar {{item.cls}}" style="height: {{item.h}}rpx;"></view>
+        </view>
+      </view>
+      <view class="hx-sum-ft">
+        <view class="hx-sum-i"><text class="hx-sum-n az-num">{{sum.people}}</text>人</view>
+        <view class="hx-sum-i"><text class="hx-sum-n az-num">{{sum.trip}}</text>天出差</view>
+        <view class="hx-sum-i"><text class="hx-sum-n az-num">{{sum.supplement}}</text>次补录</view>
+        <view class="hx-sum-i {{sum.missing ? 'is-red' : ''}}"><text class="hx-sum-n az-num">{{sum.missing}}</text>次缺卡</view>
+      </view>
     </view>
   </view>
 

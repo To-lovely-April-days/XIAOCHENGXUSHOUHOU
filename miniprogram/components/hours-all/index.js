@@ -12,6 +12,34 @@ function hoursText(min) {
 }
 function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
+const BAR_MAX = 80; // 最高那根柱子的高度（rpx）
+
+/** 全组每天的工时加起来，一天一根柱子；有人缺离场卡的那天是红的（后台 v2.22 起才带这个标记） */
+function buildBars(engineers, year, month) {
+  const dim = new Date(year, month, 0).getDate();
+  const min = [];
+  const miss = [];
+  for (let i = 0; i <= dim; i++) { min.push(0); miss.push(false); }
+  engineers.forEach((e) => {
+    (e.days || []).forEach((x) => {
+      const t = format.parseTime(x.date);
+      if (!t || t.getDate() > dim) return;
+      min[t.getDate()] += x.minutes || 0;
+      if (x.missing) miss[t.getDate()] = true;
+    });
+  });
+  const max = Math.max.apply(null, min.concat([60]));
+  const bars = [];
+  for (let i = 1; i <= dim; i++) {
+    bars.push({
+      d: i,
+      h: min[i] > 0 ? Math.max(8, Math.round(min[i] / max * BAR_MAX)) : (miss[i] ? 24 : 6),
+      cls: miss[i] ? 'is-miss' : (min[i] <= 0 ? 'is-none' : (min[i] >= max * 0.7 ? 'is-full' : ''))
+    });
+  }
+  return bars;
+}
+
 function toRow(x) {
   const e = x.engineer || {};
   return {
@@ -41,7 +69,8 @@ Component({
     year: 0,
     month: 0,
     canNext: false,
-    sum: { hours: '0.0h', trip: 0, supplement: 0, missing: 0 },
+    sum: { hours: '0.0', people: 0, trip: 0, supplement: 0, missing: 0 },
+    bars: [], // 全组这个月每天一根小柱子
     rows: [],
     // 导出
     sheet: '',          // '' | 'pick' | 'done'
@@ -68,12 +97,14 @@ Component({
       return api.assistant.hours(y, m, { silent: true }).then((d) => {
         if (seq !== this._seq) return;
         const rows = ((d && d.engineers) || []).map(toRow);
+        const bars = buildBars((d && d.engineers) || [], y, m);
         const n = format.now();
         this.setData({
-          status: 'ok', errorText: '', rows: rows,
+          status: 'ok', errorText: '', rows: rows, bars: bars,
           canNext: y < n.getFullYear() || (y === n.getFullYear() && m < n.getMonth() + 1),
           sum: {
-            hours: hoursText((d && d.totalMinutes) || 0),
+            hours: hoursText((d && d.totalMinutes) || 0).replace('h', ''),
+            people: rows.length,
             trip: rows.reduce((s, r) => s + r.tripDays, 0),
             supplement: rows.reduce((s, r) => s + r.supplement, 0),
             missing: rows.reduce((s, r) => s + r.missing, 0)
