@@ -130,7 +130,7 @@
             <text wx:if="{{n.t}}" class="oa-tm">{{n.t}}</text>
           </view>
         </view>
-        <view wx:if="{{role === 'Supervisor'}}" class="oa-f">
+        <view wx:if="{{role !== 'Sales'}}" class="oa-f">
           <text class="flex1 ellipsis">{{item.footText}}</text>
           <view class="oa-go">{{item.actionText}}<ui-icon name="right" color="#3D56C4" size="16" /></view>
         </view>

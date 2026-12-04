@@ -77,13 +77,14 @@ Page({
   },
 
   toEdit() {
+    if (this.data.c && this.data.c.readOnly) return;
     wx.navigateTo({ url: '/pages/customer-edit/index?id=' + this.data.id });
   },
 
   /** 带着这家的资料去新建工单（沿用「最近客户」那一套预填） */
   toNewOrder() {
     const c = this.data.c;
-    if (!c) return;
+    if (!c || c.readOnly) return;
     getApp().globalData.prefillCustomer = {
       customerName: c.name,
       contactName: c.contactName,

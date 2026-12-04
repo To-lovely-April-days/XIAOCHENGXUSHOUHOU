@@ -10,9 +10,9 @@
         <view class="cd-tile">{{letter}}</view>
         <view class="flex1">
           <view class="cd-name">{{c.name}}</view>
-          <view wx:if="{{c.projectNo}}" class="cd-proj">项目 {{c.projectNo}}</view>
+          <view wx:if="{{c.projectNo || (c.readOnly && c.ownerName)}}" class="cd-proj"><text wx:if="{{c.projectNo}}">项目 {{c.projectNo}}</text><text wx:if="{{c.projectNo && c.readOnly && c.ownerName}}"> · </text><text wx:if="{{c.readOnly && c.ownerName}}">销售 {{c.ownerName}}</text></view>
         </view>
-        <view class="cd-edit" hover-class="btn-hover" bindtap="toEdit" aria-role="button">编辑</view>
+        <view wx:if="{{!c.readOnly}}" class="cd-edit" hover-class="btn-hover" bindtap="toEdit" aria-role="button">编辑</view>
       </view>
       <view class="cd-k">
         <view class="cd-kc"><view class="cd-kv">{{c.orderCount}}</view><view class="cd-kl">报修次数</view></view>
@@ -39,14 +39,14 @@
           <text class="cd-in-v">{{c.note}}</text>
         </view>
       </view>
-      <view class="cd-btn" hover-class="btn-hover" bindtap="toNewOrder" aria-role="button">
+      <view wx:if="{{!c.readOnly}}" class="cd-btn" hover-class="btn-hover" bindtap="toNewOrder" aria-role="button">
         <image class="cd-btn-ic" src="/assets/ui/new-order.svg" mode="aspectFit" />给这个客户新建工单
       </view>
     </view>
 
     <view class="cd-sec">
       <view class="cd-t">设备<text class="cd-t-n">{{c.devices.length}}</text></view>
-      <view wx:if="{{!c.devices.length}}" class="cd-none">还没有登记设备，点右上角「编辑」可以添加</view>
+      <view wx:if="{{!c.devices.length}}" class="cd-none">{{c.readOnly ? '还没有登记设备' : '还没有登记设备，点右上角「编辑」可以添加'}}</view>
       <view wx:for="{{c.devices}}" wx:key="index" class="cd-dv">
         <view class="cd-dv-t"><ui-icon name="orders" color="#1D1D1F" size="17" /></view>
         <view class="flex1">
@@ -58,7 +58,7 @@
 
     <view class="cd-sec cd-sec-last">
       <view class="cd-t">报修记录<text class="cd-t-n">{{orders.length}}</text></view>
-      <view wx:if="{{!orders.length}}" class="cd-none">还没有给这个客户提过工单</view>
+      <view wx:if="{{!orders.length}}" class="cd-none">{{c.readOnly ? '还没有工单' : '还没有给这个客户提过工单'}}</view>
     </view>
     <view wx:for="{{orders}}" wx:key="id" class="cd-o" hover-class="cd-o-hover" data-id="{{item.id}}" bindtap="toOrder">
       <view class="cd-o-h">

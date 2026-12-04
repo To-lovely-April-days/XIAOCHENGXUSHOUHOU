@@ -25,19 +25,25 @@ function hoursNum(min) {
   return h >= 10 ? String(Math.round(h)) : String(Math.round(h * 10) / 10);
 }
 
-function toCustomer(c) {
+/** boss = true：总经理看全公司，右边写是哪位销售的，副标题带累计收费 */
+function toCustomer(c, boss) {
   const parts = [];
-  if (c.contactName) parts.push(c.contactName);
+  if (c.contactName && !boss) parts.push(c.contactName);
   parts.push('设备 ' + c.deviceCount + ' 台');
   parts.push('报修 ' + c.orderCount + ' 次');
+  if (boss) parts.push('累计 ' + money(c.chargeTotal));
   return {
     id: c.id,
     name: c.name,
+    ownerId: c.ownerId,
+    ownerName: c.ownerName || '',
     letter: (c.name || '客').slice(0, 1),
     sub: parts.join(' · '),
-    tag: c.chargeTodo ? '等你报价' : (c.activeCount ? c.activeCount + ' 张进行中' : '')
+    tag: boss ? (c.ownerName || '') : (c.chargeTodo ? '等你报价' : (c.activeCount ? c.activeCount + ' 张进行中' : ''))
   };
 }
+
+const BOSS_TABS = TABS.slice(0, 2).concat([{ key: 'sales', label: '销售' }]).concat(TABS.slice(2));
 
 function buildOverview(o) {
   const diff = o.created - o.createdPrev;
@@ -96,6 +102,12 @@ function buildCharge(c) {
 Page({
   data: {
     role: '',
+    // 这个页面现在显示哪一块：customers 客户 / stats 统计（总经理两块都有，由底部按钮切换）
+    view: '',
+    isBoss: false,
+    owners: [],
+    ownerId: 0,
+    sales: [],
     loginError: '',
     // 销售：客户
     cuStatus: 'loading',
@@ -124,16 +136,35 @@ Page({
   },
 
   onShow() {
-    tabbar.setTabSelected(this, 'extra');
     return this.login();
+  },
+
+  /** 按角色决定显示哪一块，并把底部按钮的选中状态对上 */
+  applyView(role) {
+    const boss = role === 'Boss';
+    const g = getApp().globalData || {};
+    const view = boss ? (g.extraMode === 'customers' ? 'customers' : 'stats')
+      : (role === 'Sales' ? 'customers' : (role === 'Supervisor' ? 'stats' : ''));
+    tabbar.setTabSelected(this, boss ? 'extra-' + view : 'extra');
+    const patch = { role: role, isBoss: boss, view: view, loginError: '' };
+    if (boss !== this.data.isBoss) patch.tabs = boss ? BOSS_TABS : TABS;
+    this.setData(patch);
+    return view;
+  },
+
+  /** 总经理点底部「统计」「客户」时，已经在这个页面上：直接切内容 */
+  setMode(mode) {
+    if (!this.data.isBoss) return;
+    getApp().globalData.extraMode = mode;
+    const view = this.applyView('Boss');
+    return view === 'customers' ? this.loadCustomers() : this.loadStats();
   },
 
   login() {
     return auth.ensureLogin().then((user) => {
-      tabbar.setTabSelected(this, 'extra');
-      this.setData({ role: user.role, loginError: '' });
-      if (user.role === 'Sales') return this.loadCustomers();
-      if (user.role === 'Supervisor') return this.loadStats();
+      const view = this.applyView(user.role);
+      if (view === 'customers') return this.loadCustomers();
+      if (view === 'stats') return this.loadStats();
     }).catch((err) => {
       if (auth.isLoadFailed(err) && !this.data.role) this.setData({ loginError: err.message || '网络异常，请重试' });
     });
@@ -154,11 +185,25 @@ Page({
   loadCustomers() {
     const seq = (this._cuSeq = (this._cuSeq || 0) + 1);
     const kw = this.data.keyword.trim();
-    return api.customers.list(kw, { silent: true }).then((list) => {
+    const boss = this.data.isBoss;
+    const ownerId = boss ? this.data.ownerId : 0;
+    return api.customers.list(kw, { silent: true }, ownerId).then((list) => {
       if (seq !== this._cuSeq) return;
-      const items = (list || []).map(toCustomer);
+      const items = (list || []).map((c) => toCustomer(c, boss));
       const patch = { cuStatus: 'ok', cuError: '', customers: items };
-      if (!kw) patch.total = items.length;
+      if (!kw && !ownerId) {
+        patch.total = items.length;
+        if (boss) {
+          // 「全部 / 每位销售」那一排：用没筛过的整份名单数出来
+          const by = {};
+          const order = [];
+          items.forEach((c) => {
+            if (!by[c.ownerId]) { by[c.ownerId] = { id: c.ownerId, name: c.ownerName, count: 0 }; order.push(by[c.ownerId]); }
+            by[c.ownerId].count += 1;
+          });
+          patch.owners = [{ id: 0, name: '全部', count: items.length }].concat(order);
+        }
+      }
       this.setData(patch);
     }).catch((err) => {
       if (seq !== this._cuSeq) return;
@@ -177,6 +222,13 @@ Page({
   onKeywordClear() {
     clearTimeout(this._kwTimer);
     this.setData({ keyword: '' });
+    this.loadCustomers();
+  },
+
+  onOwner(e) {
+    const id = Number(e.currentTarget.dataset.id) || 0;
+    if (id === this.data.ownerId) return;
+    this.setData({ ownerId: id });
     this.loadCustomers();
   },
 
@@ -209,6 +261,15 @@ Page({
           active: p.active,
           tripDays: p.tripDays,
           hoursText: hoursNum(p.minutes) + ' 小时'
+        })),
+        sales: (d.sales || []).map((x) => ({
+          id: x.sales.id,
+          user: x.sales,
+          orders: x.orders,
+          closed: x.closed,
+          chargedCount: x.chargedCount,
+          customers: x.customers,
+          chargeText: money(x.chargeTotal)
         })),
         cust: d.customers || { top: [] },
         charge: buildCharge(d.charge || {})

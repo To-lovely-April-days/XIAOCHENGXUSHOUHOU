@@ -628,6 +628,10 @@ const home = {
    */
   supervisor(opts) {
     return get('/api/home/supervisor', null, opts);
+  },
+  /** GET /api/home/boss 总经理总览（v2.18） */
+  boss(opts) {
+    return get('/api/home/boss', null, opts);
   }
 };
 
@@ -743,8 +747,11 @@ const registrations = {
 
 const customers = {
   /** GET /api/customers 我的客户（第一次打开时把以前工单里的客户整理进来） */
-  list(keyword, opts) {
-    return get('/api/customers', keyword ? { keyword: keyword } : null, opts);
+  list(keyword, opts, ownerId) {
+    const q = {};
+    if (keyword) q.keyword = keyword;
+    if (ownerId) q.ownerId = ownerId; // v2.18 总经理按销售筛
+    return get('/api/customers', q, opts);
   },
   /** GET /api/customers/{id} 客户资料 + 设备 + 报修记录 */
   detail(id, opts) {

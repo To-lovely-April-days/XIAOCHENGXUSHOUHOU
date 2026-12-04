@@ -2,13 +2,13 @@
 <view class="page tabbar-space">
 
   <!-- ============ 销售：客户 ============ -->
-  <block wx:if="{{role === 'Sales'}}">
+  <block wx:if="{{view === 'customers'}}">
     <view class="ex-top">
       <view class="flex1">
         <view class="ex-title">客户</view>
-        <view class="ex-sub">我的客户 · {{total}} 家</view>
+        <view class="ex-sub">{{isBoss ? '全公司' : '我的客户'}} · {{total}} 家</view>
       </view>
-      <view class="ex-new" hover-class="btn-hover" bindtap="toNewCustomer" aria-role="button">
+      <view wx:if="{{!isBoss}}" class="ex-new" hover-class="btn-hover" bindtap="toNewCustomer" aria-role="button">
         <image class="ex-new-ic" src="/assets/ui/new-order.svg" mode="aspectFit" />新建客户
       </view>
     </view>
@@ -19,6 +19,12 @@
           <input class="ex-search-i" value="{{keyword}}" bindinput="onKeyword" confirm-type="search" placeholder="搜客户名、联系人、项目编号" placeholder-class="ex-ph" maxlength="40" />
           <view wx:if="{{keyword}}" class="ex-search-x" bindtap="onKeywordClear" aria-role="button" aria-label="清空"><ui-icon name="close" color="#8A8A8E" size="16" /></view>
         </view>
+        <!-- 总经理：按销售筛 -->
+        <scroll-view wx:if="{{isBoss && owners.length > 1}}" scroll-x enable-flex class="ex-own-s" show-scrollbar="{{false}}">
+          <view class="ex-own">
+            <view wx:for="{{owners}}" wx:key="id" class="ex-own-i {{ownerId === item.id ? 'is-on' : ''}}" data-id="{{item.id}}" bindtap="onOwner" aria-role="tab" aria-selected="{{ownerId === item.id}}">{{item.name}}<text class="ex-own-n">{{item.count}}</text></view>
+          </view>
+        </scroll-view>
       </view>
       <view wx:if="{{cuStatus === 'loading'}}" class="ex-state">加载中…</view>
       <view wx:elif="{{cuStatus === 'error'}}" class="ex-blank">
@@ -27,7 +33,7 @@
         </empty>
       </view>
       <view wx:elif="{{!customers.length}}" class="ex-blank">
-        <empty text="{{keyword ? '没有找到这个客户' : '还没有客户'}}" desc="{{keyword ? '' : '点右上角「新建客户」，或者提一张工单，客户会自动出现在这里'}}" />
+        <empty text="{{keyword ? '没有找到这个客户' : '还没有客户'}}" desc="{{keyword || isBoss ? '' : '点右上角「新建客户」，或者提一张工单，客户会自动出现在这里'}}" />
       </view>
       <view wx:else class="ex-list">
         <view wx:for="{{customers}}" wx:key="id" class="cu-row" hover-class="cu-row-hover" data-id="{{item.id}}" bindtap="toCustomer">
@@ -36,7 +42,7 @@
             <view class="cu-name ellipsis">{{item.name}}</view>
             <view class="cu-sub ellipsis">{{item.sub}}</view>
           </view>
-          <text wx:if="{{item.tag}}" class="cu-tag">{{item.tag}}</text>
+          <text wx:if="{{item.tag}}" class="cu-tag {{isBoss ? 'is-owner' : ''}}">{{item.tag}}</text>
           <ui-icon name="right" color="#B4B4B9" size="16" />
         </view>
       </view>
@@ -44,11 +50,11 @@
   </block>
 
   <!-- ============ 主管：统计 ============ -->
-  <block wx:elif="{{role === 'Supervisor'}}">
+  <block wx:elif="{{view === 'stats'}}">
     <view class="ex-top">
       <view class="flex1">
         <view class="ex-title">统计</view>
-        <view class="ex-sub">工单和工时，按月看</view>
+        <view class="ex-sub">{{isBoss ? '工单、工时和收费，按月看' : '工单和工时，按月看'}}</view>
       </view>
     </view>
     <view class="ex-sheet">
@@ -124,6 +130,23 @@
             <view class="st-r d-gn"><text class="st-a">已闭环</text><text class="st-tm">{{item.closed}} 张</text></view>
             <view class="st-r d-a"><text class="st-a">进行中</text><text class="st-tm">{{item.active}} 张</text></view>
             <view class="st-r d-k"><text class="st-a">出差天数</text><text class="st-tm">{{item.tripDays}} 天</text></view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:elif="{{tab === 'sales'}}" class="st-list">
+        <view wx:if="{{!sales.length}}" class="ex-blank"><empty text="暂无销售账号" /></view>
+        <view wx:for="{{sales}}" wx:key="id" class="st-card">
+          <view class="st-card-h">
+            <avatar user="{{item.user}}" size="24" />
+            <text class="st-card-n ellipsis">{{item.user.name}}</text>
+            <text class="st-card-v">{{item.chargeText}}</text>
+          </view>
+          <view class="st-rows">
+            <view class="st-r d-b"><text class="st-a">提的工单</text><text class="st-tm">{{item.orders}} 张</text></view>
+            <view class="st-r d-gn"><text class="st-a">已闭环</text><text class="st-tm">{{item.closed}} 张</text></view>
+            <view class="st-r d-a"><text class="st-a">收费工单</text><text class="st-tm">{{item.chargedCount}} 张</text></view>
+            <view class="st-r d-k"><text class="st-a">客户</text><text class="st-tm">{{item.customers}} 家</text></view>
           </view>
         </view>
       </view>

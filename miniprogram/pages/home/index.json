@@ -6,6 +6,7 @@
   "usingComponents": {
     "home-engineer": "/components/home-engineer/index",
     "home-sales": "/components/home-sales/index",
-    "home-supervisor": "/components/home-supervisor/index"
+    "home-supervisor": "/components/home-supervisor/index",
+    "home-boss": "/components/home-boss/index"
   }
 }

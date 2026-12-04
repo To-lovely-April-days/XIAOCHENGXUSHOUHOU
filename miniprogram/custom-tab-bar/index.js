@@ -3,6 +3,7 @@
  *   Engineer：首页 / 工单 / 打卡(v2.6 起和其他项一样是普通图标，navigateTo 打卡页) / 工时 / 我的
  *   Sales：首页 / 工单 / 新建(中间黑色加号，navigateTo 新建工单) / 客户 / 我的
  *   Supervisor：首页 / 工单 / 新建 / 统计 / 我的
+ *   Boss（总经理，v2.18）：总览 / 工单 / 统计 / 客户 / 我的（只看不操作，没有新建）
  * 选中项由页面 onShow 调 utils/tabbar.js 的 setTabSelected(this, key) 设置。
  */
 const icons = require('../utils/icons.js');
@@ -19,7 +20,11 @@ const TABS = {
   me: { key: 'me', text: '我的', icon: 'user', path: '/pages/me/index' },
   // v2.14 第四个位置：销售是「客户」，主管是「统计」，共用 pages/extra 这一个页面
   customers: { key: 'extra', text: '客户', icon: 'team', path: '/pages/extra/index' },
-  stats: { key: 'extra', text: '统计', icon: 'chart', path: '/pages/extra/index' }
+  stats: { key: 'extra', text: '统计', icon: 'chart', path: '/pages/extra/index' },
+  // v2.18 总经理：首页叫「总览」；「统计」「客户」都在 pages/extra 里，用 mode 区分
+  overview: { key: 'home', text: '总览', icon: 'home', path: '/pages/home/index' },
+  bossStats: { key: 'extra-stats', mode: 'stats', text: '统计', icon: 'chart', path: '/pages/extra/index' },
+  bossCustomers: { key: 'extra-customers', mode: 'customers', text: '客户', icon: 'team', path: '/pages/extra/index' }
 };
 
 const CENTER = {
@@ -34,6 +39,8 @@ function decorate(t) {
 
 function buildItems(role) {
   if (!role) return [];
+  // 总经理只看不操作，所以没有中间的新建
+  if (role === 'Boss') return [TABS.overview, TABS.orders, TABS.bossStats, TABS.bossCustomers, TABS.me].map(decorate);
   const list = role === 'Engineer'
     ? [TABS.home, TABS.orders, CENTER.checkin, TABS.hours, TABS.me]
     : [TABS.home, TABS.orders, CENTER.create, role === 'Supervisor' ? TABS.stats : TABS.customers, TABS.me];
@@ -99,6 +106,17 @@ Component(subscribe.bindTaps({
         return;
       }
       if (item.key === this.data.selected) return;
+      if (item.mode) {
+        // 总经理的「统计」「客户」是同一个页面：已经在这个页面上就直接切内容，不用跳转
+        const app = getApp();
+        if (app && app.globalData) app.globalData.extraMode = item.mode;
+        const pages = getCurrentPages();
+        const cur = pages[pages.length - 1];
+        if (cur && cur.route === 'pages/extra/index' && typeof cur.setMode === 'function') {
+          cur.setMode(item.mode);
+          return;
+        }
+      }
       wx.switchTab({ url: item.path });
     }
   }
