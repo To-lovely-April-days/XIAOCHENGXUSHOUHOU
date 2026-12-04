@@ -1,4 +1,4 @@
-@import "/styles/asst.wxss";
+:host { display: block; }
 .sl { margin: 0 -32rpx; padding-bottom: 24rpx; }
 .sl-pin { position: sticky; z-index: 20; background: var(--bg); padding-bottom: 24rpx; }
 .sl-top { padding: 8rpx 32rpx 20rpx; }

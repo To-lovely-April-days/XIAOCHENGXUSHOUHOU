@@ -210,9 +210,9 @@
     </view>
   </block>
 
-  <view wx:elif="{{role}}" class="ex-state">这个页面只有销售和主管能用</view>
   <!-- ============ 总经理助理：人员（v2.25） ============ -->
   <staff-list wx:elif="{{view === 'people'}}" id="staff" pin-top="{{navHeight}}" />
+  <view wx:elif="{{role}}" class="ex-state">这个页面只有销售和主管能用</view>
 
   <empty wx:elif="{{loginError}}" text="{{loginError}}">
     <view class="btn-secondary btn-sm" hover-class="btn-hover" bindtap="onLoginRetry">重试</view>

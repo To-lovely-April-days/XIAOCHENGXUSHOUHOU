@@ -1,4 +1,3 @@
-@import "/styles/asst.wxss";
 /* pages/me（v2.6 新样式：资料卡 + 一行一项） */
 /* 左右不留边；底部必须给自定义底部导航让出位置（写成 padding: 0 会把 .tabbar-space 的底部留白清掉，「退出登录」会被盖住） */
 .me { padding: 0 0 calc(var(--tabbar-height) + env(safe-area-inset-bottom)); }

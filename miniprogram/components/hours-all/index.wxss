@@ -1,4 +1,4 @@
-@import "/styles/asst.wxss";
+:host { display: block; }
 .hx { padding-bottom: 24rpx; }
 .hx-pin { position: sticky; z-index: 20; background: var(--bg); padding: 8rpx 0 24rpx; }
 .hx-mo { display: flex; align-items: center; gap: 20rpx; padding: 0 32rpx 24rpx; }

@@ -26,6 +26,8 @@ function toRow(x) {
 }
 
 Component({
+  // 和别的组件一样用全局样式（az- 开头的那一套在 app.wxss 里）
+  options: { addGlobalClass: true },
   properties: {
     pinTop: { type: Number, value: 0 }
   },

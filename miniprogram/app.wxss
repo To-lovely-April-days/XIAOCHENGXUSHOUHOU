@@ -165,3 +165,111 @@ button:not([size=mini]) { margin-left: 0; margin-right: 0; padding-left: 0; padd
 .nb-btn.ghost { background: var(--soft); color: var(--text); }
 .nb-btn.disabled { background: var(--disabled); }
 .nb-x { width: 64rpx; height: 64rpx; display: flex; align-items: center; justify-content: center; }
+
+/* ===== 以下原来在 styles/asst.wxss，v2.25.2 挪到全局：组件里用 @import 引不进来 ===== */
+/* v2.25 总经理助理这几页共用的样式（审批列表 / 审批详情 / 人员 / 改权限 / 工时 / 我的）。
+   所有类名都带 az- 前缀；状态类用 is-xxx。 */
+.az-num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+/* 顶上的下划线页签 */
+.az-tabs { display: flex; background: #FFFFFF; border-bottom: 2rpx solid #E6E8EE; font-size: 26rpx; color: #6E6E73; white-space: nowrap; }
+.az-tab { flex: 1; height: 84rpx; display: flex; align-items: center; justify-content: center; gap: 8rpx; }
+.az-tabs.is-scroll .az-tab { flex: none; padding: 0 22rpx; }
+.az-tab.is-on { color: #3D56C4; font-weight: 600; box-shadow: inset 0 -4rpx 0 #5B77F0; }
+.az-tab-n { color: #8B5CF6; font-weight: 600; }
+
+.az-sort { display: flex; align-items: center; padding: 20rpx 32rpx; font-size: 24rpx; color: #6E6E73; }
+.az-sort-v { margin: 0 4rpx 0 8rpx; color: #3D56C4; font-weight: 600; }
+.az-sort-r { margin-left: auto; display: flex; align-items: center; gap: 8rpx; color: #1D1D1F; }
+.az-sort-r.is-on { color: #3D56C4; font-weight: 600; }
+
+/* 卡片：头部 + 一条状态色带 + 两列小字段 */
+.az-card { margin: 0 28rpx 24rpx; background: #FFFFFF; border-radius: 28rpx; overflow: hidden; box-shadow: 0 2rpx 6rpx rgba(20, 30, 60, 0.08), inset 0 0 0 2rpx #E6E8EE; }
+.az-card-hover { background: #FAFBFD; }
+.az-card-hd { display: flex; align-items: center; gap: 20rpx; padding: 24rpx 28rpx; }
+.az-grow { flex: 1; min-width: 0; }
+.az-lb { font-size: 24rpx; line-height: 34rpx; color: #6E6E73; }
+.az-id { font-size: 30rpx; line-height: 42rpx; color: #3D56C4; font-weight: 600; }
+.az-nm { font-size: 32rpx; line-height: 44rpx; font-weight: 600; color: #1D1D1F; }
+.az-sub { margin-top: 2rpx; font-size: 24rpx; line-height: 34rpx; color: #8A8A8E; }
+.az-badge { flex: none; height: 52rpx; padding: 0 24rpx; border-radius: 26rpx; font-size: 24rpx; font-weight: 600; display: flex; align-items: center; color: #1D1D1F; box-shadow: inset 0 0 0 2rpx #1D1D1F; }
+.az-badge.is-warn { color: #C85A14; background: #FFF4EA; box-shadow: inset 0 0 0 2rpx #EC772F; }
+.az-band { height: 60rpx; display: flex; align-items: center; justify-content: center; font-size: 26rpx; font-weight: 600; background: #E3F6F5; color: #178C8A; }
+.az-band.is-ok { background: #E6F6EA; color: #1E7A3C; }
+.az-band.is-bad { background: #FBEDEE; color: #C81E2B; }
+.az-band.is-warn { background: #FFF4EA; color: #C85A14; }
+.az-kv { padding: 20rpx 28rpx; display: flex; gap: 24rpx; border-top: 2rpx solid #EEF0F4; }
+.az-kv.is-first { border-top: none; }
+.az-kv-i { flex: 1; min-width: 0; font-size: 22rpx; line-height: 32rpx; color: #6E6E73; }
+.az-kv-v { margin-top: 2rpx; font-size: 26rpx; line-height: 38rpx; color: #1D1D1F; font-weight: 600; word-break: break-all; }
+.az-kv-v.is-blue { color: #3D56C4; }
+.az-kv-v.is-red { color: #C81E2B; }
+.az-kv-v.is-plain { font-weight: 400; font-size: 24rpx; line-height: 36rpx; }
+
+/* 详情页：小标题 + 白色盒子 */
+.az-sec { display: flex; align-items: center; padding: 28rpx 32rpx 20rpx; font-size: 30rpx; font-weight: 600; color: #1D1D1F; }
+.az-sec-n { margin-left: 12rpx; font-size: 24rpx; font-weight: 400; color: #8B5CF6; }
+.az-box { margin: 0 28rpx; background: #FFFFFF; border-radius: 28rpx; overflow: hidden; box-shadow: inset 0 0 0 2rpx #E6E8EE; }
+.az-strip { display: flex; align-items: center; gap: 20rpx; padding: 20rpx 28rpx; background: #EEF3FE; }
+.az-strip-no { flex: none; width: 48rpx; height: 48rpx; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; font-size: 24rpx; font-weight: 600; }
+.az-input { flex: 1; min-width: 0; height: 44rpx; font-size: 28rpx; font-weight: 600; color: #1D1D1F; }
+
+/* 单选的一行一项 */
+.az-opt { display: flex; align-items: flex-start; gap: 20rpx; padding: 22rpx 28rpx; border-top: 2rpx solid #EEF0F4; }
+.az-opt.is-first { border-top: none; }
+.az-opt.is-on { background: #F5F7FF; }
+.az-radio { flex: none; width: 36rpx; height: 36rpx; margin-top: 4rpx; border-radius: 50%; box-sizing: border-box; border: 3rpx solid #C7C7CC; }
+.az-opt.is-on .az-radio { border: 10rpx solid #5B77F0; }
+.az-opt-a { font-size: 28rpx; line-height: 40rpx; font-weight: 600; color: #1D1D1F; }
+.az-opt-b { margin-top: 2rpx; font-size: 24rpx; line-height: 34rpx; color: #8A8A8E; }
+
+/* 一排可选的小方块 */
+.az-chips { display: flex; flex-wrap: wrap; gap: 16rpx; padding: 24rpx 28rpx; }
+.az-chip { height: 64rpx; padding: 0 28rpx; border-radius: 16rpx; display: flex; align-items: center; font-size: 26rpx; color: #1D1D1F; box-shadow: inset 0 0 0 2rpx #DCDCE0; }
+.az-chip.is-on { background: #EEF1FE; color: #3D56C4; font-weight: 600; box-shadow: inset 0 0 0 3rpx #5B77F0; }
+.az-chip.is-off { color: #AEAEB2; }
+
+/* 开关行 */
+.az-sw { display: flex; align-items: center; gap: 20rpx; padding: 24rpx 28rpx; border-top: 2rpx solid #EEF0F4; }
+.az-sw.is-first { border-top: none; }
+.az-sw-a { font-size: 28rpx; line-height: 40rpx; font-weight: 600; color: #1D1D1F; }
+.az-sw-b { margin-top: 2rpx; font-size: 24rpx; line-height: 34rpx; color: #8A8A8E; }
+
+/* 底部按钮 */
+.az-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; gap: 20rpx; padding: 24rpx 28rpx calc(24rpx + env(safe-area-inset-bottom)); background: #FFFFFF; border-top: 2rpx solid #E6E8EE; }
+.az-btn { flex: 1; height: 92rpx; border-radius: 20rpx; display: flex; align-items: center; justify-content: center; font-size: 30rpx; font-weight: 600; color: #1D1D1F; }
+.az-btn.is-reject { background: #FCEBEC; color: #C81E2B; }
+.az-btn.is-approve { background: #E6F6EA; color: #1E7A3C; }
+.az-btn.is-plain { background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #DCDCE0; }
+.az-btn.is-main { background: #2F6BEB; color: #FFFFFF; }
+.az-btn.is-off { opacity: 0.5; }
+.az-btn-hover { opacity: 0.85; }
+
+/* 岗位小标签 */
+.az-rb { flex: none; display: inline-flex; align-items: center; height: 40rpx; padding: 0 14rpx; border-radius: 10rpx; font-size: 22rpx; font-weight: 600; background: #F1F2F5; color: #5E5E63; }
+.az-rb.is-Engineer { background: #EEF1FE; color: #3D56C4; }
+.az-rb.is-Sales, .az-rb.is-SalesManager { background: #E6F6EA; color: #1E7A3C; }
+.az-rb.is-Supervisor, .az-rb.is-Admin { background: #F1ECFE; color: #6B46C1; }
+.az-rb.is-Assistant { background: #FFF4EA; color: #C85A14; }
+.az-rb.is-GeneralManager { background: #1D1D1F; color: #FFFFFF; }
+
+.az-state { padding: 160rpx 48rpx; text-align: center; font-size: 28rpx; line-height: 44rpx; color: #8A8A8E; }
+.az-note { margin: 24rpx 36rpx 0; font-size: 24rpx; line-height: 36rpx; color: #8A8A8E; }
+.az-err { margin: 20rpx 36rpx 0; font-size: 26rpx; color: #C81E2B; }
+
+/* 从底下弹出的面板 */
+.az-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 900; background: rgba(0, 0, 0, 0.45); }
+.az-sheet { position: fixed; left: 20rpx; right: 20rpx; bottom: calc(20rpx + env(safe-area-inset-bottom)); z-index: 901; max-height: 84vh; overflow-y: auto; background: #FFFFFF; border-radius: 36rpx; padding: 32rpx 28rpx; box-sizing: border-box; }
+.az-sheet-tt { position: relative; height: 56rpx; display: flex; align-items: center; justify-content: center; font-size: 34rpx; font-weight: 600; }
+.az-sheet-x { position: absolute; right: -8rpx; top: 0; padding: 8rpx; }
+.az-sheet-lb { margin: 28rpx 0 16rpx; font-size: 28rpx; color: #1D1D1F; }
+.az-sheet-box { border-radius: 20rpx; box-shadow: inset 0 0 0 2rpx #E6E8EE; padding: 8rpx 24rpx; }
+.az-ck { display: flex; align-items: center; gap: 20rpx; padding: 18rpx 0; font-size: 28rpx; }
+.az-ck-sub { display: block; font-size: 24rpx; color: #8A8A8E; }
+.az-ck-box { flex: none; width: 40rpx; height: 40rpx; border-radius: 10rpx; box-sizing: border-box; border: 3rpx solid #C7C7CC; display: flex; align-items: center; justify-content: center; }
+.az-ck-box.is-on { background: #2F6BEB; border-color: #2F6BEB; }
+.az-ck-box.is-round { border-radius: 50%; }
+.az-ck-box.is-round.is-on { background: #FFFFFF; border: 12rpx solid #2F6BEB; }
+.az-field { height: 84rpx; border-radius: 20rpx; box-shadow: inset 0 0 0 2rpx #DCDCE0; display: flex; align-items: center; padding: 0 24rpx; font-size: 28rpx; color: #1D1D1F; gap: 16rpx; }
+.az-field .az-ph { color: #AEAEB2; }
+.az-sheet-bt { margin-top: 36rpx; display: flex; gap: 20rpx; }
