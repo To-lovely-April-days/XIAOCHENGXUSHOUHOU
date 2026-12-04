@@ -1,5 +1,7 @@
 /**
- * 登录 / 注册（v1.5：账号密码）。
+ * 登录 / 注册（v1.5：账号密码；v2.5 改版：欢迎页 + 黑白灰的表单）。
+ * welcome  ：没登录过的人先看到的欢迎页（点阵地图 + 头像），点「登录」或「注册账号」进表单
+ * rejected ：登录时发现注册申请被退回：显示退回原因，可以直接重新填写
  * login    ：手机号 + 密码 → POST /api/auth/account-login（顺带 wx.login 的 code，让后端把当前微信绑到账号上，用于工单提醒）
  * register ：姓名 / 手机号 / 密码 / 确认密码 → POST /api/auth/register，等主管在电脑后台审批
  * pending  ：已提交或登录时发现还在审核中
@@ -9,11 +11,23 @@ const api = require('../../api/index.js');
 const auth = require('../../utils/auth.js');
 const avatar = require('../../utils/avatar.js');
 const format = require('../../utils/format.js');
+const worldmap = require('../../utils/worldmap.js');
 
 const LAST_PHONE_KEY = 'lastPhone';
 const CODE_PENDING = 40310;
 const CODE_REJECTED = 40311;
 const MOBILE_RE = /^1\d{10}$/;
+/** 欢迎页地图上的头像位置（地图坐标见 utils/worldmap.js）：北美、欧洲、东亚（大一号） */
+const PINS = [
+  Object.assign({ key: 'na' }, worldmap.at(205, 285)),
+  Object.assign({ key: 'eu' }, worldmap.at(560, 330)),
+  Object.assign({ key: 'cn', big: true }, worldmap.at(800, 300))
+];
+/** 后端的驳回文案：「注册申请未通过：原因。可修改后重新提交」→ 取出原因 */
+function rejectReasonOf(message) {
+  const m = /^注册申请未通过：([\s\S]*?)。可修改后重新提交$/.exec(String(message || ''));
+  return m ? m[1] : '';
+}
 
 /** 与后端一致：至少 8 位，同时含字母和数字 */
 function passwordError(p) {
@@ -25,7 +39,12 @@ function passwordError(p) {
 
 Page({
   data: {
-    step: 'login',
+    step: 'welcome',
+    mapSrc: '',
+    pins: PINS,
+    pendingTime: '',   // 刚提交注册时的时间；登录时发现在审批中则为空
+    noticed: false,    // 提交注册时是否同意了微信「审批结果通知」
+    rejectReason: '',
     agreed: false,
     tried: false,
     shakeAgree: false,
@@ -37,8 +56,6 @@ Page({
     password: '',
     confirm: '',
     showPwd: false,
-    pendingTitle: '',
-    pendingDesc: '',
     user: null,
     surname: '',
     roleName: '',
@@ -51,7 +68,8 @@ Page({
   onLoad() {
     let last = '';
     try { last = wx.getStorageSync(LAST_PHONE_KEY) || ''; } catch (e) { /* ignore */ }
-    if (last) this.setData({ phone: String(last) });
+    // 用过的手机直接到登录表单（左上角可以回欢迎页）；第一次来先看欢迎页
+    this.setData({ mapSrc: worldmap.src(), phone: last ? String(last) : '', step: last ? 'login' : 'welcome' });
     // 已登录（如从别处误入登录页）直接回首页
     if (auth.getToken() && auth.getUser()) this.goHome();
     // v1.8 提前取好「审批结果通知」的模板：授权弹窗必须在点按钮的那一下里直接调起，不能等网络
@@ -98,6 +116,11 @@ Page({
   toRegister() {
     if (this.data.busy || this.data.step === 'register') return;
     this.setData({ step: 'register', error: '', canReapply: false, password: '', confirm: '', tried: false });
+  },
+
+  toWelcome() {
+    if (this.data.busy) return;
+    this.setData({ step: 'welcome', error: '', canReapply: false, password: '', confirm: '', tried: false });
   },
 
   toLoginStep() {
@@ -155,15 +178,11 @@ Page({
   onLoginError(err) {
     const code = err && err.code;
     if (code === CODE_PENDING) {
-      this.setData({
-        step: 'pending', password: '', error: '',
-        pendingTitle: '账号正在审核中',
-        pendingDesc: '管理员审批通过后，就可以用手机号和密码登录了。如果着急使用，请联系售后主管。'
-      });
+      this.setData({ step: 'pending', password: '', error: '', name: '', pendingTime: '', noticed: false });
       return;
     }
     if (code === CODE_REJECTED) {
-      this.setData({ error: err.message || '注册申请未通过，可修改后重新提交', canReapply: true });
+      this.setData({ step: 'rejected', password: '', confirm: '', error: '', rejectReason: rejectReasonOf(err.message) });
       return;
     }
     this.fail((err && err.message) || '登录失败，请检查网络后重试');
@@ -204,12 +223,11 @@ Page({
       .then((code) => api.auth.register({ name: name, phone: phone, password: d.password, code: code }, { silent: true }))
       .then(() => {
         try { wx.setStorageSync(LAST_PHONE_KEY, phone); } catch (e) { /* ignore */ }
+        const now = format.now();
+        const pad = (n) => (n < 10 ? '0' + n : '' + n);
         this.setData({
-          step: 'pending', password: '', confirm: '',
-          pendingTitle: '已提交，等待管理员审批',
-          pendingDesc: noticed
-            ? '审批有结果后，微信会通知你。通过后用刚才填写的手机号和密码登录即可。'
-            : '审批通过后，用刚才填写的手机号和密码登录即可。如果着急使用，请联系售后主管。'
+          step: 'pending', password: '', confirm: '', name: name, phone: phone, noticed: noticed,
+          pendingTime: '今天 ' + pad(now.getHours()) + ':' + pad(now.getMinutes())
         });
       })
       .catch((err) => this.fail((err && err.message) || '提交失败，请检查网络后重试'))

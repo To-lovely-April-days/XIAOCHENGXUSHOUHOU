@@ -22,6 +22,9 @@
     <view class="h2">六、你的权利</view>
     <view class="p">你可以在微信「设置 - 隐私 - 授权管理」中随时关闭位置、相机等授权，关闭后相应功能（如现场打卡）将无法使用。如对本指引有疑问，请联系售后主管。</view>
 
+    <view class="h2">七、开源素材</view>
+    <view class="p">界面图标来自 Remix Icon（Apache License 2.0）。登录欢迎页的世界地图由开源项目 @svg-maps/world（CC BY 4.0）转换为点阵示意图，仅作装饰，不代表任何边界立场。</view>
+
     <view class="link" bindtap="openOfficial">查看微信官方隐私保护指引</view>
   </view>
 
