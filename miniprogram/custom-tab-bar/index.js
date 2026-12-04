@@ -1,6 +1,6 @@
 /**
  * 自定义 tabBar，按 globalData.user.role 显示：
- *   Engineer：首页 / 工单 / 打卡(v2.6 起和其他项一样是普通图标，navigateTo 打卡页) / 工时 / 我的
+ *   Engineer：首页 / 大厅 / 新建 / 工时 / 我的（v2.22 起中间和销售、主管一样是新建；打卡从首页状态卡和工单里进）
  *   Sales：首页 / 工单 / 新建(中间黑色加号，navigateTo 新建工单) / 客户 / 我的
  *   Supervisor：首页 / 工单 / 新建 / 统计 / 我的
  *   Boss（总经理，v2.18）：总览 / 工单 / 统计 / 客户 / 我的（只看不操作，没有新建）
@@ -16,6 +16,8 @@ const OFF = '#8A8A8E';
 const TABS = {
   home: { key: 'home', text: '首页', icon: 'home', path: '/pages/home/index' },
   orders: { key: 'orders', text: '工单', icon: 'orders', path: '/pages/orders/index' },
+  // 工程师的第二个位置进去是工单大厅，字就写「大厅」
+  hall: { key: 'orders', text: '大厅', icon: 'orders', path: '/pages/orders/index' },
   hours: { key: 'hours', text: '工时', icon: 'clock', path: '/pages/hours/index' },
   me: { key: 'me', text: '我的', icon: 'user', path: '/pages/me/index' },
   // v2.14 第四个位置：销售是「客户」，主管是「统计」，共用 pages/extra 这一个页面
@@ -28,7 +30,6 @@ const TABS = {
 };
 
 const CENTER = {
-  checkin: { key: 'checkin', text: '打卡', nav: true, icon: 'camera', path: '/pages/checkin/index' },
   create: { key: 'create', text: '新建', center: true, icon: 'plus', path: '/pages/order-new/index', btnBg: '#1D1D1F', labelColor: '#1D1D1F', shadow: 'rgba(0, 0, 0, 0.22)' }
 };
 
@@ -42,7 +43,7 @@ function buildItems(role) {
   // 总经理只看不操作，所以没有中间的新建
   if (role === 'Boss') return [TABS.overview, TABS.orders, TABS.bossStats, TABS.bossCustomers, TABS.me].map(decorate);
   const list = role === 'Engineer'
-    ? [TABS.home, TABS.orders, CENTER.checkin, TABS.hours, TABS.me]
+    ? [TABS.home, TABS.hall, CENTER.create, TABS.hours, TABS.me]
     : [TABS.home, TABS.orders, CENTER.create, role === 'Supervisor' ? TABS.stats : TABS.customers, TABS.me];
   return list.map(decorate);
 }
