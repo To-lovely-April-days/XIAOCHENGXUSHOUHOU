@@ -1,7 +1,7 @@
 /* pages/my-orders 我的工单（v2.16 新样式：通栏，和「工单」页一个样子） */
 page { background: var(--bg); }
 .mo-page { padding-left: 0; padding-right: 0; }
-.mo-head { margin-top: 8rpx; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB, 0 2rpx 0 #EFEFF1; padding-top: 28rpx; }
+.mo-head { background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB, 0 2rpx 0 #EFEFF1; padding-top: 28rpx; }
 .mo-desc { padding: 0 32rpx 24rpx; font-size: 24rpx; color: #8A8A8E; }
 .mo-kind { display: flex; gap: 4rpx; padding: 0 32rpx 20rpx; font-size: 28rpx; color: #3A3A3C; }
 .mo-kind-i { height: 68rpx; padding: 0 28rpx; border-radius: 18rpx; display: flex; align-items: center; gap: 12rpx; }
@@ -42,3 +42,6 @@ page { background: var(--bg); }
 .mo-r.is-cur .mo-a { color: #3D56C4; font-weight: 600; }
 .mo-r.d-g.is-cur .mo-a { color: #6E6E73; }
 .mo-a { flex: 1; min-width: 0; }
+
+/* v2.20 列表上面的部分固定住，只有列表滚动 */
+.mo-pin { position: sticky; z-index: 20; padding-top: 8rpx; background: var(--bg); }

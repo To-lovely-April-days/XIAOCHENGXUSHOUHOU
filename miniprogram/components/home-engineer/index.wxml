@@ -1,3 +1,4 @@
+<view class="he-pin" style="top: {{pinTop}}px;">
 <view class="sheet-top">
   <view wx:if="{{status === 'loading'}}" class="state-box">加载中…</view>
   <view wx:elif="{{status === 'error'}}">
@@ -106,6 +107,7 @@
     <view class="fbtn {{kind ? 'on' : ''}}" hover-class="btn-hover" bindtap="onFilter" aria-role="button"><ui-icon name="sliders" color="{{kind ? '#3D56C4' : '#1D1D1F'}}" size="18" />{{kindLabel}}</view>
     <view class="newb" hover-class="btn-hover" bindtap="toNew" aria-role="button" aria-label="新建工单"><ui-icon name="plus" color="#FFFFFF" size="16" />新建</view>
   </view>
+</view>
 </view>
 
 <view class="list">

@@ -1,5 +1,6 @@
 <!-- 总经理总览（v2.18）：黑色卡片 + 要留意的 + 今日现场。只看不操作 -->
 <view class="bs">
+  <view class="bs-pin" style="top: {{pinTop}}px;">
   <view class="bs-sec">
     <view class="bs-card">
       <view class="bs-glow"></view>
@@ -17,6 +18,7 @@
       </view>
       <view class="bs-cap">近两周每天新建 · 现在 {{onSiteCount}} 人在现场</view>
     </view>
+  </view>
   </view>
 
   <view wx:if="{{status === 'loading'}}" class="bs-state">加载中…</view>

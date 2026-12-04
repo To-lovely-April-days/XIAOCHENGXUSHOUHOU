@@ -1,6 +1,6 @@
 /* 主管首页（v2.13 新样式，1px = 2rpx）：问候 + 一排头像 + 待处理按类型分组；点头像从底部弹出今天的到场记录 */
 :host { display: block; --ac: #5B77F0; --acs: #EEF1FE; }
-.sv { margin: 8rpx -32rpx 0; }
+.sv { margin: 0 -32rpx; }
 .row-hover { opacity: 0.7; }
 .sv-sec { background: #FFFFFF; padding: 32rpx 32rpx 28rpx; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB; }
 .sv-greet { font-size: 40rpx; line-height: 52rpx; font-weight: 600; color: #1D1D1F; }
@@ -68,3 +68,6 @@
 .sv-r { padding-top: 16rpx; padding-bottom: 16rpx; font-size: 28rpx; align-items: center; }
 .sv-r::before { top: 30rpx; }
 .sv-r::after { top: 48rpx; }
+
+/* v2.20 列表上面的部分固定住，只有列表滚动 */
+.sv-pin { position: sticky; z-index: 30; padding-top: 8rpx; background: var(--bg, #F4F4F5); }

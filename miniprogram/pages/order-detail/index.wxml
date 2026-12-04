@@ -552,7 +552,7 @@
 
 <!-- 底部操作 -->
 <view wx:if="{{order && buttons.length}}" class="footer-bar od-footer">
-  <view wx:for="{{buttons}}" wx:key="key" class="od-btn {{item.kind}} {{item.wide ? 'wide' : ''}}" hover-class="{{item.disabled ? 'none' : 'btn-hover'}}" data-key="{{item.key}}" bindtap="onAction" aria-role="button" aria-disabled="{{item.disabled}}">{{item.label}}</view>
+  <view wx:for="{{buttons}}" wx:key="key" class="od-btn {{item.kind}} {{item.wide ? 'wide' : ''}} {{item.key === 'claim' ? 'is-claim' : ''}}" hover-class="{{item.disabled ? 'none' : 'btn-hover'}}" data-key="{{item.key}}" bindtap="onAction" aria-role="button" aria-disabled="{{item.disabled}}"><image wx:if="{{item.key === 'claim'}}" class="od-claim-img" src="/assets/ui/claim-text.svg" mode="aspectFit" aria-label="认领" /><text wx:else>{{item.label}}</text></view>
 </view>
 
 <!-- 指派 / 改派 / 调整协助人 / 申请协助人 / 转交（v1.3，mode = transfer） -->

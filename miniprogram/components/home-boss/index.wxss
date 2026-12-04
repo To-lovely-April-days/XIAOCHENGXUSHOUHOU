@@ -1,7 +1,7 @@
 /* 总经理总览（v2.18，1px = 2rpx）：黑色卡片 + 要留意的 + 今日现场 */
 :host { display: block; }
-.bs { margin: 8rpx -32rpx 0; }
-.bs-sec { background: #FFFFFF; padding: 32rpx; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB; margin-bottom: 16rpx; }
+.bs { margin: 0 -32rpx; }
+.bs-sec { background: #FFFFFF; padding: 32rpx; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB; }
 
 /* 黑色卡片 */
 .bs-card { position: relative; overflow: hidden; border-radius: 40rpx; background: #1D1D1F; padding: 36rpx; color: #FFFFFF; }
@@ -77,3 +77,6 @@
 .bs-sh-rows { padding-bottom: 8rpx; max-height: 50vh; overflow: hidden; }
 .bs-sh-sum { margin-top: 12rpx; padding-top: 24rpx; border-top: 2rpx solid #EFEFF1; display: flex; justify-content: space-between; font-size: 26rpx; color: #6E6E73; }
 .bs-sh-sum-v { font-weight: 600; color: #1D1D1F; }
+
+/* v2.20 列表上面的部分固定住，只有列表滚动 */
+.bs-pin { position: sticky; z-index: 30; padding: 8rpx 0 16rpx; background: var(--bg, #F4F4F5); }

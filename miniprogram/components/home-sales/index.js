@@ -79,6 +79,9 @@ function decorate(o) {
 Component(subscribe.bindTaps({
   options: { addGlobalClass: true },
 
+  // v2.20 列表上面的部分固定在页头下面：pinTop = 页头的高度（px）
+  properties: { pinTop: { type: Number, value: 0 } },
+
   data: {
     status: 'loading', // loading | ok | error
     errorText: '',

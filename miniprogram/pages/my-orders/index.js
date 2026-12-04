@@ -5,6 +5,7 @@ const auth = require('../../utils/auth.js');
 const format = require('../../utils/format.js');
 const enums = require('../../utils/enums.js');
 const subscribe = require('../../utils/subscribe.js');
+const system = require('../../utils/system.js');
 
 const FILTERS = [
   { key: 'doing', label: '进行中' },
@@ -78,6 +79,7 @@ function toRow(o) {
 
 Page(subscribe.bindTaps({
   data: {
+    navHeight: 64,
     kind: 'Repair', // v2.4 当前页签：Repair 维修工单 / Install 安装调试
     kindCounts: { repair: 0, install: 0 },
     filter: 'doing',
@@ -88,6 +90,7 @@ Page(subscribe.bindTaps({
   },
 
   onLoad(query) {
+    this.setData({ navHeight: system.getNavMetrics().totalHeight }); // v2.20 表头固定在页头下面
     this._seq = 0;
     const g = query && query.group;
     if (g && FILTERS.some((f) => f.key === g)) this.setData({ filter: g });

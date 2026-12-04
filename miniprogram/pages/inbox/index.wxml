@@ -1,9 +1,11 @@
 <nav-bar title="通知" />
 <view class="page ib">
+  <view class="ib-pin" style="top: {{navHeight}}px;">
   <view class="ib-head">
     <text class="ib-t">最近的通知</text>
     <text wx:if="{{unreadCount > 0}}" class="ib-n">{{unreadCount}} 条没看</text>
     <view wx:if="{{ready && !error}}" class="ib-set" hover-class="btn-hover" bindtap="toSettings" aria-role="button">提醒设置</view>
+  </view>
   </view>
   <view wx:if="{{!ready}}" class="ib-state">加载中…</view>
   <view wx:elif="{{error}}" class="ib-blank">

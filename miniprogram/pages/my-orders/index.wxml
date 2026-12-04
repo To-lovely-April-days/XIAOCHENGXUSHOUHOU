@@ -1,5 +1,6 @@
 <nav-bar title="我的工单" />
 <view class="page safe-bottom mo-page">
+  <view class="mo-pin" style="top: {{navHeight}}px;">
   <view class="mo-head">
     <view class="mo-desc">本人负责、协助或已转交的工单</view>
     <!-- v2.4 两个页签：维修工单 / 安装调试 -->
@@ -16,6 +17,7 @@
         <view class="mo-st-end"></view>
       </view>
     </scroll-view>
+  </view>
   </view>
 
   <view wx:if="{{!ready}}" class="mo-state">加载中…</view>

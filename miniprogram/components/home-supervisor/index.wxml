@@ -1,5 +1,6 @@
 <!-- 主管首页（v2.13 新样式）：问候 + 一排头像（绿圈是在现场，点一下看今天的到场记录）+ 待处理按类型分组 -->
 <view class="sv">
+  <view class="sv-pin" style="top: {{pinTop}}px;">
   <view class="sv-sec">
     <view class="sv-greet">{{greeting}}</view>
     <view class="sv-sub">今日 <text class="sv-num">{{onSiteCount}}</text> 人在客户现场 · <text class="sv-num">{{todoCount}}</text> 项待处理</view>
@@ -12,6 +13,7 @@
         </view>
       </view>
     </scroll-view>
+  </view>
   </view>
 
   <view wx:if="{{status === 'loading'}}" class="sv-state">加载中…</view>

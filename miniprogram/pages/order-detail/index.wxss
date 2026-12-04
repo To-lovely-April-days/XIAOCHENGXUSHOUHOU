@@ -516,3 +516,8 @@ page { --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
 .fc-fix { margin-top: 12rpx; }
 .fc-fix .od-link { padding-left: 0; }
 .row-hover { opacity: 0.7; }
+
+/* v2.20 详情页底部的「认领」：和大厅列表里的橙色「认领」一个样子（同一套字） */
+.od-btn.is-claim { background: #EC772F; }
+.od-btn.is-claim.disabled { background: #F3B48F; }
+.od-claim-img { width: 108rpx; height: 56rpx; }

@@ -3,6 +3,7 @@
 
   <!-- ============ 销售：客户 ============ -->
   <block wx:if="{{view === 'customers'}}">
+    <view class="ex-pin" style="top: {{navHeight}}px;">
     <view class="ex-top">
       <view class="flex1">
         <view class="ex-title">客户</view>
@@ -12,7 +13,7 @@
         <image class="ex-new-ic" src="/assets/ui/new-order.svg" mode="aspectFit" />新建客户
       </view>
     </view>
-    <view class="ex-sheet">
+    <view class="ex-pin-b">
       <view class="ex-search-w">
         <view class="ex-search">
           <ui-icon name="search" color="#8A8A8E" size="18" />
@@ -26,6 +27,10 @@
           </view>
         </scroll-view>
       </view>
+    </view>
+    </view>
+
+    <view class="ex-sheet">
       <view wx:if="{{cuStatus === 'loading'}}" class="ex-state">加载中…</view>
       <view wx:elif="{{cuStatus === 'error'}}" class="ex-blank">
         <empty text="客户加载失败" desc="{{cuError}}">
@@ -51,13 +56,14 @@
 
   <!-- ============ 主管：统计 ============ -->
   <block wx:elif="{{view === 'stats'}}">
+    <view class="ex-pin" style="top: {{navHeight}}px;">
     <view class="ex-top">
       <view class="flex1">
         <view class="ex-title">统计</view>
         <view class="ex-sub">{{isBoss ? '工单、工时和收费，按月看' : '工单和工时，按月看'}}</view>
       </view>
     </view>
-    <view class="ex-sheet">
+    <view class="ex-pin-b">
       <view class="st-head">
         <view class="st-mo">
           <text class="st-mo-t">{{monthLabel}}</text>
@@ -68,7 +74,10 @@
           <view wx:for="{{tabs}}" wx:key="key" class="st-tab {{tab === item.key ? 'is-on' : ''}}" data-key="{{item.key}}" bindtap="onTab" aria-role="tab" aria-selected="{{tab === item.key}}">{{item.label}}</view>
         </view>
       </view>
+    </view>
+    </view>
 
+    <view class="ex-sheet">
       <view wx:if="{{stStatus === 'loading'}}" class="ex-state">加载中…</view>
       <view wx:elif="{{stStatus === 'error'}}" class="ex-blank">
         <empty text="统计加载失败" desc="{{stError}}">

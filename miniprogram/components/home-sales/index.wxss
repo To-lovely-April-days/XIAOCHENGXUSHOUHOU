@@ -1,6 +1,6 @@
 /* 销售首页（v2.13 新样式，1px = 2rpx）：通栏，一张单一张卡，圆点写出走到哪一步 */
 :host { display: block; --ac: #5B77F0; --acs: #EEF1FE; }
-.hs { margin: 8rpx -32rpx 0; }
+.hs { margin: 0 -32rpx; }
 .row-hover { opacity: 0.7; }
 .hs-sec { background: #FFFFFF; padding: 32rpx 32rpx 20rpx; box-shadow: 0 2rpx 0 #EFEFF1; }
 .hs-first { border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB, 0 2rpx 0 #EFEFF1; }
@@ -58,3 +58,6 @@
 .hs-tm { flex-shrink: 0; font-size: 24rpx; color: #8A8A8E; font-family: var(--font-num); }
 
 .hs-all { background: #FFFFFF; height: 96rpx; display: flex; align-items: center; justify-content: center; gap: 4rpx; font-size: 26rpx; font-weight: 500; color: #3D56C4; }
+
+/* v2.20 列表上面的部分固定住，只有列表滚动 */
+.hs-pin { position: sticky; z-index: 30; padding-top: 8rpx; background: var(--bg, #F4F4F5); }

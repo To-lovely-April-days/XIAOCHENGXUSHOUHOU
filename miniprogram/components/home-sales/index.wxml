@@ -1,5 +1,6 @@
 <!-- 销售首页（v2.13 新样式）：通栏，一张单一张卡，圆点写出走到哪一步 -->
 <view class="hs">
+  <view class="hs-pin" style="top: {{pinTop}}px;">
   <view class="hs-sec hs-first">
     <view class="hs-t">
       <text>我提交的工单</text>
@@ -44,6 +45,7 @@
         </view>
       </view>
     </scroll-view>
+  </view>
   </view>
 
   <view wx:if="{{status === 'loading'}}" class="hs-state">加载中…</view>

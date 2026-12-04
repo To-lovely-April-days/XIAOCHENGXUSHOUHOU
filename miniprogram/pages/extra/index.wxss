@@ -5,7 +5,7 @@ page { background: var(--bg); --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4;
 .ex-sub { margin-top: 2rpx; font-size: 24rpx; color: #8A8A8E; }
 .ex-new { flex-shrink: 0; display: flex; align-items: center; gap: 12rpx; font-size: 28rpx; font-weight: 500; color: var(--ac-text); }
 .ex-new-ic { width: 44rpx; height: 44rpx; }
-.ex-sheet { margin: 0 -32rpx; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB; min-height: calc(100vh - 420rpx); overflow: hidden; }
+.ex-sheet { margin: 0 -32rpx; background: #FFFFFF; min-height: calc(100vh - 620rpx); }
 .ex-state { padding: 100rpx 0; text-align: center; font-size: 28rpx; color: #6E6E73; }
 .ex-blank { padding: 20rpx 32rpx 40rpx; background: #FFFFFF; }
 .ex-ph { color: #8A8A8E; }
@@ -100,3 +100,7 @@ page { background: var(--bg); --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4;
 .ex-own-i.is-on { font-weight: 600; color: #1D1D1F; box-shadow: inset 0 0 0 2rpx #DCDCE0; }
 .ex-own-n { font-size: 24rpx; font-weight: 400; color: #6E6E73; font-family: var(--font-num); }
 .cu-tag.is-owner { font-weight: 500; color: #6E6E73; }
+
+/* v2.20 列表上面的部分固定住，只有列表滚动 */
+.ex-pin { position: sticky; z-index: 20; margin: 0 -32rpx; padding: 0 32rpx; background: var(--bg); }
+.ex-pin-b { margin: 0 -32rpx; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB; }

@@ -4,6 +4,7 @@ const api = require('../../api/index.js');
 const auth = require('../../utils/auth.js');
 const format = require('../../utils/format.js');
 const tabbar = require('../../utils/tabbar.js');
+const system = require('../../utils/system.js');
 const nodeTime = require('../../utils/order-nodes.js').nodeTime;
 
 const TABS = [
@@ -102,6 +103,7 @@ function buildCharge(c) {
 Page({
   data: {
     role: '',
+    navHeight: 64,
     // 这个页面现在显示哪一块：customers 客户 / stats 统计（总经理两块都有，由底部按钮切换）
     view: '',
     isBoss: false,
@@ -131,6 +133,7 @@ Page({
   },
 
   onLoad() {
+    this.setData({ navHeight: system.getNavMetrics().totalHeight });
     const n = format.now();
     this.setData({ year: n.getFullYear(), month: n.getMonth() + 1, monthLabel: n.getFullYear() + ' 年 ' + (n.getMonth() + 1) + ' 月' });
   },

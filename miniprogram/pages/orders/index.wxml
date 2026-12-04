@@ -3,6 +3,7 @@
 
   <!-- ============ 工程师：工单大厅（v2.12 新样式：通栏圆点列表，右边是「认领」） ============ -->
   <block wx:if="{{role === 'Engineer'}}">
+    <view class="hl-pin" style="top: {{navTotalHeight}}px;">
     <view class="hl-top">
       <view class="flex1">
         <view class="hl-title">工单大厅</view>
@@ -10,13 +11,16 @@
       </view>
       <image class="hl-new" src="/assets/ui/new-order.svg" mode="aspectFit" bindtap="goNew" aria-role="button" aria-label="新建工单" />
     </view>
-
-    <view class="hl-sheet">
+      <view class="hl-pin-b">
       <view class="hl-tabs" aria-role="tablist" aria-label="筛选">
         <view wx:for="{{hallFilters}}" wx:key="key" class="hl-tab {{hallFilter === item.key ? 'on' : ''}}"
               data-key="{{item.key}}" bindtap="onHallFilter" aria-role="tab" aria-selected="{{hallFilter === item.key}}">
           {{item.label}}<text class="hl-tab-n">{{item.count}}</text>
         </view>
+      </view>
+    </view>
+
+    <view class="hl-sheet">
       </view>
 
       <view wx:if="{{!ready}}" class="state">加载中…</view>

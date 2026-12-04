@@ -1,5 +1,6 @@
 <view class="page tabbar-space">
   <!-- 自定义页头：与胶囊按钮垂直对齐 -->
+  <view class="home-pin">
   <view style="height: {{statusBarHeight}}px;"></view>
   <view class="head" style="height: {{navBarHeight}}px; padding-right: {{sideWidth}}px;">
     <view wx:if="{{user}}" class="head-user" hover-class="head-hover" bindtap="toMe" aria-role="button" aria-label="我的">
@@ -9,6 +10,7 @@
         <view class="head-sub ellipsis">{{subText}}</view>
       </view>
     </view>
+  </view>
   </view>
 
   <!-- v1.4 开启工单提醒（订阅消息从未选择过时显示；关闭后 7 天内不再出现） -->
@@ -30,10 +32,10 @@
     </view>
   </view>
 
-  <home-engineer wx:if="{{role === 'Engineer'}}" id="home-child" bind:meta="onMeta" />
-  <home-sales wx:elif="{{role === 'Sales'}}" id="home-child" />
-  <home-supervisor wx:elif="{{role === 'Supervisor'}}" id="home-child" bind:meta="onMeta" />
-  <home-boss wx:elif="{{role === 'Boss'}}" id="home-child" bind:meta="onMeta" />
+  <home-engineer pin-top="{{statusBarHeight + navBarHeight}}" wx:if="{{role === 'Engineer'}}" id="home-child" bind:meta="onMeta" />
+  <home-sales pin-top="{{statusBarHeight + navBarHeight}}" wx:elif="{{role === 'Sales'}}" id="home-child" />
+  <home-supervisor pin-top="{{statusBarHeight + navBarHeight}}" wx:elif="{{role === 'Supervisor'}}" id="home-child" bind:meta="onMeta" />
+  <home-boss pin-top="{{statusBarHeight + navBarHeight}}" wx:elif="{{role === 'Boss'}}" id="home-child" bind:meta="onMeta" />
   <view wx:elif="{{user}}" class="state">当前账号角色暂不支持，请联系售后主管</view>
   <empty wx:elif="{{loadError}}" text="{{loadError}}">
     <view class="btn-secondary btn-sm" hover-class="btn-hover" bindtap="onRetry">重试</view>

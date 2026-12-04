@@ -5,6 +5,7 @@
 const api = require('../../api/index.js');
 const auth = require('../../utils/auth.js');
 const format = require('../../utils/format.js');
+const system = require('../../utils/system.js');
 
 /** 按标题挑图标（标题是服务器写死的那几种） */
 function iconOf(title) {
@@ -32,7 +33,11 @@ function toRow(x) {
 }
 
 Page({
-  data: { ready: false, error: '', rows: [], unreadCount: 0 },
+  data: { ready: false, error: '', rows: [], unreadCount: 0, navHeight: 64 },
+
+  onLoad() {
+    this.setData({ navHeight: system.getNavMetrics().totalHeight }); // v2.20 表头固定在页头下面
+  },
 
   onShow() {
     auth.ensureLogin().then(() => this.load()).catch(() => {});

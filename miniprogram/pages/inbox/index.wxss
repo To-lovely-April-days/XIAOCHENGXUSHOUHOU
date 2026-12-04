@@ -1,7 +1,7 @@
 /* pages/inbox 通知（v2.16 新样式）：通栏一条一条，没看过的左边有蓝点、标题加粗 */
 page { background: var(--bg); }
 .ib { padding: 0 0 calc(48rpx + env(safe-area-inset-bottom)); }
-.ib-head { margin-top: 8rpx; display: flex; align-items: baseline; gap: 16rpx; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB; padding: 28rpx 32rpx; margin-bottom: 2rpx; }
+.ib-head { display: flex; align-items: baseline; gap: 16rpx; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB; padding: 28rpx 32rpx; }
 .ib-t { font-size: 30rpx; font-weight: 700; color: #1D1D1F; }
 .ib-n { font-size: 26rpx; color: #8A8A8E; }
 .ib-set { margin-left: auto; font-size: 26rpx; font-weight: 500; color: #3D56C4; }
@@ -17,3 +17,6 @@ page { background: var(--bg); }
 .ib-sub { margin-top: 4rpx; font-size: 24rpx; line-height: 34rpx; color: #8A8A8E; }
 .ib-ct { margin-top: 8rpx; font-size: 26rpx; line-height: 38rpx; color: #3A3A3C; word-break: break-all; }
 .ib-tip { padding: 28rpx 0; text-align: center; font-size: 24rpx; color: #8A8A8E; }
+
+/* v2.20 列表上面的部分固定住，只有列表滚动 */
+.ib-pin { position: sticky; z-index: 20; padding: 8rpx 0 2rpx; background: var(--bg); }
