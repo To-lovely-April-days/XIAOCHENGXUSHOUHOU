@@ -23,6 +23,7 @@ public class AppDbContext : DbContext
     public DbSet<WorkLog> WorkLogs => Set<WorkLog>();
     public DbSet<OrderCharge> OrderCharges => Set<OrderCharge>();
     public DbSet<InboxItem> Inbox => Set<InboxItem>();
+    public DbSet<Customer> Customers => Set<Customer>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -54,6 +55,18 @@ public class AppDbContext : DbContext
         });
         b.Entity<StoredFile>(e => e.Property(x => x.PhotoStage).HasMaxLength(10));
         b.Entity<OrderRequest>(e => e.Property(x => x.TargetServiceType).HasConversion<string>().HasMaxLength(20));
+
+        b.Entity<Customer>(e =>
+        {
+            e.Property(x => x.Name).HasMaxLength(100);
+            e.Property(x => x.ContactName).HasMaxLength(50);
+            e.Property(x => x.ContactPhone).HasMaxLength(24);
+            e.Property(x => x.Address).HasMaxLength(300);
+            e.Property(x => x.ProjectNo).HasMaxLength(50);
+            e.Property(x => x.Note).HasMaxLength(500);
+            e.Property(x => x.SatDate).HasMaxLength(10);
+            e.HasIndex(x => new { x.OwnerId, x.Name }).IsUnique();
+        });
 
         b.Entity<InboxItem>(e =>
         {

@@ -77,6 +77,8 @@ builder.Services.AddScoped<PasswordService>();
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddSingleton<RegisterThrottle>();
 builder.Services.AddScoped<AccountService>();
+builder.Services.AddScoped<CustomerService>();
+builder.Services.AddScoped<StatsService>();
 
 builder.Services.AddControllers()
     .AddJsonOptions(o => JsonSetup.Configure(o.JsonSerializerOptions))

@@ -401,3 +401,28 @@ public class InboxItem
     /// <summary>null = 还没看过</summary>
     public DateTime? ReadAt { get; set; }
 }
+
+/// <summary>
+/// v2.14 销售的客户：每个销售一份，互相看不到。
+/// 和工单靠「建单人 + 客户单位名称」对上（不加外键）：这位销售建的、客户单位同名的工单就是这家客户的报修记录。
+/// </summary>
+public class Customer
+{
+    public int Id { get; set; }
+    public int OwnerId { get; set; }
+    public string Name { get; set; } = "";
+    public string ContactName { get; set; } = "";
+    public string ContactPhone { get; set; } = "";
+    public string Address { get; set; } = "";
+    public double? Latitude { get; set; }
+    public double? Longitude { get; set; }
+    public string ProjectNo { get; set; } = "";
+    public string Note { get; set; } = "";
+    /// <summary>null = 没填</summary>
+    public bool? SatSigned { get; set; }
+    public string SatDate { get; set; } = "";
+    /// <summary>设备清单，JSON：[{ name, sn, model }]</summary>
+    public string DevicesJson { get; set; } = "[]";
+    public DateTime CreatedAt { get; set; }
+    public DateTime UpdatedAt { get; set; }
+}
