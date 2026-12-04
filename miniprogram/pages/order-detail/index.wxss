@@ -521,3 +521,30 @@ page { --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
 .od-btn.is-claim { background: #EC772F; }
 .od-btn.is-claim.disabled { background: #F3B48F; }
 .od-claim-img { width: 108rpx; height: 56rpx; }
+
+/* v2.21 进度时间线：按天分组，左边几点几分，状态变化带色点和小标签 */
+.od-progress { padding: 8rpx 28rpx 12rpx; }
+.otl-day { margin-top: 20rpx; padding: 24rpx 0 12rpx; border-top: 2rpx solid #F0F0F2; font-size: 24rpx; line-height: 34rpx; font-weight: 600; color: #8A8A8E; }
+.otl-day.is-first { margin-top: 0; border-top: none; }
+.otl-row { display: flex; align-items: stretch; }
+.otl-hm { flex: none; width: 84rpx; padding-top: 4rpx; font-size: 24rpx; line-height: 40rpx; color: #8A8A8E; }
+.otl-rail { flex: none; width: 36rpx; display: flex; flex-direction: column; align-items: center; }
+.otl-dot { flex: none; width: 12rpx; height: 12rpx; margin-top: 18rpx; border-radius: 50%; background: #C7C7CC; box-sizing: border-box; }
+.otl-row.is-major .otl-dot { width: 18rpx; height: 18rpx; margin-top: 15rpx; background: #1D1D1F; }
+.otl-row.is-current .otl-dot { background: var(--ac); box-shadow: 0 0 0 6rpx #E1E7FD; }
+.otl-row.is-paused .otl-dot { background: #AEAEB2; }
+.otl-row.is-future .otl-dot { background: #FFFFFF; border: 3rpx solid #C7C7CC; }
+.otl-line { flex: 1; width: 2rpx; margin-top: 8rpx; background: #E6E6E9; }
+.otl-body { flex: 1; min-width: 0; padding: 4rpx 0 24rpx 12rpx; }
+.otl-head { display: flex; align-items: flex-start; gap: 16rpx; }
+.otl-title { flex: 1; min-width: 0; font-size: 28rpx; line-height: 40rpx; color: #3A3A3C; word-break: break-all; }
+.otl-row.is-major .otl-title { font-weight: 600; color: #1D1D1F; }
+.otl-row.is-current .otl-title { color: var(--ac-text); }
+.otl-row.is-paused .otl-title { color: #3F4350; }
+.otl-row.is-future .otl-title { font-weight: 400; color: #AEAEB2; }
+.otl-tag { flex: none; height: 40rpx; padding: 0 14rpx; border-radius: 10rpx; font-size: 22rpx; line-height: 40rpx; font-weight: 600; }
+.otl-tag.is-plain { padding: 0; font-weight: 400; }
+.otl-meta { margin-top: 2rpx; font-size: 24rpx; line-height: 34rpx; color: #8A8A8E; word-break: break-all; }
+.otl-meta.red { color: var(--red); }
+.otl-meta.amber { color: var(--amber); }
+.otl-row.is-future .otl-meta { color: #AEAEB2; }

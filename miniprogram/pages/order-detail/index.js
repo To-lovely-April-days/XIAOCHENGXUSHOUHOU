@@ -64,6 +64,10 @@ function minutesSince(t) {
   return Math.floor(format.secondsBetween(t) / 60);
 }
 
+function statusBg(status) {
+  return (enums.STATUS[status] && enums.STATUS[status].bg) || '#F1F1F3';
+}
+
 function statusFg(status) {
   return (enums.STATUS[status] && enums.STATUS[status].fg) || enums.COLORS.text2;
 }
@@ -247,7 +251,7 @@ function buildSteps(d, todayMinutes, running) {
 
   punches.forEach((p) => {
     const isArrive = p.kind === 'Arrive';
-    const parts = [monthDayHm(p.time)];
+    const parts = [];
     if (!isArrive && p.pairMinutes !== null && p.pairMinutes !== undefined) parts.push('当天现场 ' + format.formatDuration(p.pairMinutes));
     const note = punchNote(p, false);
     if (note) parts.push(note);
@@ -256,11 +260,14 @@ function buildSteps(d, todayMinutes, running) {
     if (isArrive) arriveTimes[monthDayHm(p.time)] = items.length;
     items.push({
       ms: timeMs(p.time),
-      title: ((p.engineer && p.engineer.name) || '') + ' ' + (isArrive ? '到场打卡' : (p.isSupplement ? '离场（主管补录）' : '离场打卡')),
+      at: p.time,
+      who: (p.engineer && p.engineer.name) || '',
+      title: isArrive ? '到场打卡' : (p.isSupplement ? '离场（主管补录）' : '离场打卡'),
       sub: parts.join(' · '),
       subClass: p.isSupplement ? 'amber' : (p.outOfRange ? 'red' : ''),
       tag: '',
       tagColor: '',
+      tagBg: '',
       photo: p.photo && p.photo.url ? p.photo.url : ''
     });
   });
@@ -274,23 +281,41 @@ function buildSteps(d, todayMinutes, running) {
       const it = items[arriveTimes[when]];
       it.tag = parsed.tag;
       it.tagColor = statusFg(parsed.tagStatus);
+      it.tagBg = statusBg(parsed.tagStatus);
       return;
     }
-    let sub = i === 0 && d.source ? when + ' · ' + enums.label(enums.SOURCE, d.source) : when;
-    if (parsed.extra) sub += ' · ' + parsed.extra;
+    const subParts = [];
+    if (i === 0 && d.source) subParts.push(enums.label(enums.SOURCE, d.source));
+    if (parsed.extra) subParts.push(parsed.extra);
+    // 记录文字以操作人名字开头：名字挪到第二行，第一行只留做了什么
+    const actor = (log.actor && log.actor.name) || '';
+    const named = actor && parsed.title.indexOf(actor + ' ') === 0;
     items.push({
       ms: timeMs(log.time),
-      title: parsed.title,
-      sub: sub,
+      at: log.time,
+      who: named ? actor : '',
+      title: named ? parsed.title.slice(actor.length + 1) : parsed.title,
+      sub: subParts.join(' · '),
       subClass: '',
       tag: parsed.tag,
       tagColor: parsed.tagStatus ? statusFg(parsed.tagStatus) : '',
+      tagBg: parsed.tagStatus ? statusBg(parsed.tagStatus) : '',
       photo: ''
     });
   });
 
   items.sort((a, b) => a.ms - b.ms);
-  const steps = items.map((it) => Object.assign(it, { state: 'done' }));
+  let lastDay = '';
+  const steps = items.map((it) => {
+    const day = format.formatMonthDay(it.at);
+    // 同一天只在第一条上面写日期，每条前面只留几点几分
+    it.day = day && day !== lastDay ? day + ' ' + format.weekday(it.at) : '';
+    if (day) lastDay = day;
+    it.hm = format.formatHm(it.at);
+    it.major = !!it.tag;
+    it.dotColor = it.tag && it.tagColor ? it.tagColor : '';
+    return Object.assign(it, { state: 'done' });
+  });
 
   const onsite = d.serviceType === 'Onsite';
   const factory = d.serviceType === 'Factory';
@@ -309,7 +334,7 @@ function buildSteps(d, todayMinutes, running) {
       break;
     case 'OnHold':
       // 暂停：灰色标记，不用红色
-      current = { title: '暂停搁置', sub: enums.holdTextOf(d) || '等待客户 / 备件 / 外部', state: 'paused', tag: '暂停', tagColor: enums.COLORS.gray };
+      current = { title: '暂停搁置', sub: enums.holdTextOf(d) || '等待客户 / 备件 / 外部', state: 'paused', tag: '暂停', tagColor: '#3F4350', tagBg: '#E9EAEE' };
       break;
     case 'Submitted':
       current = { title: '主管验收', sub: '资料齐全后确认闭环' };
@@ -318,20 +343,23 @@ function buildSteps(d, todayMinutes, running) {
       break;
   }
   if (current) {
-    steps.push(Object.assign({ tag: '当前', tagColor: enums.COLORS.red, subClass: '', photo: '', state: 'current' }, current));
+    steps.push(Object.assign({ tag: '当前', tagColor: '#3D56C4', tagBg: '#EEF1FE', subClass: '', photo: '', state: 'current', major: true, day: '', hm: '', who: '', dotColor: '' }, current));
   }
   const future = [];
   if (['Pending', 'Accepted', 'InProgress', 'OnHold'].indexOf(d.status) >= 0) {
     future.push({ title: '提交完工', sub: factory ? '寄回客户后，工程师上传处理照片并提交' : '工程师上传处理照片和客户签字件', tag: '待验收' });
     future.push({ title: '主管验收', sub: '资料齐全后确认闭环', tag: '已闭环' });
   }
-  future.forEach((f) => steps.push(Object.assign({ tagColor: enums.COLORS.text3, subClass: '', photo: '', state: 'future' }, f)));
+  future.forEach((f) => steps.push(Object.assign({ tagColor: enums.COLORS.text3, tagBg: '', subClass: '', photo: '', state: 'future', major: true, day: '', hm: '', who: '', dotColor: '' }, f)));
 
   steps.forEach((s, i) => {
     s.key = 's' + i;
     const next = steps[i + 1];
     s.last = !next;
     s.lineOn = !!next && s.state === 'done' && next.state !== 'future';
+    // 下一条换了一天：这条的竖线到此为止
+    s.cut = !!next && !!next.day;
+    s.meta = [s.who, s.sub].filter(Boolean).join(' · ');
   });
   return steps;
 }

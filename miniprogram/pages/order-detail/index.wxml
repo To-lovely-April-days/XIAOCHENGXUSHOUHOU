@@ -334,17 +334,23 @@
       <block wx:if="{{tab === 'progress'}}">
         <view wx:if="{{closeHintText}}" class="od-hint-line {{factoryNodes.length ? 'mt-card' : ''}}">{{closeHintText}}</view>
         <view class="od-card od-progress {{factoryNodes.length && !closeHintText ? 'mt-card' : ''}}">
-          <view wx:for="{{steps}}" wx:key="key" class="od-step" data-url="{{item.photo}}" bindtap="onPreviewPhoto">
-            <view class="od-rail">
-              <view class="od-step-dot {{item.state}}"></view>
-              <view wx:if="{{!item.last}}" class="od-step-line {{item.lineOn ? 'on' : ''}}"></view>
+          <block wx:for="{{steps}}" wx:key="key">
+            <view wx:if="{{item.day}}" class="otl-day {{index === 0 ? 'is-first' : ''}}">{{item.day}}</view>
+            <view class="otl-row is-{{item.state}} {{item.major ? 'is-major' : ''}}" data-url="{{item.photo}}" bindtap="onPreviewPhoto">
+              <text class="otl-hm num-font">{{item.hm}}</text>
+              <view class="otl-rail">
+                <view class="otl-dot" style="{{item.dotColor ? 'background:' + item.dotColor + ';' : ''}}"></view>
+                <view wx:if="{{!item.last && !item.cut}}" class="otl-line"></view>
+              </view>
+              <view class="otl-body">
+                <view class="otl-head">
+                  <text class="otl-title">{{item.title}}</text>
+                  <text wx:if="{{item.tag}}" class="otl-tag {{item.tagBg ? '' : 'is-plain'}}" style="color: {{item.tagColor}};{{item.tagBg ? 'background:' + item.tagBg + ';' : ''}}">{{item.tag}}</text>
+                </view>
+                <view wx:if="{{item.meta}}" class="otl-meta {{item.subClass}}">{{item.meta}}</view>
+              </view>
             </view>
-            <view class="od-step-body">
-              <view class="od-step-title {{item.state === 'current' ? 'red' : ''}} {{item.state === 'future' ? 'muted' : ''}} {{item.state === 'paused' ? 'paused' : ''}}">{{item.title}}</view>
-              <view class="od-step-sub num-font {{item.subClass}}">{{item.sub}}</view>
-            </view>
-            <text class="od-step-tag" style="color: {{item.tagColor}};">{{item.tag}}</text>
-          </view>
+          </block>
           <view wx:if="{{!steps.length}}" class="od-empty-line muted">暂无记录</view>
         </view>
         <view class="od-note">{{progressNote}}</view>
