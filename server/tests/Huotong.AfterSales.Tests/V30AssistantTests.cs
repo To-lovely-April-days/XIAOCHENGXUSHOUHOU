@@ -195,6 +195,45 @@ public sealed class V30AssistantTests : V11TestBase
     }
 
     [Fact]
+    public async Task AssistantLogsInToThePcConsoleAndIsTreatedAsAnAdminThere()
+    {
+        var a = await NewAssistant();
+        var emp = await Db.Employees.SingleAsync(x => x.Id == a.Id);
+        emp.PasswordHash = PasswordPolicy.Hash(emp, "Abcd1234");
+        await Db.SaveChangesAsync();
+        Db.ChangeTracker.Clear();
+
+        var tokens = new TokenService(Options.Create(new JwtOptions { Key = "test-key-0123456789-0123456789-0123456789" }));
+        var pwd = new PasswordService(Db, tokens, View, new LoginThrottle(Clock));
+        var r = await pwd.Login(new PasswordLoginRequest { Phone = "13900008888", Password = "Abcd1234" });
+        Assert.True(r.User.IsAdmin);                       // 电脑后台靠这个放行
+        Assert.Equal(Role.Assistant, r.User.Role);         // 账号本身还是助理
+        var jwt = new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler().ReadJwtToken(r.Token);
+        Assert.Equal("1", jwt.Claims.Single(c => c.Type == ClaimsExtensions.ConsoleClaim).Value);
+        Assert.Equal("Assistant", jwt.Claims.Single(c => c.Type == ClaimsExtensions.RoleClaim).Value);
+        Assert.False((await Db.Employees.AsNoTracking().SingleAsync(x => x.Id == a.Id)).IsAdmin); // 库里没有变成管理员
+
+        // 小程序登录拿到的令牌没有这个标记
+        Assert.Equal("0", new System.IdentityModel.Tokens.Jwt.JwtSecurityTokenHandler().ReadJwtToken(tokens.CreateUserToken(emp)).Claims
+            .Single(c => c.Type == ClaimsExtensions.ConsoleClaim).Value);
+
+        // 电脑后台里她是「有管理员权限的售后主管」：/api/me 也告诉前端 isAdmin
+        var console = new CurrentUser(a.Id, Role.Supervisor, false, true);
+        Assert.True((await Home.Me(console)).User.IsAdmin);
+        Assert.False((await Home.Me(a)).User.IsAdmin);     // 小程序里不是
+
+        // 能打开自己的账号保存，但不能改自己的岗位、停用自己
+        await Admin.UpdateEmployee(a.Id, new EmployeeUpdateRequest { Name = "李助理", Phone = "13900008888", Position = Position.Assistant, Department = "总经办", Enabled = true }, console);
+        await Fails(40900, "不能停用自己、修改自己的角色或取消自己的管理员权限",
+            () => Admin.UpdateEmployee(a.Id, new EmployeeUpdateRequest { Name = "李助理", Phone = "13900008888", Position = Position.Supervisor, Department = "总经办", Enabled = true }, console));
+        // 普通没有管理员权限的人还是进不了电脑后台
+        var wang = await Db.Employees.SingleAsync(x => x.Name == "王工");
+        wang.PasswordHash = PasswordPolicy.Hash(wang, "Abcd1234");
+        await Db.SaveChangesAsync();
+        await Fails(40300, "该账号没有电脑后台的管理员权限", () => pwd.Login(new PasswordLoginRequest { Phone = wang.Phone, Password = "Abcd1234" }));
+    }
+
+    [Fact]
     public async Task AssistantPositionCannotBeHandedOutFromTheMiniProgramApproval()
     {
         var tokens = new TokenService(Options.Create(new JwtOptions { Key = "test-key-0123456789-0123456789-0123456789" }));

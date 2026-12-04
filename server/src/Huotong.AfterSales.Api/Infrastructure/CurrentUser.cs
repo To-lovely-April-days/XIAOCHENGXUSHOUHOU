@@ -19,6 +19,8 @@ public static class ClaimsExtensions
     public const string AdminPolicy = "Admin";
     /// <summary>"1" = 能审批注册（管理员或有注册审批权限）</summary>
     public const string ApproverClaim = "apr";
+    /// <summary>v2.21 "1" = 这个令牌是从电脑后台登录拿到的（总经理助理在电脑后台按管理员对待，在小程序里还是助理）</summary>
+    public const string ConsoleClaim = "con";
     /// <summary>授权策略名：能审批注册</summary>
     public const string ApproverPolicy = "Approver";
 

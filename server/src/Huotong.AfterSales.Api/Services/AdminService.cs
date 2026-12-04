@@ -327,7 +327,8 @@ public partial class AdminService
         var role = Positions.ToRole(v.Position);
         // 没传 isAdmin（旧客户端）时保持原样；管理员岗位恒为管理员
         var isAdmin = v.Position != Position.GeneralManager && v.Position != Position.Assistant && (v.Position == Position.Admin || (r.IsAdmin ?? e.IsAdmin));
-        if (id == user.Id && (r.Enabled == false || role != Role.Supervisor || !isAdmin))
+        // v2.21 和原来的自己比（总经理助理从电脑后台登录时也能打开自己的账号保存，只是不能改岗位、停用自己）
+        if (id == user.Id && (r.Enabled == false || role != e.Role || (e.IsAdmin && !isAdmin)))
             throw BizException.Conflict("不能停用自己、修改自己的角色或取消自己的管理员权限");
         // v1.3：校验之后的读写包在事务里（停用 / 改角色时要连带失效待确认的转交）；没有待确认转交时行为与以前完全一样
         await using var tx = await _db.Database.BeginTransactionAsync();

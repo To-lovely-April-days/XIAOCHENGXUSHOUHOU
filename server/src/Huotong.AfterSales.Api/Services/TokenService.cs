@@ -17,8 +17,10 @@ public class TokenService
 
     public static SymmetricSecurityKey SigningKey(string key) => new(Encoding.UTF8.GetBytes(key));
 
-    public string CreateUserToken(Employee e) => Create(new Dictionary<string, object>
+    /// <param name="console">v2.21 从电脑后台登录时为 true</param>
+    public string CreateUserToken(Employee e, bool console = false) => Create(new Dictionary<string, object>
     {
+        [ClaimsExtensions.ConsoleClaim] = console ? "1" : "0",
         [ClaimsExtensions.UserIdClaim] = e.Id.ToString(),
         [ClaimsExtensions.RoleClaim] = e.Role.ToString(),
         [ClaimsExtensions.TokenVersionClaim] = e.TokenVersion.ToString(),

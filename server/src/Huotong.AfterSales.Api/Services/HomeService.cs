@@ -29,6 +29,8 @@ public class HomeService
     {
         var me = await _view.LoadEmployee(user.Id);
         var dto = new MeDto { User = _view.User(me) };
+        // v2.21 总经理助理从电脑后台登录：这一次按管理员对待（电脑后台靠 user.isAdmin 放行）
+        if (user.Admin && !me.IsAdmin) { dto.User.IsAdmin = true; dto.User.CanApprove = true; }
         if (me.IsAdmin || me.CanApprove)
             dto.PendingRegistrations = await _db.Registrations.CountAsync(r => r.Status == RegistrationStatus.Pending);
         dto.ChargeTodoCount = (await _orders.ChargeTodos(user)).Count;

@@ -144,9 +144,17 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
                 foreach (var c in identity.FindAll(x => x.Type is ClaimsExtensions.AdminClaim or ClaimsExtensions.SalesManagerClaim or ClaimsExtensions.ApproverClaim).ToList())
                     identity.RemoveClaim(c);
                 var salesManager = emp.Role == Role.Sales && emp.Position == Position.SalesManager;
-                identity.AddClaim(new System.Security.Claims.Claim(ClaimsExtensions.AdminClaim, emp.IsAdmin ? "1" : "0"));
                 identity.AddClaim(new System.Security.Claims.Claim(ClaimsExtensions.SalesManagerClaim, salesManager ? "1" : "0"));
-                identity.AddClaim(new System.Security.Claims.Claim(ClaimsExtensions.ApproverClaim, emp.IsAdmin || emp.CanApprove ? "1" : "0"));
+                // v2.21 总经理助理 + 电脑后台登录的令牌：这次请求按「有管理员权限的售后主管」对待，电脑后台的全部功能都能用。
+                // 小程序登录的令牌没有这个标记，还是助理（只管人和工时，AssistantGuard 照常拦工单）。
+                var console = emp.Role == Role.Assistant && identity.HasClaim(ClaimsExtensions.ConsoleClaim, "1");
+                if (console)
+                {
+                    foreach (var c in identity.FindAll(ClaimsExtensions.RoleClaim).ToList()) identity.RemoveClaim(c);
+                    identity.AddClaim(new System.Security.Claims.Claim(ClaimsExtensions.RoleClaim, nameof(Role.Supervisor)));
+                }
+                identity.AddClaim(new System.Security.Claims.Claim(ClaimsExtensions.AdminClaim, emp.IsAdmin || console ? "1" : "0"));
+                identity.AddClaim(new System.Security.Claims.Claim(ClaimsExtensions.ApproverClaim, emp.IsAdmin || emp.CanApprove || console ? "1" : "0"));
             }
         }
     };

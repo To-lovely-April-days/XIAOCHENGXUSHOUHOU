@@ -33,9 +33,9 @@ Page({
       { ok: true, text: '审批注册申请，给新人定岗位和部门' },
       { ok: true, text: '看人员名单，改岗位、部门，停用账号' },
       { ok: true, text: '看所有人的工时，导出 Excel' },
-      { ok: false, text: '看工单、指派、定价' },
-      { ok: false, text: '补录缺卡' },
-      { ok: false, text: '登录电脑后台' }
+      { ok: true, text: '登录电脑后台（进去后和管理员一样）' },
+      { ok: false, text: '在小程序里看工单、指派、定价' },
+      { ok: false, text: '在小程序里补录缺卡' }
     ],
     subline: '',
     isEngineer: false,

@@ -119,13 +119,17 @@ public class PasswordService
         }
         _throttle.Reset(phone);
         if (!emp.Enabled) throw BizException.Forbidden("账号已停用");
-        if (!emp.IsAdmin) throw BizException.Forbidden("该账号没有电脑后台的管理员权限");
+        // v2.21 总经理助理也能登录电脑后台，进来之后和管理员一样
+        var assistant = emp.Role == Role.Assistant;
+        if (!emp.IsAdmin && !assistant) throw BizException.Forbidden("该账号没有电脑后台的管理员权限");
         if (rehashed != null)
         {
             emp.PasswordHash = rehashed;
             await _db.SaveChangesAsync();
         }
-        return new LoginResult { Token = _tokens.CreateUserToken(emp), User = _view.User(emp), NeedBind = false };
+        var dto = _view.User(emp);
+        if (assistant) { dto.IsAdmin = true; dto.CanApprove = true; }
+        return new LoginResult { Token = _tokens.CreateUserToken(emp, console: true), User = dto, NeedBind = false };
     }
 
     public async Task<UserDto> ChangeMine(CurrentUser user, ChangePasswordRequest req)
