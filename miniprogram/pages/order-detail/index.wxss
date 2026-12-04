@@ -548,3 +548,42 @@ page { --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
 .otl-meta.red { color: var(--red); }
 .otl-meta.amber { color: var(--amber); }
 .otl-row.is-future .otl-meta { color: #AEAEB2; }
+
+/* v2.21 打卡异常：缺离场卡 = 一条没走完的线；距离异常 = 一排打卡照片 */
+.iss-card { margin-top: 20rpx; padding: 28rpx; border-radius: 24rpx; background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #E3E3E6; }
+.iss-hd { display: flex; align-items: baseline; gap: 16rpx; }
+.iss-day { flex: none; font-size: 30rpx; font-weight: 600; color: #1D1D1F; }
+.iss-who { flex: 1; min-width: 0; font-size: 26rpx; color: #8A8A8E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.iss-tag { flex: none; font-size: 24rpx; font-weight: 600; color: #C81E2B; }
+.iss-range { display: flex; align-items: center; gap: 16rpx; margin-top: 24rpx; }
+.iss-t { flex: none; display: flex; flex-direction: column; align-items: center; }
+.iss-t-b { font-size: 40rpx; line-height: 44rpx; font-weight: 600; color: #1D1D1F; }
+.iss-t-s { font-size: 22rpx; line-height: 32rpx; color: #8A8A8E; }
+.iss-t.is-miss .iss-t-b { color: #C81E2B; }
+.iss-ln { flex: 1; min-width: 40rpx; height: 0; border-top: 4rpx dashed #E3B5B9; position: relative; margin-bottom: 32rpx; }
+.iss-ln-a, .iss-ln-b { position: absolute; top: -10rpx; width: 16rpx; height: 16rpx; border-radius: 50%; box-sizing: border-box; }
+.iss-ln-a { left: 0; background: #1D1D1F; }
+.iss-ln-b { right: 0; background: #FFFFFF; border: 4rpx solid #C81E2B; }
+.iss-btn { flex: none; height: 60rpx; padding: 0 28rpx; margin: 0 0 32rpx 8rpx; border-radius: 30rpx; background: var(--ac); color: #FFFFFF; font-size: 26rpx; font-weight: 600; display: flex; align-items: center; }
+.iss-text { margin-top: 16rpx; font-size: 26rpx; line-height: 38rpx; color: #3A3A3C; }
+.iss-note { margin-top: 16rpx; font-size: 24rpx; line-height: 34rpx; color: #8A8A8E; }
+.od-supp.iss-supp { margin-top: 20rpx; padding: 20rpx 24rpx; background: var(--bg); }
+.iss-photos { margin-top: 24rpx; white-space: nowrap; width: 100%; }
+.iss-photos-in { display: inline-flex; gap: 16rpx; }
+.iss-ph { flex: none; position: relative; width: 204rpx; height: 192rpx; border-radius: 24rpx; overflow: hidden; background: #E9E9EC; }
+.iss-ph-img { width: 100%; height: 100%; display: block; }
+.iss-ph-none { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 22rpx; color: #8A8A8E; }
+.iss-ph-km { position: absolute; left: 12rpx; top: 12rpx; height: 40rpx; padding: 0 14rpx; border-radius: 20rpx; background: #FDF0DC; color: #9A5B00; font-size: 22rpx; line-height: 40rpx; font-weight: 600; }
+.iss-ph-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28rpx 16rpx 12rpx; font-size: 22rpx; line-height: 30rpx; color: #FFFFFF; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,.55)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* v2.21 每日工作：最新一天全部显示，之前的每天只留一行，点开再看 */
+.wkd { padding: 24rpx 0; border-top: 2rpx solid #F0F0F2; }
+.wkd.is-first { border-top: none; padding-top: 12rpx; }
+.wkd-h { display: flex; align-items: center; gap: 16rpx; }
+.wkd-date { flex: none; font-size: 26rpx; font-weight: 600; color: #1D1D1F; }
+.wkd-new { flex: none; height: 36rpx; padding: 0 12rpx; border-radius: 8rpx; background: var(--acs); color: var(--ac-text); font-size: 22rpx; line-height: 36rpx; font-weight: 600; }
+.wkd-who { flex: 1; min-width: 0; font-size: 24rpx; color: #8A8A8E; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wkd-arrow { flex: none; margin-left: auto; display: flex; }
+.wkd-p { margin-top: 12rpx; font-size: 28rpx; line-height: 44rpx; color: #1D1D1F; word-break: break-all; }
+.wkd-name { margin-right: 12rpx; font-weight: 600; }
+.wkd-pre { margin-top: 8rpx; font-size: 26rpx; line-height: 40rpx; color: #6E6E73; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

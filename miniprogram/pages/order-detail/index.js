@@ -455,12 +455,20 @@ function buildFormCards(d) {
 }
 
 /** v2.1 每日工作内容：按天分组，新的在前 */
-function buildWorkDays(d) {
+function buildWorkDays(d, open) {
   const days = [];
   (d.workLogs || []).forEach((l) => {
     let day = days.filter((x) => x.date === l.date)[0];
-    if (!day) { day = { date: l.date, dateText: format.formatDateDot ? format.formatDateDot(l.date) : l.date, items: [] }; days.push(day); }
+    if (!day) { day = { date: l.date, dateText: format.formatMonthDay(l.date) + ' ' + format.weekday(l.date), items: [] }; days.push(day); }
     day.items.push({ id: l.id, name: (l.engineer && l.engineer.name) || '', content: l.content, canEdit: !!l.canEdit });
+  });
+  // v2.21 最新一天全部显示，之前的每天只留一行，点开再看
+  days.forEach((day, i) => {
+    day.latest = i === 0;
+    day.open = open[day.date] !== undefined ? open[day.date] : i === 0;
+    day.names = day.items.map((x) => x.name).filter((n, j, a) => n && a.indexOf(n) === j).join('、');
+    day.multi = day.items.length > 1;
+    day.preview = day.items.map((x) => (day.multi && x.name ? x.name + '：' : '') + String(x.content || '').replace(/\s+/g, ' ')).join('  ');
   });
   return days;
 }
@@ -827,6 +835,9 @@ Page(subscribe.bindTaps({
     attachHint: attachments.HINT,
     attachSheet: emptyAttachSheet(),
     issues: [],
+    issuesMiss: [],
+    issuesDist: [],
+    distSub: '',
     buttons: [],
     nodes: [],          // v2.6 头部四个图标步骤
     nodeFill: 0,        // 步骤连线蓝色部分的百分比
@@ -925,6 +936,8 @@ Page(subscribe.bindTaps({
     const attachGroups = buildAttachments(d);
 
     const headNodes = buildNodes(d);
+    const issueList = this.buildIssues(d);
+    const issueSplit = this.splitIssues(issueList);
     this.setData(Object.assign({
       loading: false,
       error: '',
@@ -960,12 +973,15 @@ Page(subscribe.bindTaps({
       files: buildFiles(d, isEngineerView),
       attachGroups: attachGroups,
       formCards: buildFormCards(d),
-      workDays: buildWorkDays(d),
+      workDays: buildWorkDays(d, this._workOpen || {}),
       canWriteWorkLog: !!d.canWriteWorkLog,
       myTodayWorkLog: d.myTodayWorkLog || '',
       attachTotal: attachGroups.reduce((s, g) => s + g.count, 0),
       canAddAttachment: !!d.canAddAttachment,
-      issues: this.buildIssues(d),
+      issues: issueList,
+      issuesMiss: issueSplit.issuesMiss,
+      issuesDist: issueSplit.issuesDist,
+      distSub: issueSplit.distSub,
       buttons: this.buildButtons(d, role),
       progressNote: this.progressNote(d, isSupervisor)
     }, this.priceView(d, role), this.computeLive(d)));
@@ -1122,16 +1138,46 @@ Page(subscribe.bindTaps({
 
   buildIssues(d) {
     const canSupp = (d.actions || []).indexOf('supplement') >= 0;
-    return (d.issueDetails || []).map((it, i) => ({
-      key: 'x' + i,
-      type: it.type,
-      tone: it.type === 'MissingPunch' ? 'red' : 'amber',
-      title: enums.label(enums.ISSUE, it.type),
-      text: it.text,
-      punchId: it.punchId || 0,
-      date: it.date || '',
-      canSupplement: canSupp && it.type === 'MissingPunch' && !!it.punchId
-    }));
+    const punches = d.punches || [];
+    return (d.issueDetails || []).map((it, i) => {
+      const p = punches.find((x) => x.id === it.punchId) || null;
+      const at = p ? p.time : it.date;
+      return {
+        key: 'x' + i,
+        type: it.type,
+        tone: it.type === 'MissingPunch' ? 'red' : 'amber',
+        title: enums.label(enums.ISSUE, it.type),
+        text: it.text,
+        punchId: it.punchId || 0,
+        date: it.date || '',
+        canSupplement: canSupp && it.type === 'MissingPunch' && !!it.punchId,
+        // v2.21 画出来用的：哪天、几点、谁、离客户多远、打卡照片
+        who: (it.engineer && it.engineer.name) || (p && p.engineer && p.engineer.name) || '',
+        dayText: at ? format.formatMonthDay(at) : '',
+        hm: p ? format.formatHm(p.time) : '',
+        kindText: p ? (p.kind === 'Arrive' ? '到场' : '离场') : '',
+        distText: p && p.distanceMeters !== null && p.distanceMeters !== undefined ? format.formatDistance(p.distanceMeters) : '',
+        photo: p && p.photo && p.photo.url ? p.photo.url : ''
+      };
+    });
+  },
+
+  /** 异常分两块：缺离场卡一条一张卡，距离异常合成一张摆照片 */
+  splitIssues(issues) {
+    const miss = issues.filter((x) => x.type === 'MissingPunch');
+    const dist = issues.filter((x) => x.type !== 'MissingPunch');
+    const same = (key) => dist.length > 0 && dist.every((x) => x[key] && x[key] === dist[0][key]);
+    const sameDay = same('dayText');
+    const sameWho = same('who');
+    dist.forEach((x) => {
+      x.cap = [sameDay ? '' : x.dayText, x.hm, x.kindText].filter(Boolean).join(' ');
+      if (!sameWho && x.who) x.cap = x.who + ' ' + x.cap;
+    });
+    return {
+      issuesMiss: miss,
+      issuesDist: dist,
+      distSub: [sameWho ? dist[0].who : '', sameDay ? dist[0].dayText : ''].filter(Boolean).join(' · ')
+    };
   },
 
   buildButtons(d, role) {
@@ -2263,6 +2309,16 @@ Page(subscribe.bindTaps({
     this.run(api.orders.appoint(this.orderId, format.toApiTime(t), { loading: '提交中' }), '预约已设置').then((d) => {
       if (d) this.setData({ apptShow: false });
     });
+  },
+
+  /** 每日工作：点一天，展开 / 收起 */
+  onWorkDay(e) {
+    const i = Number(e.currentTarget.dataset.i);
+    const day = this.data.workDays[i];
+    if (!day) return;
+    this._workOpen = this._workOpen || {};
+    this._workOpen[day.date] = !day.open;
+    this.setData({ ['workDays[' + i + '].open']: !day.open });
   },
 
   /* ---------------- 补录 ---------------- */

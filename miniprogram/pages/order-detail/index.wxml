@@ -89,31 +89,19 @@
       </view>
     </view>
 
-    <!-- 站内通知（v2.3 B 样式）：只读提示、异常、转交、待审批申请、被驳回的结果收进一张卡片 -->
-    <view wx:if="{{order.readOnlyText || issues.length || transferCard || transferRejected || requests.length || requestRejected}}" class="nb-card od-notices">
-      <!-- 只读提示（当前用户已退出本单） -->
-      <view wx:if="{{order.readOnlyText}}" class="nb-row">
-        <view class="nb-main">
-          <view class="nb-ic hold"><ui-icon name="eye" color="#5E5E63" size="20" /></view>
-          <view class="nb-body">
-            <view class="nb-title">只能查看</view>
-            <view class="nb-text">{{order.readOnlyText}}</view>
-          </view>
-        </view>
+    <!-- v2.21 打卡异常：缺离场卡画成一条没走完的线；距离异常直接摆打卡照片 -->
+    <view wx:for="{{issuesMiss}}" wx:key="key" class="iss-card">
+      <view class="iss-hd"><text class="iss-day">{{item.dayText}}</text><text class="iss-who">{{item.who}}</text><text class="iss-tag">缺离场卡</text></view>
+      <view wx:if="{{item.hm}}" class="iss-range">
+        <view class="iss-t"><text class="iss-t-b num-font">{{item.hm}}</text><text class="iss-t-s">到场</text></view>
+        <view class="iss-ln"><view class="iss-ln-a"></view><view class="iss-ln-b"></view></view>
+        <view class="iss-t is-miss"><text class="iss-t-b num-font">--:--</text><text class="iss-t-s">离场</text></view>
+        <view wx:if="{{item.canSupplement && !(supp.open && supp.punchId === item.punchId)}}" class="iss-btn" hover-class="btn-hover" data-id="{{item.punchId}}" bindtap="openSupp" aria-role="button">补录</view>
       </view>
-
-      <!-- 异常警示 -->
-      <view wx:for="{{issues}}" wx:key="key" class="nb-row">
-        <view class="nb-main">
-          <view class="nb-ic {{item.tone === 'red' ? 'bad' : 'todo'}}"><ui-icon name="error" color="{{item.tone === 'red' ? '#B01A26' : '#8A5A07'}}" size="20" /></view>
-          <view class="nb-body">
-            <view class="nb-title">{{item.title}}</view>
-            <view class="nb-text">{{item.text}}</view>
-          </view>
-        </view>
+      <view wx:else class="iss-text">{{item.text}}</view>
+      <view class="iss-note">当天没计工时，补录后系统重新计算</view>
       <block wx:if="{{item.canSupplement}}">
-        <view wx:if="{{!(supp.open && supp.punchId === item.punchId)}}" class="nb-act"><view class="nb-btn" hover-class="btn-hover" data-id="{{item.punchId}}" bindtap="openSupp" aria-role="button">补录离场时间</view></view>
-        <view wx:else class="od-supp">
+        <view wx:if="{{supp.open && supp.punchId === item.punchId}}" class="od-supp iss-supp">
           <view wx:if="{{supp.arriveText}}" class="od-supp-hint">对应 {{supp.arriveText}}，离场须晚于到场且同一天</view>
           <picker mode="time" value="{{supp.time || supp.minTime}}" start="{{supp.minTime}}" end="23:59" bindchange="onSuppTime">
             <view class="od-supp-field row-between">
@@ -130,6 +118,33 @@
           <view class="od-supp-note">保存后记录补录人和时间，导出时单独标注</view>
         </view>
       </block>
+    </view>
+    <view wx:if="{{issuesDist.length}}" class="iss-card">
+      <view class="iss-hd"><text class="iss-day">距离异常 {{issuesDist.length}} 次</text><text class="iss-who">{{distSub}}</text></view>
+      <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="iss-photos">
+        <view class="iss-photos-in">
+          <view wx:for="{{issuesDist}}" wx:key="key" class="iss-ph" data-url="{{item.photo}}" bindtap="onPreviewPhoto" aria-role="button" aria-label="{{item.cap}} 距客户 {{item.distText}}">
+            <image wx:if="{{item.photo}}" class="iss-ph-img" src="{{item.photo}}" mode="aspectFill" lazy-load />
+            <view wx:else class="iss-ph-none">没有照片</view>
+            <text wx:if="{{item.distText}}" class="iss-ph-km">{{item.distText}}</text>
+            <text class="iss-ph-cap">{{item.cap}}</text>
+          </view>
+        </view>
+      </scroll-view>
+      <view class="iss-note">打卡位置离客户超过 1 km，只做标记不拦截。点照片放大看。</view>
+    </view>
+
+    <!-- 站内通知（v2.3 B 样式）：只读提示、异常、转交、待审批申请、被驳回的结果收进一张卡片 -->
+    <view wx:if="{{order.readOnlyText || transferCard || transferRejected || requests.length || requestRejected}}" class="nb-card od-notices">
+      <!-- 只读提示（当前用户已退出本单） -->
+      <view wx:if="{{order.readOnlyText}}" class="nb-row">
+        <view class="nb-main">
+          <view class="nb-ic hold"><ui-icon name="eye" color="#5E5E63" size="20" /></view>
+          <view class="nb-body">
+            <view class="nb-title">只能查看</view>
+            <view class="nb-text">{{order.readOnlyText}}</view>
+          </view>
+        </view>
       </view>
 
       <!-- 转交待确认（按钮只看 actions：接手人「确认接手 / 拒绝」，发起人「撤回转交」，主管「撤销转交」） -->
@@ -234,12 +249,17 @@
           <text wx:if="{{canWriteWorkLog}}" class="od-link" bindtap="openWorkSheet" aria-role="button">{{myTodayWorkLog ? '修改今日工作' : '写今日工作'}}</text>
         </view>
         <view wx:if="{{!workDays.length}}" class="od-work-empty">还没有记录。上门的在打离场卡时写，其他情况点右上角写。</view>
-        <view wx:for="{{workDays}}" wx:for-item="day" wx:key="date" class="od-work-day">
-          <view class="od-work-date num-font">{{day.date}}</view>
-          <view wx:for="{{day.items}}" wx:key="id" class="od-work-item">
-            <text class="od-work-name">{{item.name}}</text>
-            <text class="od-work-text">{{item.content}}</text>
+        <view wx:for="{{workDays}}" wx:for-item="day" wx:for-index="di" wx:key="date" class="wkd {{di === 0 ? 'is-first' : ''}}" data-i="{{di}}" bindtap="onWorkDay" aria-role="button">
+          <view class="wkd-h">
+            <text class="wkd-date">{{day.dateText}}</text>
+            <text wx:if="{{day.latest}}" class="wkd-new">最新</text>
+            <text wx:if="{{!day.multi || !day.open}}" class="wkd-who">{{day.names}}</text>
+            <view class="wkd-arrow"><ui-icon name="{{day.open ? 'up' : 'down'}}" color="#AEAEB2" size="16" /></view>
           </view>
+          <block wx:if="{{day.open}}">
+            <view wx:for="{{day.items}}" wx:key="id" class="wkd-p"><text wx:if="{{day.multi}}" class="wkd-name">{{item.name}}</text>{{item.content}}</view>
+          </block>
+          <view wx:else class="wkd-pre">{{day.preview}}</view>
         </view>
       </view>
 
