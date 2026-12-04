@@ -85,9 +85,13 @@
     </view>
 
     <!-- 大厅有待认领的工单时提一句 -->
-    <view wx:if="{{hallText && card && card.mode !== 'idle'}}" class="hall-line" hover-class="row-hover" bindtap="toHall" aria-role="button">
-      <text class="flex1 ellipsis">{{hallText}}</text>
-      <text class="hall-go">去看看</text><ui-icon name="right" color="#3D56C4" size="16" />
+    <view wx:if="{{hall.count > 0 && card && card.mode !== 'idle'}}" class="hall-card" hover-class="row-hover" bindtap="toHall" aria-role="button" aria-label="{{hallText}}">
+      <image class="hall-badge" src="/assets/ui/claim.svg" mode="aspectFit" />
+      <view class="hall-main">
+        <view class="hall-title">大厅有<text class="hall-num">{{hall.count}}</text>张单等人认领</view>
+        <view wx:if="{{hall.urgentCount > 0}}" class="hall-urgent">其中 {{hall.urgentCount}} 张紧急</view>
+      </view>
+      <ui-icon name="right" color="#EC772F" size="16" />
     </view>
   </block>
 

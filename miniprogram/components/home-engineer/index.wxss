@@ -43,8 +43,13 @@
 .todo-s { font-size: 26rpx; line-height: 38rpx; color: #6E6E73; }
 
 /* ---------- 大厅提示 ---------- */
-.hall-line { margin-top: 20rpx; min-height: 72rpx; padding: 0 24rpx; border-radius: 18rpx; background: var(--acs); display: flex; align-items: center; gap: 8rpx; font-size: 26rpx; color: #3D56C4; }
-.hall-go { flex-shrink: 0; font-weight: 600; }
+/* v2.20.2 大厅待认领提示：白底橙边，带「认领」图标 */
+.hall-card { margin-top: 20rpx; padding: 24rpx 28rpx; border-radius: 28rpx; background: #FFFFFF; box-shadow: inset 0 0 0 3rpx #F3C9AE; display: flex; align-items: center; gap: 20rpx; }
+.hall-badge { flex: none; width: 104rpx; height: 52rpx; }
+.hall-main { flex: 1; min-width: 0; }
+.hall-title { font-size: 30rpx; line-height: 44rpx; font-weight: 600; color: #1D1D1F; }
+.hall-num { margin: 0 6rpx; font-size: 38rpx; color: #EC772F; }
+.hall-urgent { margin-top: 4rpx; font-size: 24rpx; line-height: 34rpx; font-weight: 600; color: #C81E2B; }
 
 /* ---------- 页签 / 搜索 / 筛选 ---------- */
 .tabs-scroll { margin: 28rpx -32rpx 0; width: auto; white-space: nowrap; }
