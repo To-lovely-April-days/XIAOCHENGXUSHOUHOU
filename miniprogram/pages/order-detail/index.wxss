@@ -508,3 +508,11 @@ page { --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
 .fo-fn { flex: 1; min-width: 0; font-size: 28rpx; color: #1D1D1F; }
 .fo-fd { flex-shrink: 0; font-size: 24rpx; color: #8A8A8E; font-variant-numeric: tabular-nums; }
 .fo-more { margin-top: 12rpx; height: 76rpx; border-radius: 20rpx; border: 3rpx dashed #C9C9CE; background: #FAFAFB; display: flex; align-items: center; justify-content: center; gap: 10rpx; font-size: 26rpx; font-weight: 600; color: #1D1D1F; }
+
+/* v2.9.4 做完的步骤收成一行：右边摘要、复制、小箭头 */
+.fc-sum { flex: 1; min-width: 0; text-align: right; font-size: 24rpx; color: #8A8A8E; font-variant-numeric: tabular-nums; }
+.fc-copy { flex-shrink: 0; font-size: 24rpx; font-weight: 600; color: var(--ac-text); padding: 16rpx 0 16rpx 4rpx; }
+.fc.done .fc-t { flex-shrink: 0; }
+.fc-fix { margin-top: 12rpx; }
+.fc-fix .od-link { padding-left: 0; }
+.row-hover { opacity: 0.7; }

@@ -618,6 +618,22 @@ function buildFactory(d) {
     r.hint = r.cls === 'nx' || (r.cls === 'cu' && r.canRecord) ? (HINT[r.node] || '') : '';
     // 有说明文字时，不再重复显示「待记录」
     if (r.hint && r.sub === '待记录') r.sub = '';
+    // v2.9.4 做完的步骤收成一行：右边一句摘要（日期 · 快递 · 几张照片），点一下才展开明细
+    if (done) {
+      const parts = [];
+      if (src.recorded && src.time) parts.push(format.formatMonthDay(src.time));
+      if (r.trackingNo) parts.push([r.courier, r.trackingNo].filter(Boolean).join(' '));
+      if (r.photos.length) parts.push(r.photos.length + ' 张照片');
+      r.right = parts.join(' · ');
+      r.canOpen = !!(r.sub || r.note || r.photos.length || r.trackingNo || r.canEdit);
+    }
+    // 进行中的「检测/维修」：右边写到厂第几天，下面一句「这一步不用你操作」
+    if (r.cls === 'cu' && r.node === 'Repairing') {
+      const t = format.parseTime(src.time);
+      const dayN = t ? Math.floor((format.now().getTime() - new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime()) / 86400000) + 1 : 0;
+      r.right = '进行中' + (dayN > 0 ? ' · 到厂第 ' + dayN + ' 天' : '');
+      r.sub = '工厂正在检测和维修，这一步不用你操作。';
+    }
     r.sendIcon = r.node === 'ShippedBack' || r.node === 'CustomerShipped';
   });
   return rows;
@@ -787,6 +803,7 @@ Page(subscribe.bindTaps({
     nodes: [],          // v2.6 头部四个图标步骤
     nodeFill: 0,        // 步骤连线蓝色部分的百分比
     facHead: null,      // v2.8 返厂工单头部用细竖条代替图标步骤
+    fcOpen: {},         // v2.9.4 返厂流程里点开了哪几个做完的步骤（node → true）
     punchSum: null,     // v2.6 打卡页顶上的三行：现在 / 累计现场工时 / 到场次数
 
     sheetShow: false,
@@ -2138,6 +2155,15 @@ Page(subscribe.bindTaps({
   },
 
   /** 点击复制快递单号 */
+  /** 返厂流程：点做完的那一行，展开 / 收起它的明细 */
+  onFcToggle(e) {
+    const node = e.currentTarget.dataset.node;
+    if (!node) return;
+    const patch = {};
+    patch['fcOpen.' + node] = !this.data.fcOpen[node];
+    this.setData(patch);
+  },
+
   onCopyTracking(e) {
     const no = e.currentTarget.dataset.no;
     if (!no) return;
