@@ -20,3 +20,17 @@ page { background: var(--bg); }
 
 /* v2.20 列表上面的部分固定住，只有列表滚动 */
 .ib-pin { position: sticky; z-index: 20; padding: 8rpx 0 2rpx; background: var(--bg); }
+
+/* v2.23 通知列表：左边带底色的图标方块，标题，下面一行小字带小图标 */
+.ib { background: var(--bg); }
+.ibc { position: relative; display: flex; gap: 24rpx; margin: 0 24rpx 16rpx; padding: 28rpx; border-radius: 28rpx; background: #FFFFFF; }
+.ibc-hover { background: #FAFAFB; }
+.ibc-sq { flex: none; width: 88rpx; height: 88rpx; border-radius: 24rpx; display: flex; align-items: center; justify-content: center; }
+.ibc-g { flex: 1; min-width: 0; }
+.ibc-a { padding-right: 24rpx; font-size: 30rpx; line-height: 42rpx; font-weight: 600; color: #1D1D1F; word-break: break-all; }
+.ibc-c { margin-top: 6rpx; font-size: 26rpx; line-height: 38rpx; color: #5E5E63; word-break: break-all; }
+.ibc-m { margin-top: 16rpx; display: flex; gap: 28rpx; font-size: 24rpx; line-height: 34rpx; color: #8A8A8E; }
+.ibc-mi { flex: none; display: flex; align-items: center; gap: 8rpx; min-width: 0; }
+.ibc-mi-grow { flex: 0 1 auto; }
+.ibc-new { position: absolute; right: 24rpx; top: 24rpx; width: 16rpx; height: 16rpx; border-radius: 50%; background: #C81E2B; }
+.ib-head { border-radius: 28rpx; box-shadow: none; margin: 0 24rpx 14rpx; }

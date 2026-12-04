@@ -15,10 +15,17 @@
   </view>
   <view wx:elif="{{!rows.length}}" class="ib-state">还没有通知。工单指派给你、申请有了结果、工单待验收时，会出现在这里。</view>
   <block wx:else>
-    <view wx:for="{{rows}}" wx:key="id" class="ib-row {{item.unread ? 'is-new' : ''}}" hover-class="ib-row-hover" data-id="{{item.orderId}}" bindtap="onRow" aria-role="button">
-      <view class="ib-hd"><text class="ib-title ellipsis">{{item.title}}</text><text class="ib-tm">{{item.time}}</text></view>
-      <view wx:if="{{item.sub}}" class="ib-sub ellipsis">{{item.sub}}</view>
-      <view wx:if="{{item.content}}" class="ib-ct">{{item.content}}</view>
+    <view wx:for="{{rows}}" wx:key="id" class="ibc" hover-class="ibc-hover" data-id="{{item.orderId}}" bindtap="onRow" aria-role="button">
+      <view class="ibc-sq" style="background: {{item.bg}};"><ui-icon name="{{item.icon}}" color="{{item.fg}}" size="22" /></view>
+      <view class="ibc-g">
+        <view class="ibc-a">{{item.title}}</view>
+        <view wx:if="{{item.content}}" class="ibc-c">{{item.content}}</view>
+        <view class="ibc-m">
+          <view wx:if="{{item.sub}}" class="ibc-mi ibc-mi-grow"><ui-icon name="orders" color="#8A8A8E" size="14" /><text class="ellipsis">{{item.sub}}</text></view>
+          <view class="ibc-mi"><ui-icon name="clock" color="#8A8A8E" size="14" />{{item.time}}</view>
+        </view>
+      </view>
+      <view wx:if="{{item.unread}}" class="ibc-new"></view>
     </view>
     <view class="ib-tip">只显示最近 50 条。</view>
   </block>

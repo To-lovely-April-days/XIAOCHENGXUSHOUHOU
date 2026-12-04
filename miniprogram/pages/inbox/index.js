@@ -19,8 +19,18 @@ function iconOf(title) {
   return 'bell';
 }
 
+/** v2.23 图标方块的底色和图标颜色：要处理的偏黄，收费偏绿，其余蓝色 */
+function toneOf(icon) {
+  if (icon === 'pause' || icon === 'user-add' || icon === 'upgrade' || icon === 'transfer') return { bg: '#FDF0DC', fg: '#9A5B00' };
+  if (icon === 'money') return { bg: '#EAF6EE', fg: '#27774A' };
+  return { bg: '#EEF1FE', fg: '#3D56C4' };
+}
+
 function toRow(x) {
+  const tone = toneOf(iconOf(x.title));
   return {
+    bg: tone.bg,
+    fg: tone.fg,
     id: x.id,
     orderId: x.orderId,
     icon: iconOf(x.title),

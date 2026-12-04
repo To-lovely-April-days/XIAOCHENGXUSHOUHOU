@@ -16,3 +16,36 @@
     </block>
   </view>
 </view>
+
+<!-- v2.23 顶部通知卡片：新通知一来就从上面滑下来；等你审批的可以当场批 -->
+<view wx:if="{{toasts.length}}" class="tsk" style="top: {{toastTop}}px;">
+  <view wx:for="{{toasts}}" wx:key="key" class="ts">
+    <view class="ts-hd" data-key="{{item.key}}" bindtap="onToastToggle" aria-role="button" aria-label="{{item.title}}，点一下{{item.open ? '收起' : '展开'}}">
+      <view class="ts-ci" style="border-color: {{item.color}};"><image class="ts-ci-i" src="{{item.iconSrc}}" /></view>
+      <text class="ts-title">{{item.title}}</text>
+      <image class="ts-x" src="{{item.open ? upSrc : downSrc}}" />
+      <view class="ts-xb" data-key="{{item.key}}" catchtap="onToastClose" aria-role="button" aria-label="关闭"><image class="ts-x" src="{{closeSrc}}" /></view>
+    </view>
+    <block wx:if="{{item.open}}">
+      <view wx:if="{{item.body}}" class="ts-bd">{{item.body}}</view>
+      <view wx:if="{{item.who || item.time || item.customer}}" class="ts-mt">
+        <view wx:if="{{item.who}}" class="ts-mi"><image class="ts-mi-i" src="{{userSrc}}" />{{item.who}}</view>
+        <view wx:if="{{item.time}}" class="ts-mi"><image class="ts-mi-i" src="{{clockSrc}}" />{{item.time}}</view>
+        <view wx:if="{{item.customer}}" class="ts-mi"><image class="ts-mi-i" src="{{ordersSrc}}" />{{item.customer}}</view>
+      </view>
+      <view wx:if="{{item.kind === 'request'}}" class="ts-bt">
+        <view class="ts-b {{item.busy ? 'is-off' : ''}}" hover-class="ts-b-hover" data-key="{{item.key}}" catchtap="onToastReject" aria-role="button">驳回</view>
+        <view class="ts-b is-pri {{item.busy ? 'is-off' : ''}}" hover-class="ts-b-hover" data-key="{{item.key}}" catchtap="onToastApprove" aria-role="button">同意</view>
+        <view class="ts-b is-link" data-key="{{item.key}}" catchtap="onToastView" aria-role="button">看工单</view>
+      </view>
+      <view wx:elif="{{item.canView}}" class="ts-bt">
+        <view class="ts-b" hover-class="ts-b-hover" data-key="{{item.key}}" catchtap="onToastView" aria-role="button">去看看</view>
+      </view>
+    </block>
+    <view class="ts-ft" data-key="{{item.key}}" bindtap="onToastHold">
+      <text>{{item.foot}}</text>
+      <view class="ts-bar" style="width: {{item.barWidth}}; background: {{item.color}};"></view>
+    </view>
+  </view>
+  <view wx:if="{{toastMore > 0}}" class="ts-more" bindtap="toInbox" aria-role="button">还有 {{toastMore}} 条，去「通知」里看</view>
+</view>

@@ -9,6 +9,8 @@
 const icons = require('../utils/icons.js');
 const subscribe = require('../utils/subscribe.js');
 const api = require('../api/index.js');
+const alerts = require('../utils/alerts.js');
+const system = require('../utils/system.js');
 
 const ON = '#5B77F0'; // v2.6：选中统一成蓝色
 const OFF = '#8A8A8E';
@@ -38,6 +40,21 @@ function decorate(t) {
   return Object.assign({}, t, { iconOn: icons.get(t.nav ? t.icon : t.icon + '-fill', ON), iconOff: icons.get(t.icon, OFF) });
 }
 
+/** 通知卡片显示用：底下那行字、那条线有多长 */
+function toastView(t) {
+  const auto = !t.sticky && t.left > 0;
+  let foot = t.foot || '';
+  if (t.kind === 'request') foot = t.busy ? '提交中…' : '等你审批，不会自动关闭';
+  else if (auto) foot = t.left + ' 秒后自动收起，点一下留住';
+  else if (t.held) foot = '已留住，点右上角的叉关闭';
+  return {
+    key: t.key, kind: t.kind, title: t.title, body: t.body, who: t.who, customer: t.customer, time: t.time || '',
+    open: !!t.open, busy: !!t.busy, color: t.color, iconSrc: t.iconSrc, canView: !!t.orderId,
+    foot: foot, auto: auto,
+    barWidth: auto ? Math.round(t.left / t.total * 100) + '%' : '100%'
+  };
+}
+
 function buildItems(role) {
   if (!role) return [];
   // 总经理只看不操作，所以没有中间的新建
@@ -54,17 +71,36 @@ Component(subscribe.bindTaps({
     items: [],
     selected: '',
     meDot: false, // v2.6 有没看过的通知时，「我的」图标右上角有红点
-    hidden: false
+    hidden: false,
+    // v2.23 顶部通知卡片（数据在 utils/alerts.js）
+    toasts: [],
+    toastMore: 0,
+    toastTop: 70,
+    upSrc: icons.get('up', '#6E6E73'),
+    downSrc: icons.get('down', '#6E6E73'),
+    closeSrc: icons.get('close', '#6E6E73'),
+    userSrc: icons.get('user', '#8A8A8E'),
+    clockSrc: icons.get('clock', '#8A8A8E'),
+    ordersSrc: icons.get('orders', '#8A8A8E')
   },
   lifetimes: {
     attached() {
       this.refresh();
+      // 卡片放在页头下面（再往上会被微信右上角的胶囊按钮挡住）
+      this.setData({ toastTop: system.getNavMetrics().totalHeight + 6 });
+      this._unsub = alerts.subscribe((list, more) => {
+        this.setData({ toasts: list.map(toastView), toastMore: more });
+      });
+    },
+    detached() {
+      if (this._unsub) this._unsub();
     }
   },
   pageLifetimes: {
     show() {
       this.refresh();
       this.loadUnread();
+      alerts.start();
     }
   },
   methods: {
@@ -99,6 +135,76 @@ Component(subscribe.bindTaps({
       }).catch(() => {});
     },
 
+    /* ---------- v2.23 顶部通知卡片 ---------- */
+    onToastToggle(e) { alerts.toggle(e.currentTarget.dataset.key); },
+    onToastClose(e) { alerts.close(e.currentTarget.dataset.key); },
+    onToastHold(e) { alerts.hold(e.currentTarget.dataset.key); },
+
+    /** 看工单 / 去看看：进这张工单；普通通知点了就算看过，卡片收掉 */
+    onToastView(e) {
+      const t = alerts.find(e.currentTarget.dataset.key);
+      if (!t || !t.orderId) return;
+      if (t.kind !== 'request') alerts.close(t.key);
+      wx.navigateTo({ url: '/pages/order-detail/index?id=' + t.orderId });
+    },
+
+    toInbox() {
+      wx.navigateTo({ url: '/pages/inbox/index' });
+    },
+
+    onToastApprove(e) {
+      const t = alerts.find(e.currentTarget.dataset.key);
+      if (!t || t.busy) return;
+      wx.showModal({
+        title: '同意' + t.title,
+        content: [t.customer, t.who, t.body].filter(Boolean).join('\n'),
+        confirmText: '同意',
+        confirmColor: '#5B77F0',
+        success: (res) => {
+          if (!res.confirm) return;
+          this.answerRequest(t, api.orders.approveRequest(t.orderId, t.requestId, { silent: true, loading: '提交中' }), '已同意' + t.title);
+        }
+      });
+    },
+
+    onToastReject(e) {
+      const t = alerts.find(e.currentTarget.dataset.key);
+      if (!t || t.busy) return;
+      wx.showModal({
+        title: '驳回' + t.title,
+        editable: true,
+        placeholderText: '回复（选填），如：备件明天到，先别停',
+        confirmText: '驳回',
+        confirmColor: '#C81E2B',
+        success: (res) => {
+          if (!res.confirm) return;
+          const reply = (res.content || '').trim();
+          if (reply.length > 200) {
+            wx.showToast({ title: '回复不能超过 200 个字', icon: 'none' });
+            return;
+          }
+          this.answerRequest(t, api.orders.rejectRequest(t.orderId, t.requestId, reply, { silent: true, loading: '提交中' }), '已驳回' + t.title);
+        }
+      });
+    },
+
+    /** 提交同意 / 驳回：成功换成绿色结果卡片并刷新当前页面，失败给红色卡片（原来那张留着，可以再点） */
+    answerRequest(t, promise, okTitle) {
+      alerts.setBusy(t.key, true);
+      promise.then(() => {
+        alerts.remove(t.key);
+        alerts.result(true, okTitle, [t.customer, t.who].filter(Boolean).join(' · '));
+        const pages = getCurrentPages();
+        const cur = pages[pages.length - 1];
+        if (cur && typeof cur.onShow === 'function') {
+          try { cur.onShow(); } catch (err) { /* ignore */ }
+        }
+      }).catch((err) => {
+        alerts.setBusy(t.key, false);
+        alerts.result(false, '没有提交成功', (err && err.message) || '请检查网络后再试一次');
+      });
+    },
+
     onTap(e) {
       const item = this.data.items[e.currentTarget.dataset.index];
       if (!item) return;
@@ -122,4 +228,4 @@ Component(subscribe.bindTaps({
     }
   }
   // v1.4：切换 tab / 点中间按钮时顺带静默攒一条订阅消息额度（utils/subscribe.js topUp）
-}, ['onTap']));
+}, ['onTap', 'onToastApprove', 'onToastReject', 'onToastView']));

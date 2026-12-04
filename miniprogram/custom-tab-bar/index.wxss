@@ -22,3 +22,27 @@
 .label-center { font-weight: 700; }
 .icon-box { position: relative; width: 48rpx; height: 48rpx; }
 .tab-dot { position: absolute; top: -4rpx; right: -8rpx; width: 18rpx; height: 18rpx; border-radius: 50%; background: #E5484D; border: 4rpx solid #FFFFFF; box-sizing: border-box; }
+
+/* v2.23 顶部通知卡片 */
+.tsk { position: fixed; left: 20rpx; right: 20rpx; z-index: 2000; display: flex; flex-direction: column; gap: 16rpx; }
+.ts { background: #FFFFFF; border-radius: 28rpx; overflow: hidden; box-shadow: 0 20rpx 60rpx rgba(0, 0, 0, 0.16), 0 0 0 2rpx rgba(0, 0, 0, 0.04); animation: ts-in 0.26s ease-out; }
+@keyframes ts-in { from { opacity: 0; transform: translateY(-24rpx); } to { opacity: 1; transform: translateY(0); } }
+.ts-hd { display: flex; align-items: center; gap: 20rpx; padding: 26rpx 28rpx 0; }
+.ts-ci { flex: none; width: 48rpx; height: 48rpx; border-radius: 50%; border: 4rpx solid #5B77F0; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+.ts-ci-i { width: 28rpx; height: 28rpx; }
+.ts-title { flex: 1; min-width: 0; font-size: 31rpx; line-height: 44rpx; font-weight: 600; color: #1D1D1F; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-x { flex: none; width: 40rpx; height: 40rpx; display: block; }
+.ts-xb { flex: none; margin: -16rpx -16rpx -16rpx 0; padding: 16rpx; }
+.ts-bd { padding: 14rpx 28rpx 0 96rpx; font-size: 28rpx; line-height: 42rpx; color: #5E5E63; word-break: break-all; }
+.ts-mt { padding: 14rpx 28rpx 0 96rpx; display: flex; flex-wrap: wrap; gap: 8rpx 28rpx; font-size: 24rpx; line-height: 34rpx; color: #8A8A8E; }
+.ts-mi { display: flex; align-items: center; gap: 8rpx; max-width: 100%; }
+.ts-mi-i { flex: none; width: 28rpx; height: 28rpx; }
+.ts-bt { padding: 24rpx 28rpx 0 96rpx; display: flex; align-items: center; gap: 16rpx; }
+.ts-b { height: 72rpx; padding: 0 32rpx; border-radius: 20rpx; display: flex; align-items: center; font-size: 28rpx; font-weight: 600; color: #1D1D1F; background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #DCDCE0, 0 2rpx 4rpx rgba(0, 0, 0, 0.06); }
+.ts-b.is-pri { background: #5B77F0; color: #FFFFFF; box-shadow: none; }
+.ts-b.is-link { padding: 0 12rpx; box-shadow: none; color: #3D56C4; }
+.ts-b.is-off { opacity: 0.5; }
+.ts-b-hover { opacity: 0.8; }
+.ts-ft { position: relative; margin-top: 24rpx; padding: 18rpx 28rpx 24rpx; background: #F7F7F8; font-size: 24rpx; line-height: 34rpx; color: #8A8A8E; }
+.ts-bar { position: absolute; left: 0; bottom: 0; height: 8rpx; border-radius: 0 4rpx 4rpx 0; transition: width 1s linear; }
+.ts-more { align-self: center; height: 60rpx; padding: 0 28rpx; border-radius: 30rpx; background: rgba(29, 29, 31, 0.86); color: #FFFFFF; font-size: 24rpx; display: flex; align-items: center; }
