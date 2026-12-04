@@ -3,8 +3,10 @@
 .hx-pin { position: sticky; z-index: 20; background: var(--bg); padding: 8rpx 0 24rpx; }
 .hx-mo { display: flex; align-items: center; gap: 20rpx; padding: 0 32rpx 24rpx; }
 .hx-month { font-size: 34rpx; font-weight: 600; color: #1D1D1F; }
-.hx-arrow { flex: none; width: 60rpx; height: 60rpx; border-radius: 50%; background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #E6E8EE; display: flex; align-items: center; justify-content: center; }
-.hx-ex { margin-left: auto; height: 68rpx; padding: 0 28rpx; border-radius: 20rpx; background: #2F6BEB; color: #FFFFFF; font-size: 26rpx; font-weight: 600; display: flex; align-items: center; gap: 12rpx; }
+/* v2.25.4 月份两边的箭头不要圆底 */
+.hx-arrow { flex: none; width: 56rpx; height: 56rpx; display: flex; align-items: center; justify-content: center; }
+/* v2.25.4 导出按钮：浅绿底 + Excel 图标 */
+.hx-ex { margin-left: auto; height: 72rpx; padding: 0 28rpx; border-radius: 20rpx; background: #EAF6EE; color: #1E7A3C; font-size: 28rpx; font-weight: 600; display: flex; align-items: center; gap: 12rpx; }
 /* 全组小结：大数字旁边是这个月每天的小柱子，有人缺卡的那天是红的 */
 .hx-sum { margin: 0 28rpx; padding: 28rpx; border-radius: 32rpx; background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #E6E8EE; }
 .hx-sum-top { display: flex; align-items: flex-end; gap: 24rpx; }
@@ -29,8 +31,11 @@
 .hx-hint { flex: none; font-size: 24rpx; color: #8A8A8E; }
 .hx-ck-ln { border-bottom: 2rpx solid #EEF0F4; }
 .hx-err { margin-top: 24rpx; font-size: 26rpx; color: #C81E2B; }
-.hx-file { margin-top: 28rpx; padding: 28rpx; border-radius: 24rpx; background: #F5F7FF; display: flex; align-items: center; gap: 24rpx; }
-.hx-xls { flex: none; width: 80rpx; height: 92rpx; border-radius: 16rpx; background: #1E7A3C; color: #FFFFFF; font-size: 24rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.hx-file { margin-top: 28rpx; padding: 28rpx; border-radius: 24rpx; background: #F4FAF6; box-shadow: inset 0 0 0 2rpx #D5EBDC; display: flex; align-items: center; gap: 24rpx; }
+.hx-xls { flex: none; display: flex; }
+.hx-xi { flex: none; width: 72rpx; height: 72rpx; border-radius: 20rpx; background: #EAF6EE; display: flex; align-items: center; justify-content: center; }
 .hx-file-a { font-size: 28rpx; font-weight: 600; color: #1D1D1F; word-break: break-all; }
 .hx-file-b { margin-top: 4rpx; font-size: 24rpx; color: #8A8A8E; }
 .hx-tip { margin-top: 24rpx; font-size: 24rpx; line-height: 36rpx; color: #8A8A8E; }
+
+.hx .az-sheet-bt .az-btn { gap: 12rpx; }

@@ -5,7 +5,7 @@
       <view class="hx-arrow" hover-class="az-btn-hover" bindtap="onPrev" aria-role="button" aria-label="上个月"><ui-icon name="arrow-left" color="#1D1D1F" size="16" /></view>
       <text class="hx-month az-num">{{year}} 年 {{month}} 月</text>
       <view class="hx-arrow {{canNext ? '' : 'is-off'}}" hover-class="az-btn-hover" bindtap="onNext" aria-role="button" aria-label="下个月"><ui-icon name="right" color="{{canNext ? '#1D1D1F' : '#C7C7CC'}}" size="16" /></view>
-      <view class="hx-ex" hover-class="az-btn-hover" bindtap="onExportOpen" aria-role="button"><ui-icon name="send" color="#FFFFFF" size="15" />导出</view>
+      <view class="hx-ex" hover-class="az-btn-hover" bindtap="onExportOpen" aria-role="button"><ui-icon name="excel" color="#1E7A3C" size="18" />导出 Excel</view>
     </view>
     <!-- 全组小结：大数字 + 这个月每天一根小柱子 + 一行四个数 -->
     <view class="hx-sum" aria-label="全组 {{year}} 年 {{month}} 月现场 {{sum.hours}} 小时，{{sum.people}} 人，出差 {{sum.trip}} 天，补录 {{sum.supplement}} 次，缺卡 {{sum.missing}} 次">
@@ -63,11 +63,13 @@
       <view class="az-sheet-box">
         <view class="az-ck" data-key="hours" bindtap="onKind" aria-role="radio" aria-checked="{{kind === 'hours'}}">
           <view class="az-ck-box is-round {{kind === 'hours' ? 'is-on' : ''}}"></view>
-          <view>工时表<text class="az-ck-sub">汇总、每日统计、按客户、异常，加原始打卡明细</text></view>
+          <view class="hx-xi"><ui-icon name="excel" color="#1E7A3C" size="22" /></view>
+          <view class="az-grow">工时表<text class="az-ck-sub">汇总、每日统计、按客户、异常，加原始打卡明细</text></view>
         </view>
         <view class="az-ck" data-key="orders" bindtap="onKind" aria-role="radio" aria-checked="{{kind === 'orders'}}">
           <view class="az-ck-box is-round {{kind === 'orders' ? 'is-on' : ''}}"></view>
-          <view>工单台账<text class="az-ck-sub">总览、按工程师、按建单人、按客户、收费明细，加原始台账</text></view>
+          <view class="hx-xi"><ui-icon name="excel" color="#1E7A3C" size="22" /></view>
+          <view class="az-grow">工单台账<text class="az-ck-sub">总览、按工程师、按建单人、按客户、收费明细，加原始台账</text></view>
         </view>
       </view>
       <view class="az-sheet-lb">月份</view>
@@ -86,7 +88,7 @@
       <view wx:if="{{exportError}}" class="hx-err" role="alert">{{exportError}}</view>
       <view class="az-sheet-bt">
         <view class="az-btn is-plain" hover-class="az-btn-hover" bindtap="onSheetClose" aria-role="button">取消</view>
-        <view class="az-btn is-main {{exporting ? 'is-off' : ''}}" hover-class="az-btn-hover" bindtap="onExport" aria-role="button">{{exporting ? '正在生成…' : '生成 Excel'}}</view>
+        <view class="az-btn is-main {{exporting ? 'is-off' : ''}}" hover-class="az-btn-hover" bindtap="onExport" aria-role="button"><ui-icon wx:if="{{!exporting}}" name="export" color="#FFFFFF" size="17" />{{exporting ? '正在生成…' : '生成 Excel'}}</view>
       </view>
     </view>
   </block>
@@ -97,7 +99,7 @@
     <view class="az-sheet" catchtap="noop">
       <view class="az-sheet-tt">已经生成<view class="az-sheet-x" bindtap="onSheetClose" aria-role="button" aria-label="关闭"><ui-icon name="close" color="#1D1D1F" size="20" /></view></view>
       <view class="hx-file">
-        <view class="hx-xls">XLS</view>
+        <view class="hx-xls"><ui-icon name="excel" color="#1E7A3C" size="40" /></view>
         <view class="az-grow">
           <view class="hx-file-a">{{file.name}}</view>
           <view class="hx-file-b">和电脑后台导出的是同一份<text wx:if="{{file.sizeText}}"> · {{file.sizeText}}</text></view>
@@ -106,7 +108,7 @@
       <view class="hx-tip">手机上不能直接存到电脑。可以先打开看一眼，或者发到微信（比如发给「文件传输助手」），再在电脑微信里另存。</view>
       <view class="az-sheet-bt">
         <view class="az-btn is-plain" hover-class="az-btn-hover" bindtap="onOpenFile" aria-role="button">打开看看</view>
-        <view class="az-btn is-main" hover-class="az-btn-hover" bindtap="onShareFile" aria-role="button">发到微信</view>
+        <view class="az-btn is-main" hover-class="az-btn-hover" bindtap="onShareFile" aria-role="button"><ui-icon name="share-forward" color="#FFFFFF" size="17" />发到微信</view>
       </view>
     </view>
   </block>
