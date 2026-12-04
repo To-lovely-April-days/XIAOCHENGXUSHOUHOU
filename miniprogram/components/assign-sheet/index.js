@@ -123,6 +123,7 @@ Component(subscribe.bindTaps({
         this._raw = (list || []).map((e) => ({
           id: e.user.id,
           name: e.user.name,
+          user: e.user,
           loadText: e.loadText || '',
           onSiteNow: !!e.onSiteNow
         }));

@@ -24,17 +24,18 @@
         <view class="as-retry" bindtap="load">重试</view>
       </view>
       <view wx:elif="{{!engineers.length}}" class="as-state">暂无可选择的工程师，请在后台添加账号</view>
-      <view wx:for="{{engineers}}" wx:key="id" class="as-item {{item.disabled ? 'off' : ''}}" hover-class="{{item.disabled ? 'none' : 'as-item-hover'}}"
+      <view wx:for="{{engineers}}" wx:key="id" class="as-item {{item.disabled ? 'off' : ''}} {{item.radioOn || item.checkOn ? 'is-sel' : (item.chipOn ? 'is-ast' : '')}}" hover-class="{{item.disabled ? 'none' : 'as-item-hover'}}"
             data-id="{{item.id}}" bindtap="onPick" aria-role="{{item.check ? 'checkbox' : 'radio'}}"
             aria-checked="{{item.radioOn || item.checkOn}}" aria-disabled="{{item.disabled}}">
+        <avatar user="{{item.user}}" size="34" />
         <view class="as-item-main">
-          <view class="as-name">{{item.name}}<text wx:if="{{item.tag}}" class="as-current">{{item.tag}}</text></view>
-          <view class="as-load">{{item.loadText}}</view>
+          <view class="as-name"><text class="ellipsis">{{item.name}}</text><text wx:if="{{item.tag}}" class="as-current">{{item.tag}}</text></view>
+          <view wx:if="{{item.loadText}}" class="as-load ellipsis">{{item.loadText}}</view>
         </view>
         <view wx:if="{{item.chip}}" class="as-chip {{item.chipOn ? 'on' : ''}}" hover-class="as-hover" data-id="{{item.id}}" catchtap="onToggleAssist"
-              aria-role="checkbox" aria-checked="{{item.chipOn}}" aria-label="设为协助人">{{item.chipOn ? '✓ 协助' : '协助'}}</view>
+              aria-role="checkbox" aria-checked="{{item.chipOn}}" aria-label="设为协助人"><ui-icon wx:if="{{item.chipOn}}" name="check" color="#3D56C4" size="12" />协助</view>
         <view wx:if="{{item.check}}" class="as-check {{item.checkOn ? 'on' : ''}}">
-          <ui-icon wx:if="{{item.checkOn}}" name="check" color="#FFFFFF" size="14" stroke="3" />
+          <ui-icon wx:if="{{item.checkOn}}" name="check" color="#FFFFFF" size="13" />
         </view>
         <view wx:if="{{item.radio}}" class="as-radio {{item.radioOn ? 'on' : ''}}"><view class="as-radio-dot"></view></view>
       </view>
@@ -42,7 +43,7 @@
 
     <!-- request：说明（选填）；transfer（v1.3）：转交原因（必填） -->
     <input wx:if="{{kind === 'request' || kind === 'transfer'}}" class="as-note-input" value="{{note}}" bindinput="onNote" maxlength="200" cursor-spacing="140"
-           placeholder="{{notePlaceholder}}" placeholder-class="placeholder" catchtouchmove="noop" />
+           placeholder="{{notePlaceholder}}" placeholder-class="as-ph" catchtouchmove="noop" />
 
     <view class="as-note" catchtouchmove="noop">{{footNote}}</view>
     <view catchtouchmove="noop" class="as-confirm {{canConfirm && !submitting ? '' : 'disabled'}}" hover-class="{{canConfirm ? 'as-hover' : 'none'}}" bindtap="onConfirm">{{confirmLabel}}</view>
