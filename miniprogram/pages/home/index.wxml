@@ -18,7 +18,6 @@
       <view wx:if="{{unread > 0}}" class="head-dot"></view>
     </view>
   </view>
-  </view>
 
   <!-- v1.4 开启工单提醒（订阅消息从未选择过时显示；关闭后 7 天内不再出现） -->
   <view wx:if="{{subTip && role}}" class="nb-card sub-tip" aria-label="开启工单提醒">
