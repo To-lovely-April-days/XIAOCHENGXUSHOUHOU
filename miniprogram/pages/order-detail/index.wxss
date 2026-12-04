@@ -466,3 +466,25 @@ page { --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
 .fc-sub.amber { color: var(--amber); }
 /* 淡蓝底蓝字、整行宽；寄出类的动作前面有纸飞机 */
 .fc-btn { margin-top: 20rpx; height: 84rpx; border-radius: 20rpx; background: var(--acs); color: var(--ac-text); font-size: 28rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 12rpx; }
+
+/* v2.9 收费确认：轮到你时蓝色描边；状态是小标签；步骤前面是圆圈；按钮淡蓝底整行宽；判断面板用单选卡片 */
+.od-charge.todo { box-shadow: inset 0 0 0 3rpx var(--ac); }
+.od-charge-title { font-size: 30rpx; font-weight: 600; }
+.od-charge-pill { height: 48rpx; padding: 0 18rpx; border-radius: 14rpx; background: #F1F1F3; color: #5E5E63; }
+.od-charge-pill.amber { background: #FDF0DC; color: #9A5B00; }
+.od-charge-pill.green { background: #E4F4E8; color: #27774A; }
+.od-charge.todo .od-charge-pill { background: var(--acs); color: var(--ac-text); }
+.od-charge-step { align-items: flex-start; gap: 20rpx; padding-bottom: 16rpx; }
+.od-cmk { flex-shrink: 0; width: 36rpx; height: 36rpx; margin-top: 2rpx; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 20rpx; font-weight: 600; color: #B4B4B9; border: 3rpx solid #C9C9CE; background: #FFFFFF; }
+.od-cmk.done { border: none; background: #27A552; }
+.od-cmk.cur { border: none; background: var(--ac); color: #FFFFFF; }
+.od-charge-btn { height: 84rpx; border-radius: 20rpx; background: var(--acs); color: var(--ac-text); font-size: 28rpx; font-weight: 600; gap: 12rpx; }
+.od-charge-btn.minor { background: #FFFFFF; color: #1D1D1F; }
+.od-charge-go { gap: 12rpx; border-radius: 20rpx; height: 92rpx; font-size: 30rpx; }
+.od-charge-back { border-radius: 20rpx; height: 92rpx; font-size: 30rpx; }
+.od-rc { margin-top: 16rpx; display: flex; align-items: center; gap: 24rpx; padding: 24rpx 28rpx; border-radius: 24rpx; box-shadow: inset 0 0 0 2rpx #DCDCE0; }
+.od-rc.on { box-shadow: inset 0 0 0 3rpx var(--ac); background: #FAFBFF; }
+.od-ro { flex-shrink: 0; width: 36rpx; height: 36rpx; border-radius: 50%; box-sizing: border-box; border: 3rpx solid #C9C9CE; }
+.od-ro.on { border: 10rpx solid var(--ac); }
+.od-rc-t { font-size: 28rpx; font-weight: 600; color: #1D1D1F; }
+.od-rc-s { margin-top: 2rpx; font-size: 24rpx; color: #8A8A8E; }

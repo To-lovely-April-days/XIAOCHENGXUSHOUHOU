@@ -191,7 +191,7 @@
     </view>
 
     <!-- v2.2 收费确认：走到哪一步、等谁处理；轮到当前用户时有按钮 -->
-    <view wx:if="{{chargeCard}}" class="od-charge">
+    <view wx:if="{{chargeCard}}" class="od-charge {{chargeCard.action && !chargeCard.actionMinor ? 'todo' : ''}}">
       <view class="row-between">
         <text class="od-charge-title">收费确认</text>
         <text class="od-charge-pill {{chargeCard.tone}}">{{chargeCard.statusText}}</text>
@@ -208,7 +208,8 @@
       <view wx:if="{{chargeCard.directorNote}}" class="od-charge-note">审核意见：{{chargeCard.directorNote}}</view>
       <view wx:if="{{chargeCard.steps.length}}" class="od-charge-steps">
         <view wx:for="{{chargeCard.steps}}" wx:key="key" class="od-charge-step">
-          <view class="od-charge-dot {{item.state}}"></view>
+          <view wx:if="{{item.state === 'done'}}" class="od-cmk done"><ui-icon name="check" color="#FFFFFF" size="12" /></view>
+          <view wx:else class="od-cmk {{item.state}}">{{index + 1}}</view>
           <view class="flex1">
             <view class="od-charge-step-title">{{item.title}}</view>
             <view wx:if="{{item.sub}}" class="od-charge-step-sub {{item.state === 'cur' ? 'wait' : ''}}">{{item.sub}}</view>
@@ -217,7 +218,7 @@
       </view>
       <view wx:if="{{chargeCard.blockedHint}}" class="od-charge-hint">{{chargeCard.blockedHint}}</view>
       <view wx:if="{{chargeCard.action}}" class="od-charge-btn {{chargeCard.actionMinor ? 'minor' : ''}} {{busy ? 'disabled' : ''}}"
-            hover-class="btn-hover" bindtap="openChargeSheet" aria-role="button">{{chargeCard.action}}</view>
+            hover-class="btn-hover" bindtap="openChargeSheet" aria-role="button"><ui-icon wx:if="{{!chargeCard.actionMinor}}" name="money" color="#3D56C4" size="17" />{{chargeCard.action}}</view>
     </view>
 
     <!-- tabs -->
@@ -614,9 +615,16 @@
         <text class="muted od-appt-cancel" bindtap="closeChargeSheet">稍后再说</text>
       </view>
       <view class="od-appt-sub muted">认领后先判断是否收费。要收费的，交给销售报价，审核通过后再回到你手上。</view>
-      <view class="od-reasons" aria-role="radiogroup">
-        <view class="chip od-reason {{!chargeSheet.charge ? 'active' : ''}}" data-value="no" bindtap="onChargeChoice" aria-role="radio" aria-checked="{{!chargeSheet.charge}}">不收费（保内 / 免费）</view>
-        <view class="chip od-reason {{chargeSheet.charge ? 'active' : ''}}" data-value="yes" bindtap="onChargeChoice" aria-role="radio" aria-checked="{{chargeSheet.charge}}">需要收费</view>
+      <!-- v2.9 两张单选卡片，各带一句解释 -->
+      <view aria-role="radiogroup">
+        <view class="od-rc {{!chargeSheet.charge ? 'on' : ''}}" data-value="no" bindtap="onChargeChoice" aria-role="radio" aria-checked="{{!chargeSheet.charge}}">
+          <view class="od-ro {{!chargeSheet.charge ? 'on' : ''}}"></view>
+          <view class="flex1"><view class="od-rc-t">不收费</view><view class="od-rc-s">保修期内，或者免费处理</view></view>
+        </view>
+        <view class="od-rc {{chargeSheet.charge ? 'on' : ''}}" data-value="yes" bindtap="onChargeChoice" aria-role="radio" aria-checked="{{chargeSheet.charge}}">
+          <view class="od-ro {{chargeSheet.charge ? 'on' : ''}}"></view>
+          <view class="flex1"><view class="od-rc-t">需要收费</view><view class="od-rc-s">交给销售报价，销售总监和售后主管确认</view></view>
+        </view>
       </view>
       <block wx:if="{{chargeSheet.charge}}">
         <view class="od-sheet-label">交给哪位销售</view>
@@ -635,7 +643,7 @@
                 placeholder="{{chargeSheet.charge ? '如：设备已过保，需更换加热管和温控模块' : '如：保修期内'}}" placeholder-class="placeholder" show-confirm-bar="{{false}}" />
       <view class="od-charge-two">
         <view class="od-charge-back" hover-class="btn-hover" bindtap="backCharge" aria-role="button">取消</view>
-        <view class="od-charge-go {{busy ? 'disabled' : ''}}" hover-class="btn-hover" bindtap="saveCharge" aria-role="button">{{chargeSheet.charge ? '交给销售报价' : '确定不收费'}}</view>
+        <view class="od-charge-go {{busy ? 'disabled' : ''}}" hover-class="btn-hover" bindtap="saveCharge" aria-role="button"><ui-icon wx:if="{{chargeSheet.charge}}" name="send-fill" color="#FFFFFF" size="16" />{{chargeSheet.charge ? '交给销售报价' : '确定不收费'}}</view>
       </view>
     </block>
 
