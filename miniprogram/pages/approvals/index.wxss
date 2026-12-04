@@ -1,54 +1,64 @@
-/* pages/approvals 注册审批（v1.8） */
-page { background: #F6F6F4; }
-.ap-page { padding: 24rpx 32rpx calc(48rpx + env(safe-area-inset-bottom)); }
+/* pages/approvals 注册审批（v2.15 新样式：通栏，一人一张卡） */
+page { background: var(--bg); }
+.num-font { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.row-hover { opacity: 0.7; }
+.ap-page { padding: 8rpx 0 calc(48rpx + env(safe-area-inset-bottom)); }
 .ap-state { padding: 160rpx 40rpx 0; text-align: center; font-size: 28rpx; color: #6E6E73; }
 .ap-state-title { font-size: 34rpx; font-weight: 600; color: #1D1D1F; }
 .ap-state-desc { margin-top: 12rpx; font-size: 26rpx; line-height: 42rpx; color: #6E6E73; }
 .ap-retry { margin: 36rpx auto 0; width: 240rpx; }
 
-.ap-sub { display: flex; align-items: center; gap: 16rpx; padding: 24rpx 28rpx; border-radius: 28rpx; background: #FFF7E8; border: 2rpx solid rgba(196, 126, 10, 0.18); }
-.ap-sub-body { flex: 1; min-width: 0; }
+.ap-sec { background: #FFFFFF; padding: 28rpx 32rpx; margin-bottom: 16rpx; }
+.ap-sub { display: flex; align-items: center; gap: 24rpx; }
 .ap-sub-title { font-size: 28rpx; font-weight: 600; color: #1D1D1F; }
-.ap-sub-desc { margin-top: 4rpx; font-size: 24rpx; line-height: 36rpx; color: #6E6E73; }
-.ap-sub-state { flex-shrink: 0; font-size: 26rpx; color: #6E6E73; }
+.ap-sub-desc { margin-top: 2rpx; font-size: 24rpx; line-height: 34rpx; color: #8A8A8E; }
+.ap-sub-state { flex-shrink: 0; font-size: 26rpx; font-weight: 600; color: #6E6E73; }
 
-.ap-head { display: flex; align-items: center; gap: 12rpx; margin: 32rpx 8rpx 16rpx; }
-.ap-title { font-size: 32rpx; font-weight: 700; color: #1D1D1F; }
-.ap-count { min-width: 40rpx; height: 40rpx; padding: 0 12rpx; border-radius: 20rpx; background: #C81E2B; color: #FFFFFF; font-size: 24rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
-.ap-empty { padding: 56rpx 0; text-align: center; font-size: 28rpx; color: #8E8E93; background: #FFFFFF; border-radius: 32rpx; }
+.ap-th { display: flex; align-items: baseline; gap: 16rpx; background: #FFFFFF; padding: 28rpx 32rpx 20rpx; margin-bottom: 2rpx; }
+.ap-th-tap { margin-top: 16rpx; }
+.ap-title { font-size: 30rpx; font-weight: 700; color: #1D1D1F; }
+.ap-count { font-size: 26rpx; font-weight: 500; color: #8A8A8E; font-family: var(--font-num); }
+.ap-fold { margin-left: auto; font-size: 26rpx; font-weight: 500; color: #3D56C4; }
+.ap-empty { background: #FFFFFF; padding: 56rpx 0; text-align: center; font-size: 28rpx; color: #8A8A8E; }
 
-.ap-card { margin-bottom: 20rpx; padding: 28rpx 32rpx; border-radius: 32rpx; background: #FFFFFF; box-shadow: var(--shadow); }
-.ap-card-done { box-shadow: none; }
-.ap-row { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; }
-.ap-name { flex: 1; min-width: 0; font-size: 34rpx; font-weight: 600; color: #1D1D1F; }
-.ap-time { flex-shrink: 0; font-size: 24rpx; color: #8E8E93; }
-.ap-phone { margin-top: 6rpx; font-size: 28rpx; color: #6E6E73; }
-.ap-actions { margin-top: 24rpx; display: flex; gap: 20rpx; }
-.ap-tag { flex-shrink: 0; font-size: 24rpx; font-weight: 600; padding: 4rpx 16rpx; border-radius: 999rpx; background: #F0F0EE; color: #6E6E73; }
-.ap-tag.is-ok { background: #E8F3EC; color: #2F7A4B; }
-.ap-done { margin-top: 8rpx; font-size: 24rpx; line-height: 36rpx; color: #8E8E93; }
+.ap-card { background: #FFFFFF; padding: 28rpx 32rpx; margin-bottom: 16rpx; }
+.ap-row { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; margin-bottom: 8rpx; }
+.ap-name { flex: 1; min-width: 0; font-size: 30rpx; font-weight: 700; color: #1D1D1F; }
+.ap-time { flex-shrink: 0; font-size: 24rpx; color: #8A8A8E; }
+.ap-actions { margin-top: 20rpx; display: flex; gap: 16rpx; }
+.ap-tag { flex-shrink: 0; font-size: 24rpx; font-weight: 600; color: #B42323; }
+.ap-tag.is-ok { color: #1F7A44; }
 
-.ap-btn { flex: 1; height: 88rpx; border-radius: 22rpx; display: flex; align-items: center; justify-content: center; font-size: 30rpx; font-weight: 600; }
-.ap-btn-main { background: #C81E2B; color: #FFFFFF; }
-.ap-btn-danger { background: #C81E2B; color: #FFFFFF; }
-.ap-btn-plain { background: #F0F0EE; color: #1D1D1F; }
-.ap-btn.is-busy { background: #8E8E93; }
+.ap-r { position: relative; display: flex; align-items: baseline; gap: 20rpx; padding: 10rpx 0 10rpx 36rpx; font-size: 26rpx; line-height: 38rpx; color: #3A3A3C; }
+.ap-r::before { content: ""; position: absolute; left: 4rpx; top: 22rpx; width: 14rpx; height: 14rpx; border-radius: 50%; background: #B4B4B9; }
+.ap-r.d-k::before { background: #1D1D1F; }
+.ap-r.d-gn::before { background: #27A552; }
+.ap-r.d-r::before { background: #D23B3B; }
+.ap-r::after { content: ""; position: absolute; left: 10rpx; top: 40rpx; bottom: -18rpx; width: 2rpx; background: #D5D9E6; }
+.ap-r:last-child::after { display: none; }
+.ap-a { flex: 1; min-width: 0; word-break: break-all; }
 
-.ap-toggle { margin: 12rpx 0 20rpx; padding: 16rpx 0; text-align: center; font-size: 26rpx; color: #6E6E73; }
-.ap-note { margin-top: 24rpx; padding: 0 8rpx; font-size: 24rpx; line-height: 38rpx; color: #8E8E93; }
+.ap-btn { flex: 1; height: 80rpx; border-radius: 20rpx; display: flex; align-items: center; justify-content: center; font-size: 28rpx; font-weight: 600; }
+.ap-btn-main { flex: 1.6; background: #5B77F0; color: #FFFFFF; }
+.ap-btn-danger { flex: 1.6; background: #D23B3B; color: #FFFFFF; }
+.ap-btn-plain { background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #DCDCE0; color: #1D1D1F; }
+.ap-btn.is-busy { background: #C9CEDF; }
 
-.ap-mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 100; background: rgba(0, 0, 0, 0.45); display: flex; align-items: flex-end; }
-.ap-sheet { width: 100%; box-sizing: border-box; padding: 40rpx 32rpx calc(32rpx + env(safe-area-inset-bottom)); border-radius: 40rpx 40rpx 0 0; background: #FFFFFF; }
-.ap-sheet-title { font-size: 36rpx; font-weight: 700; color: #1D1D1F; }
+.ap-note { margin-top: 8rpx; padding: 16rpx 32rpx; font-size: 24rpx; line-height: 36rpx; color: #8A8A8E; }
+
+/* 通过 / 驳回 底部面板 */
+.ap-mask { position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 100; background: rgba(20, 20, 22, 0.42); display: flex; align-items: flex-end; }
+.ap-sheet { width: 100%; box-sizing: border-box; padding: 40rpx 32rpx calc(32rpx + env(safe-area-inset-bottom)); border-radius: 36rpx 36rpx 0 0; background: #FFFFFF; }
+.ap-sheet-title { font-size: 34rpx; font-weight: 600; color: #1D1D1F; }
 .ap-sheet-sub { margin-top: 6rpx; font-size: 26rpx; color: #6E6E73; }
-.ap-field { margin-top: 20rpx; min-height: 100rpx; padding: 0 28rpx; border-radius: 24rpx; border: 3rpx solid #DEDEDA; display: flex; align-items: center; gap: 16rpx; box-sizing: border-box; }
-.ap-field-col { flex-direction: column; align-items: stretch; gap: 8rpx; padding: 20rpx 28rpx; }
-.ap-label { width: 110rpx; flex-shrink: 0; font-size: 28rpx; color: #5E5E63; }
+.ap-field { margin-top: 20rpx; min-height: 88rpx; padding: 0 24rpx; border-radius: 20rpx; box-shadow: inset 0 0 0 2rpx #DCDCE0; display: flex; align-items: center; gap: 16rpx; box-sizing: border-box; }
+.ap-field-col { flex-direction: column; align-items: stretch; gap: 8rpx; padding: 20rpx 24rpx; }
+.ap-label { width: 110rpx; flex-shrink: 0; font-size: 26rpx; color: #8A8A8E; }
 .ap-field-col .ap-label { width: auto; }
-.ap-input { flex: 1; min-width: 0; height: 96rpx; font-size: 30rpx; color: #1D1D1F; }
+.ap-input { flex: 1; min-width: 0; height: 88rpx; font-size: 30rpx; color: #1D1D1F; }
 .ap-value { flex: 1; min-width: 0; font-size: 30rpx; color: #1D1D1F; }
-.ap-textarea { width: 100%; min-height: 120rpx; font-size: 30rpx; line-height: 44rpx; color: #1D1D1F; }
-.ap-ph { color: #8A8A8E; }
-.ap-hint { margin-top: 16rpx; font-size: 24rpx; line-height: 36rpx; color: #8E8E93; }
-.ap-error { margin-top: 20rpx; padding: 18rpx 24rpx; border-radius: 20rpx; background: #FBEDEE; font-size: 26rpx; line-height: 38rpx; color: #C81E2B; }
-.ap-sheet-actions { margin-top: 32rpx; display: flex; gap: 20rpx; }
+.ap-textarea { width: 100%; min-height: 120rpx; font-size: 28rpx; line-height: 42rpx; color: #1D1D1F; }
+.ap-ph { color: #B4B4B9; }
+.ap-hint { margin-top: 16rpx; font-size: 24rpx; line-height: 36rpx; color: #8A8A8E; }
+.ap-error { margin-top: 20rpx; padding: 18rpx 24rpx; border-radius: 20rpx; background: #FDE8E8; font-size: 26rpx; line-height: 38rpx; color: #B42323; }
+.ap-sheet-actions { margin-top: 32rpx; display: flex; gap: 16rpx; }

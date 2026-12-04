@@ -6,6 +6,7 @@ const format = require('../../utils/format.js');
 const enums = require('../../utils/enums.js');
 const system = require('../../utils/system.js');
 const subscribe = require('../../utils/subscribe.js');
+const nodesOf = require('../../utils/order-nodes.js').nodesOf;
 
 const PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 200; // 与服务端 OrderService.Query 的 pageSize 上限一致（须为 PAGE_SIZE 的整数倍）
@@ -134,7 +135,10 @@ function toListItem(o, role) {
     pending: pendingReqCount > 0,
     pendingReqCount: pendingReqCount,
     transferPending: !!o.pendingTransfer,
-    actionText: actionText
+    actionText: actionText,
+    // v2.15 圆点行：第一行是「设备 · 工单号」，后面是走到哪一步；主管的卡片底下再写建单人、服务方式、城市
+    nodes: nodesOf(Object.assign({}, o, { deviceText: [o.deviceText, o.orderNo].filter(Boolean).join(' · ') })),
+    footText: [(o.creator && o.creator.name) ? '建单 ' + o.creator.name : '', typeLabel(o), o.city || o.region || ''].filter(Boolean).join(' · ')
   };
 }
 

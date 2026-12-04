@@ -14,45 +14,47 @@
 
   <block wx:else>
     <!-- 新申请提醒开关 -->
-    <view wx:if="{{subShow}}" class="ap-sub" hover-class="row-hover" bindtap="onSubscribe" aria-role="button">
-      <view class="ap-sub-body">
+    <view wx:if="{{subShow}}" class="ap-sec ap-sub" hover-class="row-hover" bindtap="onSubscribe" aria-role="button">
+      <ui-icon name="bell" color="#1D1D1F" size="20" />
+      <view class="flex1">
         <view class="ap-sub-title">新申请提醒</view>
         <view class="ap-sub-desc">开启后，有人提交注册时微信会提醒你。弹窗里请勾选「总是保持以上选择」。</view>
       </view>
       <text class="ap-sub-state">{{subText}}</text>
-      <ui-icon name="right" color="#AEAEB2" size="18" stroke="2" />
+      <ui-icon name="right" color="#B4B4B9" size="16" />
     </view>
 
-    <view class="ap-head">
-      <text class="ap-title">待审批</text>
-      <text class="ap-count">{{pending.length}}</text>
-    </view>
-
+    <view class="ap-th"><text class="ap-title">待审批</text><text class="ap-count">{{pending.length}}</text></view>
     <view wx:if="{{!pending.length}}" class="ap-empty">没有待审批的注册申请</view>
     <view wx:for="{{pending}}" wx:key="id" class="ap-card">
       <view class="ap-row">
         <text class="ap-name ellipsis">{{item.name}}</text>
         <text class="ap-time">{{item.timeText}}</text>
       </view>
-      <view class="ap-phone num-font">{{item.phone}}</view>
+      <view class="ap-rows">
+        <view class="ap-r d-k"><text class="ap-a num-font">{{item.phone}}</text></view>
+      </view>
       <view class="ap-actions">
         <view class="ap-btn ap-btn-plain" hover-class="btn-hover" data-index="{{index}}" bindtap="onReject" aria-role="button">驳回</view>
         <view class="ap-btn ap-btn-main" hover-class="btn-hover" data-index="{{index}}" bindtap="onApprove" aria-role="button">通过</view>
       </view>
     </view>
 
-    <view wx:if="{{handled.length}}" class="ap-toggle" hover-class="btn-hover" bindtap="toggleHandled" aria-role="button">
-      {{showHandled ? '收起已处理' : '查看已处理（' + handled.length + '）'}}
+    <view wx:if="{{handled.length}}" class="ap-th ap-th-tap" hover-class="row-hover" bindtap="toggleHandled" aria-role="button">
+      <text class="ap-title">已处理</text><text class="ap-count">{{handled.length}}</text>
+      <text class="ap-fold">{{showHandled ? '收起' : '展开'}}</text>
     </view>
     <block wx:if="{{showHandled}}">
-      <view wx:for="{{handled}}" wx:key="id" class="ap-card ap-card-done">
+      <view wx:for="{{handled}}" wx:key="id" class="ap-card">
         <view class="ap-row">
           <text class="ap-name ellipsis">{{item.name}}</text>
           <text class="ap-tag {{item.status === 'Approved' ? 'is-ok' : ''}}">{{item.statusText}}</text>
         </view>
-        <view class="ap-phone num-font">{{item.phone}}</view>
-        <view wx:if="{{item.rejectReason}}" class="ap-done">驳回原因：{{item.rejectReason}}</view>
-        <view wx:if="{{item.doneText}}" class="ap-done">{{item.doneText}}</view>
+        <view class="ap-rows">
+          <view class="ap-r d-k"><text class="ap-a num-font">{{item.phone}}</text></view>
+          <view wx:if="{{item.rejectReason}}" class="ap-r d-r"><text class="ap-a">驳回原因：{{item.rejectReason}}</text></view>
+          <view wx:if="{{item.doneText}}" class="ap-r d-{{item.status === 'Approved' ? 'gn' : 'r'}}"><text class="ap-a">{{item.doneText}}</text></view>
+        </view>
       </view>
     </block>
 
