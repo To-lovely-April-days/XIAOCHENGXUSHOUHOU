@@ -1,23 +1,23 @@
 <nav-bar title="通知" />
 <view class="page ib">
-  <view wx:if="{{!ready}}" class="state">加载中…</view>
-  <empty wx:elif="{{error}}" text="{{error}}" desc="请检查网络后重试">
-    <view class="btn-secondary btn-sm" hover-class="btn-hover" bindtap="retry">重新加载</view>
-  </empty>
-  <view wx:elif="{{!rows.length}}" class="state">还没有通知。工单指派给你、申请有了结果、工单待验收时，会出现在这里。</view>
+  <view class="ib-head">
+    <text class="ib-t">最近的通知</text>
+    <text wx:if="{{unreadCount > 0}}" class="ib-n">{{unreadCount}} 条没看</text>
+    <view wx:if="{{ready && !error}}" class="ib-set" hover-class="btn-hover" bindtap="toSettings" aria-role="button">提醒设置</view>
+  </view>
+  <view wx:if="{{!ready}}" class="ib-state">加载中…</view>
+  <view wx:elif="{{error}}" class="ib-blank">
+    <empty text="{{error}}" desc="请检查网络后重试">
+      <view class="btn-secondary btn-sm" hover-class="btn-hover" bindtap="retry">重新加载</view>
+    </empty>
+  </view>
+  <view wx:elif="{{!rows.length}}" class="ib-state">还没有通知。工单指派给你、申请有了结果、工单待验收时，会出现在这里。</view>
   <block wx:else>
-    <view wx:for="{{rows}}" wx:key="id" class="row" hover-class="row-hover" data-id="{{item.orderId}}" bindtap="onRow" aria-role="button">
-      <view class="ic">
-        <ui-icon name="{{item.icon}}" color="#1D1D1F" size="20" />
-        <view wx:if="{{item.unread}}" class="un"></view>
-      </view>
-      <view class="flex1">
-        <view class="hd"><text class="t ellipsis">{{item.title}}</text><text class="tm">{{item.time}}</text></view>
-        <view wx:if="{{item.sub}}" class="sub ellipsis">{{item.sub}}</view>
-        <view wx:if="{{item.content}}" class="ct">{{item.content}}</view>
-      </view>
+    <view wx:for="{{rows}}" wx:key="id" class="ib-row {{item.unread ? 'is-new' : ''}}" hover-class="ib-row-hover" data-id="{{item.orderId}}" bindtap="onRow" aria-role="button">
+      <view class="ib-hd"><text class="ib-title ellipsis">{{item.title}}</text><text class="ib-tm">{{item.time}}</text></view>
+      <view wx:if="{{item.sub}}" class="ib-sub ellipsis">{{item.sub}}</view>
+      <view wx:if="{{item.content}}" class="ib-ct">{{item.content}}</view>
     </view>
-    <view class="tip">只显示最近 50 条。</view>
+    <view class="ib-tip">只显示最近 50 条。</view>
   </block>
-  <view wx:if="{{ready && !error}}" class="set" hover-class="btn-hover" bindtap="toSettings" aria-role="button">微信提醒设置</view>
 </view>

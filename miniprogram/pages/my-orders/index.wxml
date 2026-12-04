@@ -1,49 +1,50 @@
 <nav-bar title="我的工单" />
-<view class="page safe-bottom">
-  <view class="desc">本人负责、协助或已转交的工单</view>
-
-  <!-- v2.4 两个页签：维修工单 / 安装调试 -->
-  <view class="segmented kind-seg" aria-role="tablist">
-    <view class="segmented-item {{kind === 'Repair' ? 'active' : ''}}" data-kind="Repair" bindtap="onKind" aria-role="tab" aria-selected="{{kind === 'Repair'}}">维修工单<text class="kind-n">{{kindCounts.repair}}</text></view>
-    <view class="segmented-item {{kind === 'Install' ? 'active' : ''}}" data-kind="Install" bindtap="onKind" aria-role="tab" aria-selected="{{kind === 'Install'}}">安装调试<text class="kind-n">{{kindCounts.install}}</text></view>
+<view class="page safe-bottom mo-page">
+  <view class="mo-head">
+    <view class="mo-desc">本人负责、协助或已转交的工单</view>
+    <!-- v2.4 两个页签：维修工单 / 安装调试 -->
+    <view class="mo-kind" aria-role="tablist">
+      <view class="mo-kind-i {{kind === 'Repair' ? 'is-on' : ''}}" data-kind="Repair" bindtap="onKind" aria-role="tab" aria-selected="{{kind === 'Repair'}}">维修工单<text class="mo-kind-n">{{kindCounts.repair}}</text></view>
+      <view class="mo-kind-i {{kind === 'Install' ? 'is-on' : ''}}" data-kind="Install" bindtap="onKind" aria-role="tab" aria-selected="{{kind === 'Install'}}">安装调试<text class="mo-kind-n">{{kindCounts.install}}</text></view>
+    </view>
+    <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="mo-st-s" aria-label="筛选">
+      <view class="mo-st" aria-role="tablist">
+        <view wx:for="{{filters}}" wx:key="key" class="mo-st-i {{filter === item.key ? 'is-on' : ''}}"
+              data-key="{{item.key}}" bindtap="onFilter" aria-role="tab" aria-selected="{{filter === item.key}}">
+          <text>{{item.label}}</text><text class="mo-st-n">{{item.count}}</text>
+        </view>
+        <view class="mo-st-end"></view>
+      </view>
+    </scroll-view>
   </view>
 
-  <!-- v1.3 起有 5 个分组，小屏放不下：横向滚动（写法同「全部工单」的状态筛选） -->
-  <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="chips-bleed" aria-label="筛选">
-    <view class="chips-track">
-      <view wx:for="{{filters}}" wx:key="key" class="chip {{filter === item.key ? 'active' : ''}}"
-            data-key="{{item.key}}" bindtap="onFilter" aria-role="tab" aria-selected="{{filter === item.key}}">
-        {{item.label}}<text class="chip-count">{{item.count}}</text>
-      </view>
-      <view class="chips-end"></view>
-    </view>
-  </scroll-view>
-
-  <view wx:if="{{!ready}}" class="state">加载中…</view>
-  <empty wx:elif="{{error}}" text="{{error}}">
-    <view class="btn-secondary btn-sm" hover-class="btn-hover" bindtap="retry">重试</view>
-  </empty>
-  <empty wx:elif="{{!rows.length}}" text="该状态下暂无工单" />
-  <block wx:else>
-    <view wx:for="{{rows}}" wx:key="id" class="card row-card" hover-class="card-hover" hover-stay-time="80"
-          data-id="{{item.id}}" bindtap="goDetail">
-      <view class="row gap8">
-        <text class="customer ellipsis">{{item.customerName}}</text>
-        <text wx:if="{{item.assist}}" class="tag tag-sm assist-tag">协助</text>
-        <text wx:if="{{item.exitText}}" class="tag tag-sm assist-tag">{{item.exitText}}</text>
-        <text wx:if="{{item.transferPending}}" class="tag tag-sm assist-tag">转交待确认</text>
-      </view>
-      <view class="device ellipsis">{{item.device}}</view>
-      <view class="row gap8 foot">
-        <status-tag status="{{item.status}}" />
-        <text class="note ellipsis {{item.running ? 'red' : ''}} {{item.hold ? 'note-hold' : ''}}">{{item.note}}</text>
-        <view class="hours">
-          <view class="hours-label">我的现场工时</view>
-          <view class="hours-value num-bold">{{item.hours}}</view>
+  <view wx:if="{{!ready}}" class="mo-state">加载中…</view>
+  <view wx:elif="{{error}}" class="mo-blank">
+    <empty text="{{error}}">
+      <view class="btn-secondary btn-sm" hover-class="btn-hover" bindtap="retry">重试</view>
+    </empty>
+  </view>
+  <view wx:elif="{{!rows.length}}" class="mo-blank"><empty text="该状态下暂无工单" /></view>
+  <view wx:else class="mo-list">
+    <view wx:for="{{rows}}" wx:key="id" class="mo-c" hover-class="mo-c-hover" hover-stay-time="80" data-id="{{item.id}}" bindtap="goDetail">
+      <view class="mo-h">
+        <view class="mo-h-l">
+          <text class="mo-name ellipsis">{{item.customerName}}</text>
+          <text wx:if="{{item.assist}}" class="mo-tag">协助</text>
+          <text wx:if="{{item.exitText}}" class="mo-tag">{{item.exitText}}</text>
+          <text wx:if="{{item.transferPending}}" class="mo-tag">转交待确认</text>
+        </view>
+        <view class="mo-hours">
+          <view class="mo-hours-v">{{item.hours}}</view>
+          <view class="mo-hours-l">我的现场工时</view>
         </view>
       </view>
+      <view class="mo-rows">
+        <view class="mo-r d-k"><text class="mo-a ellipsis">{{item.device}}</text></view>
+        <view class="mo-r d-{{item.dot}} is-cur"><text class="mo-a ellipsis">{{item.line}}</text></view>
+      </view>
     </view>
-  </block>
+  </view>
 
-  <view wx:if="{{ready}}" class="tip" bindtap="goHall">认领新工单请到底部“工单”进入工单大厅。</view>
+  <view wx:if="{{ready}}" class="mo-tip" bindtap="goHall">认领新工单请到底部“工单”进入工单大厅。</view>
 </view>

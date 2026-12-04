@@ -32,7 +32,7 @@ function toRow(x) {
 }
 
 Page({
-  data: { ready: false, error: '', rows: [] },
+  data: { ready: false, error: '', rows: [], unreadCount: 0 },
 
   onShow() {
     auth.ensureLogin().then(() => this.load()).catch(() => {});
@@ -45,7 +45,8 @@ Page({
   load() {
     return api.me.inbox({ silent: true }).then((d) => {
       const items = (d && d.items) || [];
-      this.setData({ ready: true, error: '', rows: items.map(toRow) });
+      const rows = items.map(toRow);
+      this.setData({ ready: true, error: '', rows: rows, unreadCount: rows.filter((r) => r.unread).length });
       // 看过了：全部标成已读（这次进来还能看到哪些是新的，下次进来蓝点就没了）
       if (d && d.unread > 0) api.me.inboxRead({ silent: true }).catch(() => {});
       const g = getApp().globalData || {};

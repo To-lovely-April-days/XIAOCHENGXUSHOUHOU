@@ -11,7 +11,7 @@ function passwordError(p) {
 }
 
 Page({
-  data: { oldPassword: '', newPassword: '', confirm: '', show: false, busy: false, error: '' },
+  data: { oldPassword: '', newPassword: '', confirm: '', show: false, busy: false, error: '', hint: '还差：原密码、新密码、确认新密码' },
 
   onShow() {
     auth.ensureLogin().catch(() => {});
@@ -20,6 +20,10 @@ Page({
   onInput(e) {
     const patch = { error: '' };
     patch[e.currentTarget.dataset.k] = e.detail.value;
+    // 底部那行「还差：…」
+    const d = Object.assign({}, this.data, patch);
+    const miss = [['oldPassword', '原密码'], ['newPassword', '新密码'], ['confirm', '确认新密码']].filter((x) => !d[x[0]]).map((x) => x[1]);
+    patch.hint = miss.length ? '还差：' + miss.join('、') : '';
     this.setData(patch);
   },
 

@@ -1,8 +1,15 @@
-.privacy { padding-top: 24rpx; padding-bottom: calc(48rpx + env(safe-area-inset-bottom)); }
-.privacy.with-footer { padding-bottom: calc(200rpx + env(safe-area-inset-bottom)); }
-.h1 { font-size: 38rpx; font-weight: 700; line-height: 54rpx; }
-.meta { margin-top: 8rpx; font-size: 24rpx; color: #AEAEB2; }
-.h2 { margin-top: 36rpx; font-size: 30rpx; font-weight: 600; }
-.p { margin-top: 12rpx; font-size: 28rpx; line-height: 46rpx; color: #3A3A3C; }
-.link { margin-top: 40rpx; font-size: 26rpx; color: #6E6E73; text-decoration: underline; }
-.footer-bar .btn-primary, .footer-bar .btn-secondary { height: 96rpx; }
+/* pages/privacy 用户隐私保护指引（v2.16 新样式：白色面板，每一节前面有蓝色小竖条） */
+page { background: var(--bg); }
+.privacy { padding: 8rpx 0 0; }
+.pv-sheet { background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB; padding: 32rpx 32rpx calc(64rpx + env(safe-area-inset-bottom)); min-height: calc(100vh - 8rpx); box-sizing: border-box; }
+.privacy.with-footer .pv-sheet { padding-bottom: calc(220rpx + env(safe-area-inset-bottom)); }
+.h1 { font-size: 36rpx; font-weight: 600; line-height: 52rpx; color: #1D1D1F; }
+.meta { margin-top: 8rpx; font-size: 24rpx; color: #8A8A8E; }
+.h2 { position: relative; margin-top: 44rpx; padding-left: 22rpx; font-size: 30rpx; font-weight: 600; color: #1D1D1F; }
+.h2::before { content: ""; position: absolute; left: 0; top: 8rpx; width: 6rpx; height: 28rpx; border-radius: 4rpx; background: #5B77F0; }
+.p { margin-top: 16rpx; font-size: 26rpx; line-height: 42rpx; color: #3A3A3C; }
+.link { margin-top: 48rpx; font-size: 26rpx; font-weight: 500; color: #3D56C4; }
+.pv-foot { gap: 16rpx; box-shadow: 0 -2rpx 0 #E9E9EB; }
+.pv-no { flex: 1; height: 96rpx; border-radius: 20rpx; box-shadow: inset 0 0 0 2rpx #DCDCE0; background: #FFFFFF; color: #1D1D1F; font-size: 30rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.pv-yes { flex: 1.6; height: 96rpx; line-height: 96rpx; margin: 0; padding: 0; border-radius: 20rpx; background: #5B77F0; color: #FFFFFF; font-size: 30rpx; font-weight: 600; }
+.pv-yes::after { border: none; }

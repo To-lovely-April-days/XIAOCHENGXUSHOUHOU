@@ -1,5 +1,5 @@
 <view class="page privacy {{authorize ? 'with-footer' : ''}}">
-  <view class="card card-lg">
+  <view class="pv-sheet">
     <view class="h1">霍桐售后工单 用户隐私保护指引</view>
     <view class="meta">更新日期：{{updated}}</view>
     <view class="p">本小程序仅供霍桐公司员工（售后工程师、销售、售后主管）处理售后服务工单与现场打卡使用。我们只在完成工作所必需的范围内收集和使用你的信息，具体如下。</view>
@@ -28,9 +28,9 @@
     <view class="link" bindtap="openOfficial">查看微信官方隐私保护指引</view>
   </view>
 
-  <view wx:if="{{authorize}}" class="footer-bar">
-    <view class="btn-secondary flex1" hover-class="btn-hover" bindtap="onDisagree">不同意</view>
-    <button id="agree-privacy-btn" class="btn-primary flex1" hover-class="btn-hover"
+  <view wx:if="{{authorize}}" class="footer-bar pv-foot">
+    <view class="pv-no" hover-class="btn-hover" bindtap="onDisagree">不同意</view>
+    <button id="agree-privacy-btn" class="pv-yes" hover-class="btn-hover"
             open-type="agreePrivacyAuthorization" bindagreeprivacyauthorization="onAgree">同意并继续</button>
   </view>
 </view>

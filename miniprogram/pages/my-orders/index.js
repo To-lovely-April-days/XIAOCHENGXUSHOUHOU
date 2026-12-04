@@ -69,7 +69,10 @@ function toRow(o) {
     note: note.text,
     running: !!note.running,
     hold: !!note.hold,
-    hours: hoursOf(o)
+    hours: hoursOf(o),
+    // v2.16 圆点行：状态文字 + 圆点颜色（k 黑 / b 蓝 / a 橙 / g 灰 / v 紫 / gn 绿）
+    line: [former ? '' : ((enums.STATUS[o.status] || {}).label || ''), note.text].filter(Boolean).join(' · '),
+    dot: former ? 'g' : ({ Pending: 'k', Accepted: 'b', InProgress: 'a', OnHold: 'g', Submitted: 'v', Closed: 'gn' }[o.status] || 'b')
   };
 }
 

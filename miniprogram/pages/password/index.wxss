@@ -1,16 +1,19 @@
-/* pages/password 修改密码（v1.5） */
-page { background: #F6F6F4; }
-.pwd-page { padding: 24rpx 32rpx calc(48rpx + env(safe-area-inset-bottom)); }
-.pwd-card { background: #FFFFFF; border-radius: 32rpx; box-shadow: var(--shadow); padding: 0 32rpx; }
-.pwd-field { display: flex; align-items: center; min-height: 108rpx; border-bottom: 2rpx solid #F0F0EE; }
-.pwd-field:last-child { border-bottom: none; }
-.pwd-label { width: 190rpx; flex-shrink: 0; font-size: 28rpx; color: #1D1D1F; }
-.pwd-input { flex: 1; min-width: 0; height: 108rpx; font-size: 28rpx; color: #1D1D1F; }
-.pwd-ph { color: #AEAEB2; }
-.pwd-show { margin-top: 28rpx; padding: 8rpx; display: flex; align-items: center; gap: 14rpx; font-size: 26rpx; color: #6E6E73; }
-.pwd-check { width: 34rpx; height: 34rpx; border-radius: 10rpx; border: 3rpx solid #C7C7C5; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
-.pwd-check.is-on { background: #1D1D1F; border-color: #1D1D1F; }
-.pwd-error { margin-top: 24rpx; padding: 20rpx 24rpx; border-radius: 20rpx; background: #FBEDEE; font-size: 26rpx; line-height: 38rpx; color: #C81E2B; }
-.pwd-btn { margin-top: 40rpx; height: 100rpx; border-radius: 24rpx; background: #1D1D1F; color: #FFFFFF; font-size: 32rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; }
-.pwd-btn.is-busy { background: #8E8E93; }
-.pwd-note { margin-top: 28rpx; padding: 0 8rpx; font-size: 24rpx; line-height: 38rpx; color: #8E8E93; }
+/* pages/password 修改密码（v2.16 新样式：白色面板，标题在上，底部写还差什么） */
+page { background: var(--bg); }
+.pwd-page { margin-top: 8rpx; padding: 32rpx 32rpx 0; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB; min-height: calc(100vh - 8rpx); box-sizing: border-box; }
+.pwd-g { margin-top: 28rpx; }
+.pwd-g-first { margin-top: 0; }
+.pwd-l { margin-bottom: 16rpx; font-size: 26rpx; font-weight: 600; color: #6E6E73; }
+.pwd-req { color: #D23B3B; margin-left: 4rpx; }
+.pwd-i { height: 88rpx; border-radius: 20rpx; box-shadow: inset 0 0 0 2rpx #DCDCE0; padding: 0 24rpx; font-size: 30rpx; color: #1D1D1F; }
+.pwd-ph { color: #B4B4B9; }
+.pwd-show { margin-top: 32rpx; display: flex; align-items: center; gap: 16rpx; font-size: 28rpx; color: #3A3A3C; }
+.pwd-check { width: 40rpx; height: 40rpx; border-radius: 12rpx; box-shadow: inset 0 0 0 3rpx #C9C9CE; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+.pwd-check.is-on { background: #5B77F0; box-shadow: none; }
+.pwd-error { margin-top: 28rpx; padding: 20rpx 24rpx; border-radius: 20rpx; background: #FDE8E8; font-size: 26rpx; line-height: 38rpx; color: #B42323; }
+.pwd-note { margin-top: 28rpx; font-size: 24rpx; line-height: 36rpx; color: #8A8A8E; }
+.pwd-space { height: calc(260rpx + env(safe-area-inset-bottom)); }
+.pwd-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; background: #FFFFFF; box-shadow: 0 -2rpx 0 #E9E9EB; padding: 20rpx 32rpx calc(24rpx + env(safe-area-inset-bottom)); }
+.pwd-foot-hint { margin-bottom: 16rpx; font-size: 24rpx; line-height: 36rpx; color: #6E6E73; }
+.pwd-btn { height: 96rpx; border-radius: 20rpx; background: #5B77F0; color: #FFFFFF; font-size: 32rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+.pwd-btn.is-off { background: #C9CEDF; }
