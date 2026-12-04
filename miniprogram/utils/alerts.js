@@ -35,7 +35,9 @@ const state = {
   pollTimer: null,
   tickTimer: null,
   loading: false,
-  userId: 0
+  userId: 0,
+  waitTimer: null,
+  waitTries: 0
 };
 
 function iconOf(title) {
@@ -161,7 +163,16 @@ function loadInbox() {
 function refresh() {
   const app = getApp();
   const user = app && app.globalData && app.globalData.user;
-  if (!user || state.loading) return Promise.resolve();
+  if (!user) {
+    // 刚打开小程序时登录还没完成（要先问服务器「我是谁」）：过 1 秒再来，不等下一个 30 秒
+    if (!state.waitTimer && state.waitTries < 20) {
+      state.waitTries += 1;
+      state.waitTimer = setTimeout(() => { state.waitTimer = null; refresh(); }, 1000);
+    }
+    return Promise.resolve();
+  }
+  state.waitTries = 0;
+  if (state.loading) return Promise.resolve();
   if (user.id !== state.userId) {
     // 换了账号：之前那个人的卡片全部清掉
     state.userId = user.id;
@@ -286,6 +297,7 @@ function start() {
     state.hooked = true;
     try { wx.onAppHide(stop); } catch (e) { /* ignore */ }
   }
+  state.waitTries = 0;
   refresh();
   if (!state.pollTimer) state.pollTimer = setInterval(refresh, POLL_MS);
 }
@@ -294,6 +306,8 @@ function start() {
 function stop() {
   if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
   if (state.tickTimer) { clearInterval(state.tickTimer); state.tickTimer = null; }
+  if (state.waitTimer) { clearTimeout(state.waitTimer); state.waitTimer = null; }
+  state.waitTries = 0;
 }
 
 function find(key) {

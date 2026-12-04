@@ -113,6 +113,8 @@ Component(subscribe.bindTaps({
       const role = (user && user.role) || '';
       if (role === this.data.role && this.data.items.length) return;
       this.setData({ role: role, items: buildItems(role) });
+      // 登录完成 / 换了账号：马上看一遍有没有等他处理的事
+      if (role) alerts.refresh();
     },
 
     /**
