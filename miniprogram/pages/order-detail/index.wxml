@@ -10,38 +10,55 @@
   </view>
 
   <block wx:elif="{{order}}">
-    <!-- 公共头部 -->
-    <view class="od-head">
-      <!-- v2.6 头部：客户 + 地址两行，右边状态；下面四个图标步骤 -->
-      <view class="od-route">
-        <view class="od-rdots"><view class="od-rdot"></view><view class="od-rline"></view><view class="od-rdot"></view></view>
-        <view class="flex1">
-          <view class="od-ra">{{order.customerName}}</view>
-          <view class="od-ra od-ra2">{{order.address || order.deviceText}}</view>
-        </view>
-        <status-tag status="{{order.status}}" />
-      </view>
-      <view class="od-sub-row">
+    <!-- v2.24 顶部：客户（不包在卡片里）→ 总进度卡片 → 一步一张的步骤卡片 → 价格 / 工时 / 建单人 -->
+    <view class="eh">
+      <view class="eh-nm">{{order.customerName}}</view>
+      <view class="eh-tg">
         <urgency-tag urgency="{{order.urgency}}" size="md" />
-        <text wx:if="{{isInstall}}" class="od-kind">安装调试</text>
-        <text class="od-device flex1">{{order.deviceText}}</text>
+        <text wx:if="{{typeText}}" class="eh-chip is-bl">{{typeText}}</text>
+        <text wx:if="{{order.deviceText}}" class="eh-chip">{{order.deviceText}}</text>
       </view>
-      <!-- v2.8 返厂工单：细竖条 + 百分比 + 走到哪一步（代替图标步骤） -->
-      <view wx:if="{{facHead}}" class="od-fh" aria-label="返厂进度 {{facHead.pct}}%">
-        <view class="od-fh-row">
-          <view class="od-tk"><view wx:for="{{facHead.ticks}}" wx:key="index" class="od-tk-i {{item ? 'on' : ''}}"></view></view>
-          <text class="od-fh-pct">{{facHead.pct}}%</text>
-        </view>
-        <view class="od-fh-line">{{facHead.line}}</view>
-      </view>
-      <view wx:else class="od-nodes {{nodes.length > 4 ? 'n5' : ''}}" aria-label="工单进度">
-        <view class="od-nline"><view class="od-nfill" style="width: {{nodeFill}}%;"></view></view>
-        <view wx:for="{{nodes}}" wx:key="key" class="od-node {{item.on ? 'on' : ''}}">
-          <view class="od-node-ic"><ui-icon name="{{item.icon}}" color="{{item.on ? '#FFFFFF' : '#8A8A8E'}}" size="18" /></view>
-          <text class="od-node-t">{{item.label}}</text>
-        </view>
-      </view>
+      <view wx:if="{{order.address}}" class="eh-ad"><ui-icon name="location" color="#8A8A8E" size="15" /><text class="flex1">{{order.address}}</text></view>
+    </view>
 
+    <view wx:if="{{prog}}" class="eo" bindtap="onToggleSteps" aria-role="button" aria-label="总进度 {{prog.title}}，{{prog.count}}，点一下{{stepsOpen ? '收起' : '展开'}}步骤">
+      <view class="eo-h">
+        <view class="eo-ck is-{{prog.tone}}"><ui-icon name="{{prog.icon}}" color="#FFFFFF" size="18" /></view>
+        <text class="eo-t">总进度 · <text class="eo-tb">{{prog.title}}</text></text>
+        <view class="eo-go"><ui-icon name="{{stepsOpen ? 'up' : 'down'}}" color="#3A3A3C" size="18" /></view>
+      </view>
+      <view class="eo-tk">
+        <block wx:for="{{prog.ticks}}" wx:key="index">
+          <view wx:if="{{item.thumb}}" class="eo-th"></view>
+          <view class="eo-ti {{item.on ? 'is-on' : ''}}" style="opacity: {{item.op}};"></view>
+        </block>
+      </view>
+      <view class="eo-ft"><text class="flex1 ellipsis">{{prog.line}}</text><text class="eo-n">{{prog.count}}</text></view>
+    </view>
+
+    <block wx:if="{{prog && stepsOpen}}">
+      <view class="es-sec">处理步骤</view>
+      <view wx:for="{{prog.steps}}" wx:key="key" class="es is-{{item.state}}">
+        <view class="es-l">
+          <view class="es-c">
+            <view wx:if="{{item.state === 'done'}}" class="es-u"><ui-icon name="check" color="#FFFFFF" size="14" /></view>
+            <ui-icon wx:elif="{{item.state === 'cur'}}" name="flash" color="#FFFFFF" size="18" />
+            <view wx:else class="es-u"></view>
+          </view>
+          <view wx:if="{{!item.last}}" class="es-ln"></view>
+        </view>
+        <view class="es-cd">
+          <view class="es-rg is-{{item.ring}}"><view class="es-rg-in"><ui-icon name="{{item.icon}}" color="#FFFFFF" size="18" /></view></view>
+          <view class="es-g">
+            <view class="es-a">{{item.label}}</view>
+            <view class="es-b">{{item.sub}}</view>
+          </view>
+          <view wx:if="{{item.btn}}" class="es-x" hover-class="btn-hover" catchtap="onStepAssign" aria-role="button">{{item.btn}}</view>
+        </view>
+      </view>
+    </block>
+
+    <view class="od-head od-head-slim">
       <view class="od-grid">
         <!-- 工程师不显示价格：第 1 格为维修类型 -->
         <view class="od-cell" wx:if="{{isEngineerView}}">
@@ -67,18 +84,6 @@
             <text class="od-creator-name ellipsis">{{order.creator.name}}</text>
           </view>
         </view>
-      </view>
-
-      <!-- 处理人（销售 / 主管视角） -->
-      <view wx:if="{{!isEngineerView}}" class="od-assignee row">
-        <block wx:if="{{order.assignee}}">
-          <avatar user="{{order.assignee}}" size="40" />
-          <view class="flex1">
-            <view class="od-assignee-name">{{order.assignee.name}} <text class="od-assignee-role">· 处理人</text></view>
-            <view class="od-assignee-sub num-font">{{assigneeSub}}</view>
-          </view>
-        </block>
-        <view wx:else class="od-assignee-none muted">暂无处理人<text wx:if="{{order.status === 'Pending'}}">，等待认领或主管指派</text></view>
       </view>
 
       <!-- 价格建议（销售：我方建议；主管：待处理的建议，点击去定价） -->

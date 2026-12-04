@@ -779,9 +779,122 @@ function buildNodes(d) {
   return { list: list, fill: n > 1 ? Math.round((n - 1) / (list.length - 1) * 100) : 0 };
 }
 
+/**
+ * v2.24 顶部「总进度」卡片 + 一步一张的步骤卡片。
+ * 步骤沿用 buildNodes 的那几步；每步三种状态：done 做完 / cur 正在做 / no 还没到。
+ * @param {Object} d 工单详情
+ * @param {{who:string, hours:string, onSite:boolean, canAssign:boolean}} ctx
+ */
+const PROG_HEAD = {
+  Pending: { tone: 'gy', icon: 'orders' },
+  Accepted: { tone: 'bl', icon: 'clock' },
+  InProgress: { tone: 'or', icon: 'flash' },
+  OnHold: { tone: 'gy', icon: 'pause' },
+  Submitted: { tone: 'vi', icon: 'eye' },
+  Closed: { tone: 'gn', icon: 'check' },
+  Voided: { tone: 'gy', icon: 'close' }
+};
+const PROG_TICKS = 34;
+
+function buildProgress(d, ctx) {
+  const onsite = d.serviceType === 'Onsite';
+  const factory = d.serviceType === 'Factory';
+  let status = d.status;
+  if (status === 'OnHold') status = (d.hold && d.hold.fromStatus) || d.holdFromStatus || 'InProgress';
+  const step = (enums.STATUS[status] || {}).step || 0;
+  const voided = d.status === 'Voided';
+  const fnodes = (d.factory && d.factory.nodes) || [];
+  const fdone = {};
+  fnodes.forEach((x) => { fdone[x.node] = x.state === 'done'; });
+  const fcur = fnodes.filter((x) => x.state === 'current')[0];
+  const fline = fcur ? (fcur.label || (enums.FACTORY_NODE[fcur.node] || {}).label || '') : '';
+  const firstArrive = sortPunches(d.punches).filter((p) => p.kind === 'Arrive')[0];
+
+  // 每一步：做没做完 + 三种状态下各写什么
+  let list;
+  if (factory) {
+    list = [
+      { key: 'claim', icon: 'orders', label: '认领', done: step >= 2 },
+      { key: 'arrive', icon: 'home', label: '到厂', done: !!fdone.FactoryReceived || step >= 4, no: '设备寄到工厂，工厂收货', cur: fline || '等设备寄到工厂', ok: '工厂已收货' },
+      { key: 'doing', icon: 'edit', label: '维修', done: !!fdone.ShippedBack || step >= 4, no: '检测、维修', cur: fline || '工厂检测、维修中', ok: '已修好' },
+      { key: 'back', icon: 'transfer', label: '寄回', done: !!fdone.ShippedBack || step >= 4, no: '修好后寄回客户', cur: fline || '等寄回客户', ok: '已寄回客户' },
+      { key: 'done', icon: 'check', label: '完工', done: step >= 5 }
+    ];
+  } else {
+    list = [
+      { key: 'claim', icon: 'orders', label: '认领', done: step >= 2 },
+      onsite
+        ? { key: 'arrive', icon: 'location', label: '到场', done: step >= 3, no: '工程师上门，到场打卡',
+          cur: d.appointmentTime ? '预约 ' + format.formatDateTimeShort(d.appointmentTime) : '等工程师上门，到场打卡',
+          ok: firstArrive ? monthDayHm(firstArrive.time) + ' 首次到场' : '已到场' }
+        : { key: 'arrive', icon: 'location', label: '开始', done: step >= 3, no: '工程师开始处理', cur: '等工程师开始处理', ok: '已开始处理' },
+      onsite
+        ? { key: 'doing', icon: 'edit', label: '处理', done: step >= 4, no: '现场维修，离场打卡计工时',
+          cur: '现场 ' + ctx.hours + (ctx.onSite ? ' · 正在现场' : ' · 当前不在现场'), ok: '现场共 ' + ctx.hours }
+        : { key: 'doing', icon: 'edit', label: '处理', done: step >= 4, no: '处理问题', cur: '工程师处理中', ok: '已处理完' },
+      { key: 'done', icon: 'check', label: '完工', done: step >= 5 }
+    ];
+  }
+  const curIdx = voided ? -1 : list.findIndex((x) => !x.done);
+  const steps = list.map((x, i) => {
+    const state = x.done ? 'done' : (i === curIdx ? 'cur' : 'no');
+    let sub = state === 'done' ? x.ok : (state === 'cur' ? x.cur : x.no);
+    let btn = '';
+    if (x.key === 'claim') {
+      if (state === 'done') sub = ctx.who || '已有处理人';
+      else {
+        sub = state === 'cur' ? '还没有人接，等待认领或主管指派' : '等待认领或主管指派';
+        if (state === 'cur' && ctx.canAssign) { sub = '还没有人接'; btn = '指派'; }
+      }
+    }
+    if (x.key === 'done') {
+      sub = state === 'done' ? '主管已验收，已闭环' : (state === 'cur' ? '已提交完工，等主管验收' : (factory ? '寄回后提交完工，主管验收' : '上传照片和签字件，主管验收'));
+    }
+    return {
+      key: x.key, icon: x.icon, label: x.label, state: state, sub: sub || '', btn: btn,
+      // 做完的圆环一绿一青交替，正在做的橙色半满，没到的灰色
+      ring: state === 'done' ? (i % 2 ? 'tl' : 'gn') : (state === 'cur' ? 'or' : 'gy'),
+      last: i === list.length - 1
+    };
+  });
+  const doneN = steps.filter((x) => x.state === 'done').length;
+
+  // 那一排细竖条：做到哪就深到哪
+  let ratio = (doneN + (curIdx >= 0 ? 0.5 : 0)) / list.length;
+  if (doneN === 0) ratio = 0;
+  if (voided) ratio = 0;
+  const on = Math.max(0, Math.min(PROG_TICKS, Math.round(PROG_TICKS * ratio)));
+  const ticks = [];
+  for (let i = 0; i < PROG_TICKS; i++) {
+    ticks.push({ on: i < on, thumb: i === on && !voided, op: i < on ? (1 - (i / Math.max(on, 1)) * 0.55).toFixed(2) : '1' });
+  }
+
+  const head = PROG_HEAD[d.status] || PROG_HEAD.Pending;
+  let line = '';
+  switch (d.status) {
+    case 'Pending': line = '等待认领或主管指派'; break;
+    case 'Accepted': line = factory ? '等设备寄到工厂' : (d.appointmentTime ? '预约 ' + format.formatDateTimeShort(d.appointmentTime) : (onsite ? '等工程师上门' : '等工程师开始处理')); break;
+    case 'InProgress': line = onsite ? (ctx.onSite ? '正在现场 · 累计 ' + ctx.hours : '累计现场 ' + ctx.hours) : (factory ? (fline || '返厂处理中') : '工程师处理中'); break;
+    case 'OnHold': line = enums.holdTextOf(d) || '暂停中，等待客户 / 备件 / 外部'; break;
+    case 'Submitted': line = '已提交完工，等主管验收'; break;
+    case 'Closed': line = onsite ? '现场共 ' + ctx.hours : '已闭环'; break;
+    default: line = ''; break;
+  }
+  return {
+    tone: head.tone, icon: head.icon,
+    title: enums.label(enums.STATUS, d.status),
+    line: line,
+    count: voided ? '' : doneN + ' / ' + list.length + ' 步',
+    ticks: ticks,
+    steps: steps
+  };
+}
+
 Page(subscribe.bindTaps({
   data: {
     loading: true,
+    prog: null,       // v2.24 顶部总进度 + 步骤卡片
+    stepsOpen: true,  // 步骤卡片展开着；点总进度右边的箭头收起
     error: '',
     order: null,
     role: '',
@@ -1024,6 +1137,12 @@ Page(subscribe.bindTaps({
         count: (d.punches || []).filter((p) => p.kind === 'Arrive').length + ' 次'
       } : null,
       hoursText: format.formatDuration((d.totalMinutes || 0) + extra),
+      prog: buildProgress(d, {
+        who: d.assignee ? [d.assignee.name, (this.assigneeSub(d).split(' · ')[1] || '')].filter(Boolean).join(' · ') : '',
+        hours: format.formatDuration((d.totalMinutes || 0) + extra),
+        onSite: onSiteNow,
+        canAssign: (d.actions || []).indexOf('assign') >= 0
+      }),
       steps: auth.getRole() === 'Engineer' ? [] : buildSteps(d, todayPaired + built.runningMinutes, running)
     };
   },
@@ -2309,6 +2428,17 @@ Page(subscribe.bindTaps({
     this.run(api.orders.appoint(this.orderId, format.toApiTime(t), { loading: '提交中' }), '预约已设置').then((d) => {
       if (d) this.setData({ apptShow: false });
     });
+  },
+
+  /** 总进度右边的箭头：收起 / 展开下面的步骤卡片 */
+  onToggleSteps() {
+    this.setData({ stepsOpen: !this.data.stepsOpen });
+  },
+
+  /** 「认领」那一步上的「指派」：和底部的指派按钮是同一个面板 */
+  onStepAssign() {
+    if (((this.detail && this.detail.actions) || []).indexOf('assign') < 0) return;
+    this.setData({ sheetMode: 'assign', sheetShow: true });
   },
 
   /** 每日工作：点一天，展开 / 收起 */

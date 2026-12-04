@@ -587,3 +587,55 @@ page { --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
 .wkd-p { margin-top: 12rpx; font-size: 28rpx; line-height: 44rpx; color: #1D1D1F; word-break: break-all; }
 .wkd-name { margin-right: 12rpx; font-weight: 600; }
 .wkd-pre { margin-top: 8rpx; font-size: 26rpx; line-height: 40rpx; color: #6E6E73; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* v2.24 顶部：客户 → 总进度卡片（一排细竖条）→ 一步一张的步骤卡片（彩色圆环） */
+.eh { padding: 4rpx 8rpx 24rpx; }
+.eh-nm { font-size: 40rpx; line-height: 54rpx; font-weight: 600; color: #1D1D1F; word-break: break-all; }
+.eh-tg { margin-top: 16rpx; display: flex; flex-wrap: wrap; align-items: center; gap: 12rpx; }
+.eh-chip { height: 44rpx; padding: 0 16rpx; border-radius: 12rpx; background: #FFFFFF; color: #3A3A3C; font-size: 24rpx; line-height: 44rpx; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.eh-chip.is-bl { background: var(--acs); color: var(--ac-text); font-weight: 600; }
+.eh-ad { margin-top: 16rpx; display: flex; align-items: flex-start; gap: 12rpx; font-size: 26rpx; line-height: 38rpx; color: #6E6E73; }
+
+.eo { background: #FFFFFF; border-radius: 40rpx; padding: 28rpx; box-shadow: inset 0 0 0 2rpx #E3E3E6; }
+.eo-h { display: flex; align-items: center; gap: 20rpx; }
+.eo-ck { flex: none; width: 60rpx; height: 60rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #C7C7CC; }
+.eo-ck.is-gn { background: #3FA34D; }
+.eo-ck.is-or { background: #EC772F; }
+.eo-ck.is-bl { background: var(--ac); }
+.eo-ck.is-vi { background: #6B55C9; }
+.eo-t { flex: 1; min-width: 0; font-size: 30rpx; color: #3A3A3C; }
+.eo-tb { font-weight: 600; color: #1D1D1F; }
+.eo-go { flex: none; width: 72rpx; height: 72rpx; border-radius: 50%; background: #F1F1F3; display: flex; align-items: center; justify-content: center; }
+.eo-tk { margin-top: 28rpx; display: flex; align-items: center; gap: 6rpx; height: 68rpx; }
+.eo-ti { flex: 1; min-width: 0; height: 52rpx; border-radius: 6rpx; background: #E6E6E9; }
+.eo-ti.is-on { background: #8A8A8E; }
+.eo-th { flex: none; width: 14rpx; height: 68rpx; border-radius: 8rpx; background: #FFFFFF; box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.35), inset 0 0 0 2rpx #DCDCE0; }
+.eo-ft { margin-top: 20rpx; display: flex; align-items: center; gap: 20rpx; font-size: 24rpx; line-height: 34rpx; color: #8A8A8E; }
+.eo-n { flex: none; }
+
+.es-sec { margin: 36rpx 8rpx 16rpx; font-size: 28rpx; color: #3A3A3C; }
+.es { display: flex; align-items: stretch; gap: 24rpx; }
+.es-l { flex: none; width: 80rpx; display: flex; flex-direction: column; align-items: center; }
+.es-c { flex: none; width: 72rpx; height: 72rpx; margin-top: 44rpx; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #DCDCE0; }
+.es-u { width: 44rpx; height: 44rpx; border-radius: 50%; background: #DCDCE0; display: flex; align-items: center; justify-content: center; }
+.es.is-done .es-u { background: #3FA34D; }
+.es.is-cur .es-c { background: #EC6A3A; box-shadow: none; }
+.es-ln { flex: 1; width: 2rpx; background: #DCDCE0; }
+.es-cd { flex: 1; min-width: 0; margin-bottom: 20rpx; padding: 20rpx 24rpx; border-radius: 32rpx; background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #ECECEF; display: flex; align-items: center; gap: 24rpx; }
+.es-rg { flex: none; width: 116rpx; height: 116rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #EDEDEF; }
+.es-rg-in { width: 80rpx; height: 80rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #B5B5BA; }
+.es-rg.is-gn { background: #4CAF50; }
+.es-rg.is-gn .es-rg-in { background: #2F4F4A; }
+.es-rg.is-tl { background: #2E9BB0; }
+.es-rg.is-tl .es-rg-in { background: #1F5E79; }
+.es-rg.is-or { background: conic-gradient(#EC772F 0 45%, #F7D58A 45% 100%); }
+.es-rg.is-or .es-rg-in { background: #2B2A55; }
+.es-g { flex: 1; min-width: 0; }
+.es-a { font-size: 32rpx; line-height: 44rpx; font-weight: 500; color: #1D1D1F; }
+.es-b { margin-top: 6rpx; font-size: 26rpx; line-height: 36rpx; color: #8A8A8E; word-break: break-all; }
+.es.is-no .es-a { color: #8A8A8E; }
+.es-x { flex: none; height: 60rpx; padding: 0 28rpx; border-radius: 30rpx; background: #EC772F; color: #FFFFFF; font-size: 26rpx; font-weight: 600; display: flex; align-items: center; }
+
+/* 价格 / 工时 / 建单人这张卡片：上面不再有客户和步骤，去掉那条分隔线 */
+.od-head.od-head-slim { margin-top: 4rpx; padding: 8rpx 28rpx; }
+.od-head-slim .od-grid { margin-top: 0; padding-top: 0; border-top: none; }
