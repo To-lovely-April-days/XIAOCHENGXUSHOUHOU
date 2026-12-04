@@ -192,12 +192,14 @@
           <view wx:if="{{m.status === 'uploading'}}" class="media-mask num-font">{{m.percent}}%</view>
           <view wx:elif="{{m.status === 'fail' && m.fatal}}" class="media-mask media-fail media-fatal">{{m.error}}</view>
           <view wx:elif="{{m.status === 'fail'}}" class="media-mask media-fail">点击重试</view>
+          <view wx:if="{{m.status === 'done'}}" class="media-ok"><ui-icon name="check" color="#FFFFFF" size="11" /></view>
           <view class="media-del" data-index="{{m.index}}" catchtap="onMediaRemove" aria-role="button" aria-label="删除">
             <ui-icon name="close" color="#FFFFFF" size="10" stroke="3" />
           </view>
         </view>
         <view wx:if="{{media.length < maxMedia}}" class="media-add" hover-class="cell-hover" data-att-type="{{grp.type}}" bindtap="onAddMedia" aria-role="button" aria-label="添加{{grp.label}}">
-          <ui-icon name="plus" color="#6E6E73" size="24" stroke="2" />
+          <ui-icon name="camera" color="#1D1D1F" size="22" />
+          <text>添加</text>
         </view>
       </view>
     </block>

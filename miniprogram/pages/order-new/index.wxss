@@ -45,7 +45,9 @@ page { background: var(--bg); }
 .media-mask { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.45); color: #FFFFFF; font-size: 22rpx; display: flex; align-items: center; justify-content: center; }
 .media-fail { background: rgba(200, 30, 43, 0.75); }
 .media-del { position: absolute; top: 0; right: 0; width: 44rpx; height: 44rpx; border-bottom-left-radius: 12rpx; background: rgba(0, 0, 0, 0.55); display: flex; align-items: center; justify-content: center; }
-.media-add { height: 144rpx; border-radius: 12rpx; border: 2rpx solid #D1D1CF; background: var(--card); display: flex; align-items: center; justify-content: center; }
+/* v2.8.1 添加方块：灰底、相机图标加文字；传好的照片右下角有蓝色对勾 */
+.media-add { height: 144rpx; border-radius: 20rpx; background: #F1F1F3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6rpx; font-size: 22rpx; color: #3A3A3C; }
+.media-ok { position: absolute; right: 6rpx; bottom: 6rpx; width: 36rpx; height: 36rpx; border-radius: 50%; background: #5B77F0; border: 3rpx solid #FFFFFF; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
 .media-title.err { color: var(--red); }
 /* v1.2 附件：文档格子（类型角标 + 文件名）、受限锁标、上传进度、提示 */
 .media-doc { position: absolute; left: 0; top: 0; right: 0; bottom: 0; padding: 20rpx 10rpx 0; display: flex; flex-direction: column; align-items: center; gap: 10rpx; background: var(--soft); }

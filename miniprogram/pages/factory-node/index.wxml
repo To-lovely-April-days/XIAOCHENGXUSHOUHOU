@@ -59,13 +59,15 @@
           <image class="fn-thumb-img" src="{{item.path}}" mode="aspectFill" />
           <view wx:if="{{item.status === 'uploading'}}" class="fn-thumb-mask">上传中</view>
           <view wx:elif="{{item.status === 'fail'}}" class="fn-thumb-mask fail"><view>上传失败</view><view>点击重试</view></view>
+          <view wx:if="{{item.status === 'done'}}" class="fn-thumb-ok"><ui-icon name="check" color="#FFFFFF" size="11" /></view>
           <view class="fn-thumb-del" data-key="{{item.key}}" catchtap="onRemovePhoto" aria-role="button" aria-label="删除照片">
             <ui-icon name="close" color="#FFFFFF" size="10" stroke="2.6" />
           </view>
         </view>
         <view wx:if="{{photos.length < maxPhotos}}" class="fn-add" hover-class="btn-hover" bindtap="onAddPhoto"
           aria-role="button" aria-label="拍照或从相册添加{{photoLabel}}">
-          <ui-icon name="plus" color="#6E6E73" size="22" stroke="2" />
+          <ui-icon name="camera" color="#1D1D1F" size="22" />
+          <text>添加照片</text>
         </view>
       </view>
     </view>
