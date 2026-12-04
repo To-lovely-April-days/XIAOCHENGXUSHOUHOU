@@ -1,37 +1,35 @@
-/* pages/me（原型 09） */
-/* 左右不留边；底部必须给自定义底部导航让出位置。
-   之前写成 padding: 0，把 app.wxss 里 .tabbar-space 的底部留白一起清掉了，「退出登录」被底部导航盖住点不到。
-   多留 72rpx：中间的圆形按钮比导航条高出一截 */
-.me { padding: 0 0 calc(var(--tabbar-height) + 72rpx + env(safe-area-inset-bottom)); }
-.num-font { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+/* pages/me（v2.6 新样式：资料卡 + 一行一项） */
+/* 左右不留边；底部必须给自定义底部导航让出位置（写成 padding: 0 会把 .tabbar-space 的底部留白清掉，「退出登录」会被盖住） */
+.me { padding: 0 0 calc(var(--tabbar-height) + env(safe-area-inset-bottom)); }
+.head { display: flex; align-items: center; padding-left: 32rpx; }
+.head-title { font-size: 40rpx; font-weight: 600; color: #1D1D1F; }
+.sheet-body { margin-top: 8rpx; padding: 32rpx 32rpx 48rpx; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB; min-height: calc(100vh - 360rpx); }
 
-.profile { display: flex; align-items: center; gap: 32rpx; padding: 8rpx 40rpx 0; }
-.avatar-btn { position: relative; flex-shrink: 0; width: 128rpx !important; height: 128rpx; border-radius: 50%; box-shadow: 0 0 0 4rpx #FFFFFF; overflow: visible; }
-.avatar-edit { position: absolute; right: -4rpx; bottom: -4rpx; width: 40rpx; height: 40rpx; border-radius: 50%; background: var(--text); border: 4rpx solid var(--bg); display: flex; align-items: center; justify-content: center; }
+.ban { border-radius: 24rpx; box-shadow: inset 0 0 0 2rpx #E3E3E6; padding: 28rpx; }
+.ban.g { padding: 4rpx 28rpx; }
+.gt { margin: 32rpx 4rpx 16rpx; font-size: 26rpx; font-weight: 600; color: #6E6E73; }
+
+.profile { display: flex; align-items: center; gap: 28rpx; }
+.avatar-btn { flex-shrink: 0; width: 112rpx !important; height: 112rpx; border-radius: 50%; overflow: visible; }
 .profile-info { flex: 1; min-width: 0; }
 .name-row { gap: 16rpx; }
-.name { font-size: 48rpx; line-height: 64rpx; font-weight: 700; min-width: 0; }
-.role-tag { flex-shrink: 0; height: 44rpx; padding: 0 16rpx; border-radius: 12rpx; background: var(--divider); color: var(--text-body); font-size: 24rpx; font-weight: 600; display: inline-flex; align-items: center; }
-.subline { margin-top: 4rpx; font-size: 28rpx; color: var(--text-2); }
+.name { font-size: 32rpx; line-height: 44rpx; font-weight: 600; min-width: 0; }
+.role-tag { flex-shrink: 0; height: 44rpx; padding: 0 16rpx; border-radius: 12rpx; background: #F1F1F3; color: #1D1D1F; font-size: 24rpx; font-weight: 500; display: inline-flex; align-items: center; }
+.subline { margin-top: 4rpx; font-size: 26rpx; color: #6E6E73; }
 
-.stats { display: grid; margin: 40rpx 40rpx 0; text-align: center; }
-.stat { padding: 4rpx 0; }
-.stat-value { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 44rpx; font-weight: 600; color: var(--text); }
-.stat-label { margin-top: 4rpx; font-size: 24rpx; color: var(--text-2); }
+.load-error { margin: 20rpx 8rpx 0; font-size: 26rpx; color: var(--red); text-align: center; }
 
-.load-error { margin: 20rpx 40rpx 0; font-size: 26rpx; color: var(--red); text-align: center; }
+.kv { min-height: 84rpx; display: flex; align-items: center; gap: 8rpx; border-top: 2rpx solid #EFEFF1; font-size: 28rpx; }
+.kv:first-child { border-top: none; }
+.kv-k { flex: 1; min-width: 0; color: #6E6E73; }
+.kv-v { flex-shrink: 0; color: #1D1D1F; }
 
-.me .menu { margin: 24rpx 32rpx 0; padding: 0 32rpx; }
-.stats + .menu { margin-top: 40rpx; }
-.menu-item { min-height: 112rpx; display: flex; align-items: center; gap: 20rpx; border-bottom: 2rpx solid var(--divider); color: var(--text); }
-.menu-item:last-child { border-bottom: none; }
-.menu-btn { width: 100% !important; text-align: left; border-radius: 0; }
-.menu-text { flex: 1; font-size: 32rpx; }
-.menu-extra { font-size: 28rpx; color: var(--text-2); }
-.menu-hover { background: var(--bg); }
+.mi { min-height: 104rpx; display: flex; align-items: center; gap: 24rpx; border-top: 2rpx solid #EFEFF1; font-size: 30rpx; color: #1D1D1F; }
+.mi:first-child { border-top: none; }
+.mi-t { flex: 1; min-width: 0; }
+.mi-x { flex-shrink: 0; margin-right: -12rpx; font-size: 26rpx; color: #6E6E73; }
+.menu-hover { background: #F7F7F8; }
+.menu-badge { min-width: 40rpx; height: 40rpx; margin-right: -12rpx; padding: 0 12rpx; border-radius: 20rpx; background: #C81E2B; color: #FFFFFF; font-size: 24rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
 
-.foot-note { margin: 24rpx 40rpx 0; font-size: 26rpx; line-height: 40rpx; color: var(--text-2); }
-.logout-btn { margin: 40rpx 32rpx 0; height: 88rpx; border-radius: var(--radius-btn); display: flex; align-items: center; justify-content: center; font-size: 28rpx; color: var(--red); background: var(--card); box-shadow: inset 0 0 0 2rpx var(--border); }
-
-/* v1.8 注册审批入口的待办数 */
-.menu-badge { min-width: 40rpx; height: 40rpx; padding: 0 12rpx; border-radius: 20rpx; background: #C81E2B; color: #FFFFFF; font-size: 24rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+.foot-note { margin: 24rpx 4rpx 0; font-size: 24rpx; line-height: 38rpx; color: #8A8A8E; }
+.logout-btn { margin-top: 32rpx; height: 92rpx; border-radius: 20rpx; display: flex; align-items: center; justify-content: center; font-size: 30rpx; font-weight: 500; color: #B42323; background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #DCDCE0; }

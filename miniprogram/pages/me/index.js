@@ -33,8 +33,7 @@ Page({
     loading: false,
     error: '',
     stats: [],
-    monthText: '—',
-    activeText: '—',
+    statsTitle: '',
     uploading: false,
     subShow: false, // 「工单提醒」一行：后端启用订阅消息时才显示
     subText: '',    // 已开启 / 未开启 / 已关闭
@@ -100,29 +99,28 @@ Page({
     });
   },
 
-  /** 按角色组织统计格 */
+  /** 按角色组织「本月 / 工单」那几行（v2.6：从并排的数字格改成一行一项） */
   applyStats(d) {
     const role = (this.data.user && this.data.user.role) || '';
     const has = (v) => v !== undefined && v !== null;
-    const num = (v) => (has(v) ? String(v) : '—');
-    const month = has(d.monthMinutes) ? format.formatDuration(d.monthMinutes) : '—';
+    const dur = (min) => {
+      const m = Math.max(0, Math.floor(min || 0));
+      return (Math.floor(m / 60) ? Math.floor(m / 60) + ' 小时 ' : '') + (m % 60) + ' 分';
+    };
     let stats = [];
     if (role === 'Engineer') {
       stats = [
-        { key: 'hours', value: month, label: '本月现场工时' },
-        { key: 'myOrders', value: num(d.activeOrderCount), label: '进行中工单' },
-        { key: 'hours', value: num(d.monthTripDays), label: '本月出差天数' }
+        { key: 'hours', label: '现场工时', value: has(d.monthMinutes) ? dur(d.monthMinutes) : '—' },
+        { key: 'hours', label: '出差天数', value: has(d.monthTripDays) ? d.monthTripDays + ' 天' : '—' },
+        { key: 'myOrders', label: '手上工单', value: has(d.activeOrderCount) ? '进行中 ' + d.activeOrderCount + ' 张' : '—' }
       ];
     } else if (role === 'Sales') {
-      stats = [{ key: 'home', value: num(d.activeOrderCount), label: '我提交的进行中工单' }];
+      stats = [{ key: 'home', label: '我提交的进行中工单', value: has(d.activeOrderCount) ? d.activeOrderCount + ' 张' : '—' }];
     } else if (role === 'Supervisor') {
-      stats = [{ key: 'home', value: num(d.activeOrderCount), label: '待认领 / 待验收工单' }];
+      stats = [{ key: 'home', label: '待认领 / 待验收工单', value: has(d.activeOrderCount) ? d.activeOrderCount + ' 张' : '—' }];
     }
-    this.setData({
-      stats: stats,
-      monthText: month === '—' ? '—' : '本月 ' + month,
-      activeText: has(d.activeOrderCount) ? '进行中 ' + d.activeOrderCount + ' 张' : '—'
-    });
+    stats.forEach((x, i) => { x.id = 's' + i; });
+    this.setData({ stats: stats, statsTitle: role === 'Engineer' ? '本月' : '工单' });
   },
 
   onStatTap(e) {
