@@ -9,7 +9,6 @@
         <view class="hl-title">工单大厅</view>
         <view class="hl-sub">{{hallTotal}} 张待认领 · 认领后由本人负责跟进至闭环</view>
       </view>
-      <image class="hl-new" src="/assets/ui/new-order.svg" mode="aspectFit" bindtap="goNew" aria-role="button" aria-label="新建工单" />
     </view>
       <view class="hl-pin-b">
       <view class="hl-tabs" aria-role="tablist" aria-label="筛选">

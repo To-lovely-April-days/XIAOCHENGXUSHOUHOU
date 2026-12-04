@@ -109,7 +109,6 @@
       <view wx:if="{{keyword}}" class="inp-x" bindtap="onClearSearch" aria-role="button" aria-label="清空搜索"><ui-icon name="close" color="#8A8A8E" size="16" /></view>
     </view>
     <view class="fbtn {{kind ? 'on' : ''}}" hover-class="btn-hover" bindtap="onFilter" aria-role="button"><ui-icon name="sliders" color="{{kind ? '#3D56C4' : '#1D1D1F'}}" size="18" />{{kindLabel}}</view>
-    <view class="newb" hover-class="btn-hover" bindtap="toNew" aria-role="button" aria-label="新建工单"><ui-icon name="plus" color="#FFFFFF" size="16" />新建</view>
   </view>
 </view>
 </view>
