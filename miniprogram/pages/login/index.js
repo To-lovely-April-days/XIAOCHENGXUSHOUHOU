@@ -68,8 +68,8 @@ Page({
   onLoad() {
     let last = '';
     try { last = wx.getStorageSync(LAST_PHONE_KEY) || ''; } catch (e) { /* ignore */ }
-    // 用过的手机直接到登录表单（左上角可以回欢迎页）；第一次来先看欢迎页
-    this.setData({ mapSrc: worldmap.src(), phone: last ? String(last) : '', step: last ? 'login' : 'welcome' });
+    // 没登录时一律先到欢迎页；用过的手机号预先填好，点「登录」进表单时不用再输
+    this.setData({ mapSrc: worldmap.src(), phone: last ? String(last) : '', step: 'welcome' });
     // 已登录（如从别处误入登录页）直接回首页
     if (auth.getToken() && auth.getUser()) this.goHome();
     // v1.8 提前取好「审批结果通知」的模板：授权弹窗必须在点按钮的那一下里直接调起，不能等网络
