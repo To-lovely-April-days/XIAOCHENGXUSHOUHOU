@@ -343,3 +343,86 @@
 
 /* v2.4 工单种类标签 */
 .od-kind { background: var(--segment-bg); color: var(--text); }
+
+/* ========== v2.6 新样式（覆盖上面的旧规则）：白色面板 + 细边框的块 + 蓝色主按钮 ========== */
+page { --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
+.od { margin-top: 8rpx; padding-top: 32rpx; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB; min-height: calc(100vh - 200rpx); }
+.od-head, .od-card, .od-charge, .od-notices, .od-holdbar { border-radius: 24rpx; box-shadow: inset 0 0 0 2rpx #E3E3E6; background: #FFFFFF; }
+.od-head { padding: 28rpx; }
+
+/* 头部：两行 + 状态 + 图标步骤 */
+.od-route { display: flex; align-items: flex-start; gap: 20rpx; }
+.od-rdots { flex-shrink: 0; width: 16rpx; padding-top: 16rpx; display: flex; flex-direction: column; align-items: center; }
+.od-rdot { width: 12rpx; height: 12rpx; border-radius: 50%; background: #8A8A8E; }
+.od-rline { width: 2rpx; height: 32rpx; background: #C9C9CE; }
+.od-ra { font-size: 30rpx; line-height: 44rpx; font-weight: 500; color: #1D1D1F; word-break: break-all; }
+.od-ra2 { font-weight: 400; }
+.od-sub-row { margin-top: 16rpx; display: flex; align-items: center; gap: 12rpx; }
+.od-device { margin-top: 0; font-size: 26rpx; color: #6E6E73; }
+.od-kind { flex-shrink: 0; height: 44rpx; padding: 0 16rpx; border-radius: 12rpx; background: #F1F1F3; color: #1D1D1F; font-size: 24rpx; font-weight: 500; display: inline-flex; align-items: center; }
+.od-nodes { position: relative; margin-top: 32rpx; display: flex; justify-content: space-between; padding: 0 20rpx; }
+.od-nline { position: absolute; left: 84rpx; right: 84rpx; top: 32rpx; height: 4rpx; background: #E3E3E6; }
+.od-nfill { height: 100%; background: var(--ac); }
+.od-node { position: relative; width: 128rpx; display: flex; flex-direction: column; align-items: center; gap: 12rpx; }
+.od-node-ic { width: 68rpx; height: 68rpx; border-radius: 50%; background: #EDEDEF; box-shadow: 0 0 0 8rpx #FFFFFF; display: flex; align-items: center; justify-content: center; }
+.od-node.on .od-node-ic { background: var(--ac); }
+.od-node-t { font-size: 24rpx; color: #8A8A8E; }
+.od-node.on .od-node-t { color: #1D1D1F; font-weight: 600; }
+
+/* 头部下面三格改成一行一项 */
+.od-grid { display: block; margin-top: 24rpx; padding-top: 12rpx; border-top: 2rpx solid #EFEFF1; }
+.od-cell { display: flex; align-items: center; justify-content: space-between; gap: 24rpx; min-height: 68rpx; }
+.od-cell-label { font-size: 26rpx; color: #6E6E73; }
+.od-cell-num, .od-cell-text, .od-creator-name { margin-top: 0; font-family: inherit; font-size: 28rpx; line-height: 40rpx; font-weight: 500; }
+.od-creator { margin-top: 0; }
+.od-cell-link, .od-link, .od-suggest-go, .od-att-op, .od-sat-clear, .od-track-copy { color: var(--ac-text); text-decoration: none; }
+.od-assignee, .od-kv, .od-person, .od-att, .od-att-group, .od-dev-title, .od-att-item { border-top-color: #EFEFF1; }
+.od-contact, .od-file, .od-supp-field, .od-amount, .od-att-switch { border-bottom-color: #EFEFF1; }
+
+/* 页签：选中是细边框的小块 */
+.od-tabs { margin-top: 24rpx; display: flex; gap: 4rpx; }
+.od-tab { height: 64rpx; padding: 0 22rpx; border-radius: 16rpx; display: flex; align-items: center; font-size: 28rpx; color: #3A3A3C; }
+.od-tab.on { font-weight: 600; color: #1D1D1F; box-shadow: inset 0 0 0 2rpx #DCDCE0, 0 2rpx 4rpx rgba(0, 0, 0, 0.05); }
+.od-main { margin: 24rpx -32rpx 0; padding: 28rpx 32rpx 0; border-top: 2rpx solid #E9E9EB; }
+
+/* 块里的内容 */
+.od-card { padding: 0 28rpx 8rpx; }
+.od-kv { padding: 20rpx 0; font-size: 28rpx; line-height: 40rpx; }
+.od-kv-label { color: #6E6E73; }
+.od-quote { font-size: 28rpx; line-height: 42rpx; }
+.od-circle { width: 72rpx; height: 72rpx; border-radius: 18rpx; background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #E3E3E6; }
+.od-psum-now { display: flex; align-items: center; gap: 12rpx; font-size: 28rpx; }
+.od-psum + .mt-card, .od-psum { margin-bottom: 0; }
+.od-day-title { font-size: 30rpx; }
+.od-day-dur { font-family: inherit; font-size: 30rpx; font-weight: 600; }
+.od-day-running { color: var(--ac-text); }
+.od-entry-kind, .od-file-title { font-size: 30rpx; }
+.od-person-hours { font-family: inherit; font-size: 28rpx; font-weight: 600; }
+.od-role.lead { background: var(--acs); color: var(--ac-text); }
+
+/* 时间线：当前一步用蓝色（缺卡、超范围的红色不变） */
+.od-step-dot.current, .od-step-dot.f-current { background: var(--ac); }
+.od-step-title.red { color: var(--ac-text); }
+.od-charge-dot.cur { border-color: var(--ac); background: var(--ac); }
+.od-charge-step-sub.wait { color: #9A5B00; }
+
+/* 按钮：主按钮蓝色，次按钮白底细边 */
+.od-footer { gap: 16rpx; box-shadow: 0 -2rpx 0 #E9E9EB; }
+.od-btn { height: 92rpx; border-radius: 20rpx; font-size: 30rpx; }
+.od-btn.secondary { background: #FFFFFF; color: #1D1D1F; box-shadow: inset 0 0 0 2rpx #DCDCE0; }
+.od-btn.primary { background: var(--ac); }
+.od-charge-btn, .od-charge-go, .od-supp-save, .od-form-btn.primary, .od-fnode-btn, .od-adopt-btn, .od-alert-btn, .od-req-btn.primary, .od-notices .nb-btn { background: var(--ac); color: #FFFFFF; }
+.od-charge-btn.minor, .od-charge-back, .od-supp-cancel, .od-form-btn, .od-att-pick, .od-notices .nb-btn.ghost { background: #FFFFFF; color: #1D1D1F; box-shadow: inset 0 0 0 2rpx #DCDCE0; }
+.od-form-btn.primary { box-shadow: none; }
+.od-charge-btn.disabled, .od-charge-go.disabled, .od-supp-save.disabled, .od-notices .nb-btn.disabled { background: var(--disabled); }
+.od-charge-fact, .od-close-fact { background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #E3E3E6; border-radius: 20rpx; }
+.od-charge-fact-value, .od-close-fact-value { font-size: 28rpx; font-weight: 600; }
+
+/* 底部弹层 */
+.od-appt .btn-primary { background: var(--ac); border-radius: 20rpx; height: 96rpx; font-size: 32rpx; }
+.od-appt .btn-primary.btn-disabled { background: var(--disabled) !important; }
+.od-appt-title { font-size: 34rpx; font-weight: 600; }
+.od-reason { height: 68rpx; border-radius: 18rpx; box-shadow: inset 0 0 0 2rpx #DCDCE0; font-weight: 500; }
+.od-reason.active { background: var(--acs); color: var(--ac-text); box-shadow: inset 0 0 0 3rpx var(--ac); font-weight: 600; }
+.od-close-phrase { border-radius: 18rpx; font-weight: 500; }
+.od-sheet-input, .od-close-note, .od-supp-input { background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #DCDCE0; border-radius: 20rpx; }

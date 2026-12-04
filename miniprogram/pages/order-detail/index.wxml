@@ -1,4 +1,4 @@
-<nav-bar title="工单详情" />
+<nav-bar title="{{order ? order.orderNo : '工单详情'}}" />
 
 <view class="page od">
   <!-- 加载 / 错误 -->
@@ -12,17 +12,27 @@
   <block wx:elif="{{order}}">
     <!-- 公共头部 -->
     <view class="od-head">
-      <view class="row od-head-top">
+      <!-- v2.6 头部：客户 + 地址两行，右边状态；下面四个图标步骤 -->
+      <view class="od-route">
+        <view class="od-rdots"><view class="od-rdot"></view><view class="od-rline"></view><view class="od-rdot"></view></view>
+        <view class="flex1">
+          <view class="od-ra">{{order.customerName}}</view>
+          <view class="od-ra od-ra2">{{order.address || order.deviceText}}</view>
+        </view>
         <status-tag status="{{order.status}}" />
-        <urgency-tag urgency="{{order.urgency}}" size="md" />
-        <text wx:if="{{isInstall}}" class="tag tag-sm od-kind">安装调试</text>
-        <text class="od-no num-font">{{order.orderNo}}</text>
       </view>
-      <view class="od-customer">{{order.customerName}}</view>
-      <view class="od-device">{{order.deviceText}}</view>
-
-      <!-- 5 段进度（暂停时显示灰色暂停标记与原因） -->
-      <view class="od-pb"><progress-bar order="{{order}}" labels="{{true}}" /></view>
+      <view class="od-sub-row">
+        <urgency-tag urgency="{{order.urgency}}" size="md" />
+        <text wx:if="{{isInstall}}" class="od-kind">安装调试</text>
+        <text class="od-device flex1">{{order.deviceText}}</text>
+      </view>
+      <view class="od-nodes" aria-label="工单进度">
+        <view class="od-nline"><view class="od-nfill" style="width: {{nodeFill}}%;"></view></view>
+        <view wx:for="{{nodes}}" wx:key="key" class="od-node {{item.on ? 'on' : ''}}">
+          <view class="od-node-ic"><ui-icon name="{{item.icon}}" color="{{item.on ? '#FFFFFF' : '#8A8A8E'}}" size="18" /></view>
+          <text class="od-node-t">{{item.label}}</text>
+        </view>
+      </view>
 
       <view class="od-grid">
         <!-- 工程师不显示价格：第 1 格为维修类型 -->
@@ -203,8 +213,8 @@
     </view>
 
     <!-- tabs -->
-    <view class="segmented od-tabs" aria-role="tablist">
-      <view wx:for="{{tabs}}" wx:key="key" class="segmented-item {{tab === item.key ? 'active' : ''}}" data-key="{{item.key}}" bindtap="onTab" aria-role="tab" aria-selected="{{tab === item.key}}">{{item.label}}</view>
+    <view class="od-tabs" aria-role="tablist">
+      <view wx:for="{{tabs}}" wx:key="key" class="od-tab {{tab === item.key ? 'on' : ''}}" data-key="{{item.key}}" bindtap="onTab" aria-role="tab" aria-selected="{{tab === item.key}}">{{item.label}}</view>
     </view>
 
     <view class="od-main">
@@ -420,13 +430,19 @@
 
       <!-- 打卡记录（工程师） -->
       <block wx:if="{{tab === 'punch'}}">
+        <!-- v2.6 顶上三行：现在 / 累计现场工时 / 到场次数 -->
+        <view wx:if="{{punchSum}}" class="od-card od-psum">
+          <view class="od-kv first"><text class="od-kv-label">现在</text><view class="od-psum-now"><status-tag status="{{order.status}}" size="sm" /><text>{{punchSum.nowText}}</text></view></view>
+          <view class="od-kv"><text class="od-kv-label">累计现场工时</text><text class="od-kv-value">{{punchSum.hours}}</text></view>
+          <view class="od-kv"><text class="od-kv-label">到场次数</text><text class="od-kv-value">{{punchSum.count}}</text></view>
+        </view>
         <view wx:if="{{order.serviceType !== 'Onsite'}}">
           <empty text="{{order.serviceType === 'Remote' ? '远程' : '返厂'}}工单无需打卡" />
         </view>
         <view wx:elif="{{!days.length}}">
           <empty text="暂无打卡记录" desc="到达客户现场后点「打卡」拍照打卡" />
         </view>
-        <view wx:for="{{days}}" wx:for-item="day" wx:key="date" class="od-card od-day {{index > 0 ? 'mt-card' : ''}}">
+        <view wx:for="{{days}}" wx:for-item="day" wx:key="date" class="od-card od-day mt-card">
           <view class="od-day-head" data-date="{{day.date}}" bindtap="onToggleDay">
             <view class="flex1">
               <view class="od-day-title">{{day.title}}</view>
@@ -773,7 +789,7 @@
           <view class="od-att-switch-title">仅销售和主管可见</view>
           <view class="od-att-switch-sub">打开后本次添加的附件工程师看不到</view>
         </view>
-        <switch checked="{{attachSheet.restricted}}" color="#1D1D1F" bindchange="onAttachRestricted" />
+        <switch checked="{{attachSheet.restricted}}" color="#5B77F0" bindchange="onAttachRestricted" />
       </view>
       <view class="row od-att-picks">
         <view class="od-att-pick" hover-class="btn-hover" data-type="media" bindtap="onAttachPick" aria-role="button">拍照或从相册选择</view>

@@ -646,6 +646,21 @@ function buildCharge(d, isEngineerView) {
   };
 }
 
+/** v2.6 头部四个图标步骤：认领 → 到场（非上门 = 开始）→ 处理 → 完工；暂停时按暂停前的状态算 */
+function buildNodes(d) {
+  let status = d.status;
+  if (status === 'OnHold') status = (d.hold && d.hold.fromStatus) || d.holdFromStatus || 'InProgress';
+  const step = (enums.STATUS[status] || {}).step || 0;
+  const list = [
+    { key: 'claim', icon: 'orders', label: '认领', on: step >= 2 },
+    { key: 'arrive', icon: 'location', label: d.serviceType === 'Onsite' ? '到场' : '开始', on: step >= 3 },
+    { key: 'doing', icon: 'edit', label: '处理', on: step >= 3 },
+    { key: 'done', icon: 'check', label: '完工', on: step >= 4 }
+  ];
+  const n = list.filter((x) => x.on).length;
+  return { list: list, fill: n > 1 ? Math.round((n - 1) / 3 * 100) : 0 };
+}
+
 Page(subscribe.bindTaps({
   data: {
     loading: true,
@@ -703,6 +718,9 @@ Page(subscribe.bindTaps({
     attachSheet: emptyAttachSheet(),
     issues: [],
     buttons: [],
+    nodes: [],          // v2.6 头部四个图标步骤
+    nodeFill: 0,        // 步骤连线蓝色部分的百分比
+    punchSum: null,     // v2.6 打卡页顶上的三行：现在 / 累计现场工时 / 到场次数
 
     sheetShow: false,
     sheetMode: 'assign',
@@ -793,6 +811,7 @@ Page(subscribe.bindTaps({
     const transfer = buildTransfer(d, role);
     const attachGroups = buildAttachments(d);
 
+    const headNodes = buildNodes(d);
     this.setData(Object.assign({
       loading: false,
       error: '',
@@ -814,6 +833,8 @@ Page(subscribe.bindTaps({
       factoryNodes: buildFactory(d),
       closeHintText: isSupervisor && (d.closeHints || []).length ? '闭环提示：' + d.closeHints.join('；') : '',
       typeText: d.kind === 'Install' ? '安装调试' : enums.label(enums.SERVICE_TYPE, d.serviceType),
+      nodes: headNodes.list,
+      nodeFill: headNodes.fill,
       isInstall: d.kind === 'Install',
       creatorLabel: d.creator && d.creator.role === 'Sales' ? '销售' : '建单人',
       assigneeSub: this.assigneeSub(d),
@@ -862,9 +883,16 @@ Page(subscribe.bindTaps({
       ? parts.reduce((s, p) => s + (p.onSiteSince ? minutesSince(p.onSiteSince) : 0), 0)
       : (d.onSiteSince ? minutesSince(d.onSiteSince) : 0);
     this.running = running || parts.some((p) => !!p.onSiteSince);
+    const sumMin = (d.totalMinutes || 0) + extra;
+    const onSiteNow = this.running;
     return {
       days: built.days,
       participants: buildParticipants(d),
+      punchSum: d.serviceType === 'Onsite' ? {
+        nowText: onSiteNow ? '在客户现场' : (d.lastArriveTime ? '不在现场' : '还没到场'),
+        hours: (Math.floor(sumMin / 60) ? Math.floor(sumMin / 60) + ' 小时 ' : '') + (sumMin % 60) + ' 分',
+        count: (d.punches || []).filter((p) => p.kind === 'Arrive').length + ' 次'
+      } : null,
       hoursText: format.formatDuration((d.totalMinutes || 0) + extra),
       steps: auth.getRole() === 'Engineer' ? [] : buildSteps(d, todayPaired + built.runningMinutes, running)
     };
