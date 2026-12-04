@@ -42,6 +42,18 @@ public class MeController : ApiControllerBase
     public async Task<ApiResponse<NoticeSettingsDto>> SetNotice([FromBody] NoticeToggleRequest? req) =>
         Ok(await _home.SetNotice(Me, req ?? new(), _subscribe.Enabled));
 
+    /// <summary>v2.6 站内提醒（铃铛）：最近 50 条 + 未读数</summary>
+    [HttpGet("inbox")]
+    public async Task<ApiResponse<InboxDto>> Inbox() => Ok(await _home.Inbox(Me));
+
+    /// <summary>v2.6 只要未读数（首页铃铛上的红点）</summary>
+    [HttpGet("inbox/unread")]
+    public async Task<ApiResponse<InboxDto>> InboxUnread() => Ok(await _home.Inbox(Me, false));
+
+    /// <summary>v2.6 全部标成已读</summary>
+    [HttpPost("inbox/read")]
+    public async Task<ApiResponse<InboxDto>> InboxRead() => Ok(await _home.ReadInbox(Me));
+
     [HttpPut("avatar")]
     public async Task<ApiResponse<UserDto>> Avatar([FromBody] AvatarRequest req) => Ok(await _home.SetAvatar(Me, req.FileId));
 

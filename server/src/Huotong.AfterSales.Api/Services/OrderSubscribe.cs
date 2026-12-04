@@ -45,16 +45,44 @@ public partial class OrderService
     {
         try
         {
-            if (!_subscribe.Enabled) return;
             var batch = new PushBatch(o, actor, now);
             await build(batch);
-            if (batch.Notices.Count > 0) await _subscribe.NotifyAsync(batch.ActorId, batch.Notices);
+            if (batch.Notices.Count == 0) return;
+            // v2.6 站内提醒：不管微信提醒有没有启用都存一份，小程序铃铛里看
+            await SaveInbox(batch, now);
+            if (_subscribe.Enabled) await _subscribe.NotifyAsync(batch.ActorId, batch.Notices);
         }
         catch (Exception ex)
         {
             _logger.LogWarning("订阅消息提醒异常（已忽略）：{Type}", ex.GetType().Name);
         }
     }
+
+    /// <summary>把这一批提醒存成站内提醒：启用的、不是操作人本人的收件人，同一个人只存先加入的那一条</summary>
+    private async Task SaveInbox(PushBatch batch, DateTime now)
+    {
+        try
+        {
+            var seen = new HashSet<int>();
+            foreach (var n in batch.Notices)
+                foreach (var e in n.To)
+                {
+                    if (e == null || !e.Enabled || e.Id <= 0 || e.Id == batch.ActorId || !seen.Add(e.Id)) continue;
+                    _db.Inbox.Add(new InboxItem
+                    {
+                        EmployeeId = e.Id, OrderId = n.OrderId, Title = Cut(n.Slots.Title, 60), Content = Cut(n.Slots.Content, 300),
+                        OrderNo = Cut(n.Slots.OrderNo, 40), Customer = Cut(n.Slots.Customer, 100), CreatedAt = now
+                    });
+                }
+            if (seen.Count > 0) await _db.SaveChangesAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning("站内提醒保存异常（已忽略）：{Type}", ex.GetType().Name);
+        }
+    }
+
+    private static string Cut(string? s, int max) => string.IsNullOrEmpty(s) ? "" : (s.Length <= max ? s : s[..max]);
 
     private Task Push(WorkOrder o, Employee actor, DateTime now, Action<PushBatch> build) =>
         Push(o, actor, now, b => { build(b); return Task.CompletedTask; });

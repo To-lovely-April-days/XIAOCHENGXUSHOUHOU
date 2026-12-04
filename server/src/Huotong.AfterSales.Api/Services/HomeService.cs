@@ -72,6 +72,30 @@ public class HomeService
 
     public async Task<NoticeSettingsDto> Notices(CurrentUser user, bool enabled) => NoticeDto(await _view.LoadEmployee(user.Id), enabled);
 
+    /// <summary>v2.6 站内提醒：最近 50 条 + 未读数（withItems = false 时只要未读数）</summary>
+    public async Task<InboxDto> Inbox(CurrentUser user, bool withItems = true)
+    {
+        var dto = new InboxDto { Unread = await _db.Inbox.CountAsync(x => x.EmployeeId == user.Id && x.ReadAt == null) };
+        if (!withItems) return dto;
+        var rows = await _db.Inbox.AsNoTracking().Where(x => x.EmployeeId == user.Id).OrderByDescending(x => x.Id).Take(50).ToListAsync();
+        dto.Items = rows.Select(x => new InboxItemDto
+        {
+            Id = x.Id, OrderId = x.OrderId, Title = x.Title, Content = x.Content, OrderNo = x.OrderNo, Customer = x.Customer,
+            CreatedAt = x.CreatedAt, Read = x.ReadAt != null
+        }).ToList();
+        return dto;
+    }
+
+    /// <summary>v2.6 把我的站内提醒全部标成已读</summary>
+    public async Task<InboxDto> ReadInbox(CurrentUser user)
+    {
+        var now = _clock.Now;
+        var rows = await _db.Inbox.Where(x => x.EmployeeId == user.Id && x.ReadAt == null).ToListAsync();
+        foreach (var x in rows) x.ReadAt = now;
+        if (rows.Count > 0) await _db.SaveChangesAsync();
+        return new InboxDto { Unread = 0 };
+    }
+
     public async Task<NoticeSettingsDto> SetNotice(CurrentUser user, NoticeToggleRequest r, bool enabled)
     {
         var me = await _db.Employees.FirstAsync(e => e.Id == user.Id);

@@ -9,10 +9,15 @@
         <view class="head-sub ellipsis">{{subText}}</view>
       </view>
     </view>
-    <!-- v2.6 工程师：页头右边的「新建工单」 -->
+    <!-- v2.6 页头右边：工程师的「新建工单」、三种角色都有的铃铛（有没看过的提醒时带红点） -->
     <view wx:if="{{role === 'Engineer'}}" class="head-add" hover-class="head-hover" bindtap="toNew" aria-role="button" aria-label="新建工单">
       <ui-icon name="plus" color="#FFFFFF" size="20" />
     </view>
+    <view wx:if="{{role}}" class="head-bell" hover-class="head-hover" bindtap="toInbox" aria-role="button" aria-label="提醒{{unread > 0 ? '，有 ' + unread + ' 条没看' : ''}}">
+      <ui-icon name="bell" color="#1D1D1F" size="18" />
+      <view wx:if="{{unread > 0}}" class="head-dot"></view>
+    </view>
+  </view>
   </view>
 
   <!-- v1.4 开启工单提醒（订阅消息从未选择过时显示；关闭后 7 天内不再出现） -->

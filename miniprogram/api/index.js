@@ -125,6 +125,21 @@ const me = {
   notices(opts) {
     return get('/api/me/notices', null, opts);
   },
+  /**
+   * GET /api/me/inbox（v2.6）站内提醒（铃铛）：最近 50 条 + 未读数
+   * @returns {Promise<{unread:number,items:Array<{id,orderId,title,content,orderNo,customer,createdAt,read:boolean}>}>}
+   */
+  inbox(opts) {
+    return get('/api/me/inbox', null, opts);
+  },
+  /** GET /api/me/inbox/unread（v2.6）只要未读数 → {unread} */
+  inboxUnread(opts) {
+    return get('/api/me/inbox/unread', null, opts);
+  },
+  /** POST /api/me/inbox/read（v2.6）全部标成已读 */
+  inboxRead(opts) {
+    return post('/api/me/inbox/read', null, opts);
+  },
   /** PUT /api/me/notices（v2.2）打开 / 关掉一类提醒，返回最新的整份设置 */
   setNotice(key, on, opts) {
     return put('/api/me/notices', { key: key, on: on }, opts);

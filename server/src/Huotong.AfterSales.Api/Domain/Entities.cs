@@ -383,3 +383,21 @@ public class OrderExit
     public ExitVia Via { get; set; }
     public DateTime ExitedAt { get; set; }
 }
+
+/// <summary>
+/// v2.6 站内提醒：小程序首页铃铛点进去看到的那一条条。
+/// 每次工单动作要发微信提醒时，同样的内容给每位收件人存一条（不管他有没有开微信提醒）；规则同微信提醒：不含价格、受限附件名。
+/// </summary>
+public class InboxItem
+{
+    public int Id { get; set; }
+    public int EmployeeId { get; set; }
+    public int OrderId { get; set; }
+    public string Title { get; set; } = "";
+    public string Content { get; set; } = "";
+    public string OrderNo { get; set; } = "";
+    public string Customer { get; set; } = "";
+    public DateTime CreatedAt { get; set; }
+    /// <summary>null = 还没看过</summary>
+    public DateTime? ReadAt { get; set; }
+}

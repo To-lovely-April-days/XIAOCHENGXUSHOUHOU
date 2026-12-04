@@ -330,6 +330,25 @@ public class NoticeSettingsDto
     public List<NoticeItemDto> Items { get; set; } = new();
 }
 
+/// <summary>v2.6 站内提醒（铃铛）</summary>
+public class InboxDto
+{
+    public int Unread { get; set; }
+    public List<InboxItemDto> Items { get; set; } = new();
+}
+
+public class InboxItemDto
+{
+    public int Id { get; set; }
+    public int OrderId { get; set; }
+    public string Title { get; set; } = "";
+    public string Content { get; set; } = "";
+    public string OrderNo { get; set; } = "";
+    public string Customer { get; set; } = "";
+    public DateTime CreatedAt { get; set; }
+    public bool Read { get; set; }
+}
+
 public class SubscribeConfigDto
 {
     public bool Enabled { get; set; }

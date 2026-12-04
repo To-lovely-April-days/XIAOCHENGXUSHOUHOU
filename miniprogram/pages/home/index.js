@@ -8,6 +8,7 @@ const tabbar = require('../../utils/tabbar.js');
 const format = require('../../utils/format.js');
 const system = require('../../utils/system.js');
 const subscribe = require('../../utils/subscribe.js');
+const api = require('../../api/index.js');
 
 Page({
   data: {
@@ -18,6 +19,7 @@ Page({
     user: null,
     subText: '',
     loadError: '',
+    unread: 0, // v2.6 铃铛上的红点：没看过的站内提醒条数
     subTip: false // 「开启工单提醒」提示条
   },
 
@@ -42,6 +44,7 @@ Page({
         this.refreshChild();
       });
       subscribe.refresh().then(() => this.syncSubTip());
+      this.loadUnread();
     }).catch((err) => {
       if (auth.isLoadFailed(err) && !this.data.user) this.setData({ loadError: err.message || '网络异常，请重试' });
     });
@@ -84,6 +87,18 @@ Page({
       sub += ' · ' + u.department;
     }
     if (sub !== this.data.subText) this.setData({ subText: sub });
+  },
+
+  /** 铃铛红点。服务器还没更新到带站内提醒的版本时接口会失败：不提示，只是不显示红点 */
+  loadUnread() {
+    api.me.inboxUnread({ silent: true }).then((d) => {
+      const n = (d && d.unread) || 0;
+      if (n !== this.data.unread) this.setData({ unread: n });
+    }).catch(() => {});
+  },
+
+  toInbox() {
+    wx.navigateTo({ url: '/pages/inbox/index' });
   },
 
   toNew() {
