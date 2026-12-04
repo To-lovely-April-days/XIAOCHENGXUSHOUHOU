@@ -216,6 +216,26 @@ using (var scope = app.Services.CreateScope())
         startupLog.LogInformation("已按 Bootstrap:SupervisorPassword 为 {Count} 个未设密码的主管设置初始密码", bootstrap.Count);
 }
 
+// v2.19 测试工单：只在命令行带参数时执行，做完就退出，不启动网站
+if (args.Contains("--demo-seed") || args.Contains("--demo-purge"))
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    try
+    {
+        var msg = args.Contains("--demo-purge")
+            ? await DemoData.PurgeAsync(db, uploadRoot)
+            : await DemoData.SeedAsync(db, uploadRoot, scope.ServiceProvider.GetRequiredService<IClock>().Now);
+        Console.WriteLine(msg);
+    }
+    catch (InvalidOperationException ex)
+    {
+        Console.WriteLine("没有执行：" + ex.Message);
+        Environment.ExitCode = 1;
+    }
+    return;
+}
+
 app.UseMiddleware<ExceptionMiddleware>();
 if (app.Environment.IsDevelopment())
 {
