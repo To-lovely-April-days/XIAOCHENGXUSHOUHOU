@@ -26,7 +26,7 @@
         <text wx:if="{{isInstall}}" class="od-kind">安装调试</text>
         <text class="od-device flex1">{{order.deviceText}}</text>
       </view>
-      <view class="od-nodes" aria-label="工单进度">
+      <view class="od-nodes {{nodes.length > 4 ? 'n5' : ''}}" aria-label="工单进度">
         <view class="od-nline"><view class="od-nfill" style="width: {{nodeFill}}%;"></view></view>
         <view wx:for="{{nodes}}" wx:key="key" class="od-node {{item.on ? 'on' : ''}}">
           <view class="od-node-ic"><ui-icon name="{{item.icon}}" color="{{item.on ? '#FFFFFF' : '#8A8A8E'}}" size="18" /></view>
@@ -268,7 +268,8 @@
           <view class="od-h3">返厂流程</view>
           <view wx:for="{{factoryNodes}}" wx:key="node" class="od-step od-fnode">
             <view class="od-rail">
-              <view class="od-step-dot f-{{item.state}}"></view>
+              <view wx:if="{{item.state === 'done'}}" class="od-fmk done"><ui-icon name="check" color="#FFFFFF" size="13" /></view>
+              <view wx:else class="od-fmk {{item.state}}">{{index + 1}}</view>
               <view wx:if="{{!item.last}}" class="od-step-line {{item.lineOn ? 'on' : ''}}"></view>
             </view>
             <view class="od-step-body od-fnode-body">

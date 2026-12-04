@@ -651,14 +651,28 @@ function buildNodes(d) {
   let status = d.status;
   if (status === 'OnHold') status = (d.hold && d.hold.fromStatus) || d.holdFromStatus || 'InProgress';
   const step = (enums.STATUS[status] || {}).step || 0;
-  const list = [
-    { key: 'claim', icon: 'orders', label: '认领', on: step >= 2 },
-    { key: 'arrive', icon: 'location', label: d.serviceType === 'Onsite' ? '到场' : '开始', on: step >= 3 },
-    { key: 'doing', icon: 'edit', label: '处理', on: step >= 3 },
-    { key: 'done', icon: 'check', label: '完工', on: step >= 4 }
-  ];
+  let list;
+  if (d.serviceType === 'Factory') {
+    // 返厂：认领 → 到厂（工厂收货）→ 维修 → 寄回 → 完工
+    const done = {};
+    ((d.factory && d.factory.nodes) || []).forEach((x) => { done[x.node] = x.state === 'done'; });
+    list = [
+      { key: 'claim', icon: 'orders', label: '认领', on: step >= 2 },
+      { key: 'arrive', icon: 'home', label: '到厂', on: !!done.FactoryReceived || step >= 4 },
+      { key: 'doing', icon: 'edit', label: '维修', on: !!done.FactoryReceived || step >= 4 },
+      { key: 'back', icon: 'transfer', label: '寄回', on: !!done.ShippedBack || step >= 4 },
+      { key: 'done', icon: 'check', label: '完工', on: step >= 4 }
+    ];
+  } else {
+    list = [
+      { key: 'claim', icon: 'orders', label: '认领', on: step >= 2 },
+      { key: 'arrive', icon: 'location', label: d.serviceType === 'Onsite' ? '到场' : '开始', on: step >= 3 },
+      { key: 'doing', icon: 'edit', label: '处理', on: step >= 3 },
+      { key: 'done', icon: 'check', label: '完工', on: step >= 4 }
+    ];
+  }
   const n = list.filter((x) => x.on).length;
-  return { list: list, fill: n > 1 ? Math.round((n - 1) / 3 * 100) : 0 };
+  return { list: list, fill: n > 1 ? Math.round((n - 1) / (list.length - 1) * 100) : 0 };
 }
 
 Page(subscribe.bindTaps({

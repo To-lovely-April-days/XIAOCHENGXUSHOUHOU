@@ -426,3 +426,16 @@ page { --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
 .od-reason.active { background: var(--acs); color: var(--ac-text); box-shadow: inset 0 0 0 3rpx var(--ac); font-weight: 600; }
 .od-close-phrase { border-radius: 18rpx; font-weight: 500; }
 .od-sheet-input, .od-close-note, .od-supp-input { background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #DCDCE0; border-radius: 20rpx; }
+
+/* v2.6.4 返厂工单：头部五个图标；「返厂流程」每一步前面是圆圈（已完成 = 实心绿圆加白对勾，进行中 = 蓝色实心数字，没开始 = 灰色数字） */
+.od-nodes.n5 { padding: 0 4rpx; }
+.od-nodes.n5 .od-node { width: 104rpx; }
+.od-nodes.n5 .od-nline { left: 56rpx; right: 56rpx; }
+.od-factory .od-rail { width: 40rpx; }
+.od-fmk { flex-shrink: 0; width: 40rpx; height: 40rpx; margin-top: 2rpx; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 22rpx; font-weight: 600; color: #B4B4B9; border: 3rpx solid #C9C9CE; background: #FFFFFF; }
+.od-fmk.done { border: none; background: #27A552; }
+.od-fmk.current { border: none; background: var(--ac); color: #FFFFFF; }
+.od-factory .od-step-line { width: 2rpx; margin-top: 8rpx; background: #DCDCE0; }
+.od-factory .od-step-line.on { background: #DCDCE0; }
+.od-fnode-btn { display: inline-flex; width: auto; height: 64rpx; padding: 0 28rpx; border-radius: 16rpx; font-size: 26rpx; }
+.od-track { background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #E3E3E6; }

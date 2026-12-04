@@ -97,6 +97,39 @@ function buildProgress(o, started) {
   };
 }
 
+/**
+ * 返厂工单的七步：认领工单 → 客户寄出 → 工厂收货 → 检测 / 维修 → 寄回客户 → 客户签收 → 提交完工。
+ * nodes = 工单详情里的 factory.nodes（state: done / current / todo / skipped）
+ */
+function buildFactoryProgress(nodes) {
+  const steps = [{ state: 'ok', text: '认领工单' }];
+  let hasAct = false;
+  nodes.forEach((n) => {
+    const label = n.label || (enums.FACTORY_NODE[n.node] || {}).label || n.node;
+    if (n.state === 'done' || n.state === 'skipped') {
+      const when = n.recorded && n.time ? ' ' + format.formatMonthDay(n.time) : (n.state === 'skipped' ? '（已跳过）' : '');
+      steps.push({ state: 'ok', text: label + when });
+    } else if (n.state === 'current' && !hasAct) {
+      hasAct = true;
+      steps.push({ state: 'act', text: label });
+    } else {
+      steps.push({ state: 'nx', text: label });
+    }
+  });
+  // 五个节点都做完了：现在该提交完工
+  steps.push({ state: hasAct ? 'nx' : 'act', text: '提交完工' });
+  let firstNext = true;
+  steps.forEach((x, i) => {
+    x.no = i + 1;
+    if (x.state === 'ok') x.prefix = '已完成：';
+    else if (x.state === 'act') x.prefix = '进行中：';
+    else { x.prefix = firstNext ? '下一步：' : '之后：'; firstNext = false; }
+  });
+  const act = steps.filter((x) => x.state === 'act')[0] || steps[steps.length - 1];
+  const done = steps.filter((x) => x.state === 'ok').length;
+  return { pct: Math.round(done / steps.length * 100), line: '第 ' + act.no + ' 步 · ' + act.text, steps: steps };
+}
+
 function ticksOf(pct) {
   const on = Math.round(TICKS * pct / 100);
   const list = [];
@@ -259,8 +292,22 @@ Component(subscribe.bindTaps({
         });
       }
       this.setData(patch);
+      this.loadFactory(patch.card);
       this.triggerEvent('meta', { user: d.user || null, tripDay: today.tripDay || 0 });
       this.startTimer();
+    },
+
+    /** 状态卡上是返厂工单时，再取一次工单详情，把四步换成返厂的七步 */
+    loadFactory(card) {
+      if (!card || !card.id || !card.factory) return;
+      const id = card.id;
+      api.orders.detail(id, { silent: true }).then((d) => {
+        const nodes = (d && d.factory && d.factory.nodes) || [];
+        const cur = this.data.card;
+        if (!nodes.length || !cur || cur.id !== id) return;
+        const p = buildFactoryProgress(nodes);
+        this.setData({ pct: p.pct, ticks: ticksOf(p.pct), stepLine: p.line, steps: p.steps });
+      }).catch(() => {});
     },
 
     /** 处理中那张卡的副标题：客户 · 已在现场多久 */
