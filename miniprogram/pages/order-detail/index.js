@@ -609,9 +609,15 @@ function buildFactory(d) {
     const src = nodes[i] || {};
     const done = r.state === 'done' || r.skipped;
     r.no = i + 1;
-    r.cls = done ? 'done' : (r.state === 'current' ? 'cu' : (r.canRecord ? 'nx' : 'td'));
+    // 服务器会把「检测/维修」和它后面等着记录的「寄回客户」同时标成 current：
+    // 只有第一个算「进行中」，后面那个是「下一步」（淡蓝描边、灰色数字）
+    const firstCur = rows.findIndex((x) => x.state === 'current');
+    const isCur = r.state === 'current' && i === firstCur;
+    r.cls = done ? 'done' : (isCur ? 'cu' : (r.canRecord ? 'nx' : 'td'));
     r.right = done ? (src.recorded && src.time ? format.formatMonthDay(src.time) : '') : (r.cls === 'cu' ? '进行中' : (r.cls === 'nx' ? '下一步' : ''));
     r.hint = r.cls === 'nx' || (r.cls === 'cu' && r.canRecord) ? (HINT[r.node] || '') : '';
+    // 有说明文字时，不再重复显示「待记录」
+    if (r.hint && r.sub === '待记录') r.sub = '';
     r.sendIcon = r.node === 'ShippedBack' || r.node === 'CustomerShipped';
   });
   return rows;
