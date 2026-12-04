@@ -146,60 +146,41 @@
     </view>
   </block>
 
-  <!-- ===== 首次登录：设置头像（沿用原来的样式） ===== -->
-  <view wx:else class="lg-avatar-step">
-      <view class="emp-pass">
-        <view class="emp-pass-top">
-          <view class="emp-badge-row">
-            <ui-icon name="wx-safe" color="#2F7A4B" size="17" />
-            <text class="emp-verified">登录成功</text>
-          </view>
-          <text class="emp-source">员工账号</text>
-        </view>
-        <view class="emp-pass-divider"></view>
-        <view class="emp-pass-head">
-          <text class="emp-name ellipsis">{{user.name}}</text>
-          <text wx:if="{{roleName}}" class="emp-role">{{roleName}}</text>
-        </view>
-        <view class="emp-meta num-plain">
-          <text>{{phoneMasked}}</text>
-          <text wx:if="{{department}}"> · {{department}}</text>
-        </view>
+  <!-- ===== 首次登录：设置头像（v2.5.2 改成和登录一样的黑白灰） ===== -->
+  <block wx:else>
+    <view class="lg-body">
+      <view class="lg-skip-row">
+        <view wx:if="{{!avatarUrl}}" class="lg-skip" hover-class="lg-hover" bindtap="goHome" aria-role="button">跳过</view>
       </view>
+      <view class="lg-tt lg-tt-avatar">{{avatarUrl ? '头像已设置' : '设置头像'}}</view>
+      <view class="lg-st">{{avatarUrl ? '以后可以在「我的」里随时更换' : '头像会显示在工单和打卡记录里'}}</view>
 
-      <view class="avatar-stage">
-        <button class="avatar-btn" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" aria-label="设置头像" disabled="{{uploading}}">
-          <image wx:if="{{avatarUrl}}" class="avatar-img" src="{{avatarUrl}}" mode="aspectFill" />
-          <view wx:else class="avatar-empty">
-            <text wx:if="{{surname}}" class="avatar-surname">{{surname}}</text>
-            <ui-icon wx:else name="user" color="#6E6E73" size="38" stroke="1.6" />
-          </view>
-          <view class="avatar-cam">
-            <ui-icon name="wx-camera" color="#FFFFFF" size="14" />
-          </view>
+      <!-- 点头像本身也能选微信头像 -->
+      <button class="lg-av {{avatarUrl ? 'has' : ''}}" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" disabled="{{uploading}}" aria-label="选择头像">
+        <image wx:if="{{avatarUrl}}" class="lg-av-img" src="{{avatarUrl}}" mode="aspectFill" />
+        <text wx:elif="{{surname}}" class="lg-av-name">{{surname}}</text>
+        <ui-icon wx:else name="user" color="#1D1D1F" size="44" />
+      </button>
+      <view wx:if="{{uploading}}" class="lg-av-note">头像上传中…</view>
+      <view wx:elif="{{avatarUrl}}" class="lg-av-note link" hover-class="lg-hover" bindtap="onPickAvatar" aria-role="button">重新选择</view>
+      <view wx:else class="lg-av-note">还没有头像，默认显示姓氏</view>
+
+      <view class="lg-kv lg-kv-avatar">
+        <view class="lg-kv-row"><text class="lg-kv-k">姓名</text><text class="lg-kv-v">{{user.name}}</text></view>
+        <view wx:if="{{roleName || department}}" class="lg-kv-row"><text class="lg-kv-k">岗位</text><text class="lg-kv-v">{{roleName}}{{roleName && department ? ' · ' : ''}}{{department}}</text></view>
+        <view class="lg-kv-row"><text class="lg-kv-k">手机号</text><text class="lg-kv-v num-plain">{{phoneMasked}}</text></view>
+      </view>
+    </view>
+    <view class="lg-foot">
+      <view wx:if="{{avatarUrl}}" class="lg-btn" hover-class="lg-hover" bindtap="goHome" aria-role="button">进入工作台</view>
+      <block wx:else>
+        <button class="lg-btn lg-btn-icon {{uploading ? 'busy' : ''}}" hover-class="lg-hover" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" disabled="{{uploading}}">
+          <ui-icon name="wechat" color="#FFFFFF" size="22" /><text>{{uploading ? '上传中…' : '使用微信头像'}}</text>
         </button>
-
-        <view class="avatar-title">{{uploading ? '头像上传中…' : (avatarUrl ? '已设置个人头像' : '设置个人头像')}}</view>
-        <view class="avatar-desc">{{avatarUrl ? '点击上方头像可随时重新更换，将显示在工单与打卡记录中' : '头像会显示在工单和打卡记录中，不设置则默认显示姓氏'}}</view>
-
-        <view class="avatar-pill" hover-class="cta-hover" bindtap="onPickAvatar" aria-role="button">
-          <ui-icon name="wx-album" color="#1D1D1F" size="16" />
-          <text>从相册选择或拍照</text>
+        <view class="lg-btn ghost lg-btn-icon" hover-class="lg-hover" bindtap="onPickAvatar" aria-role="button">
+          <ui-icon name="camera" color="#1D1D1F" size="20" /><text>从相册选择或拍照</text>
         </view>
-      </view>
-
-      <view class="avatar-actions">
-        <view wx:if="{{avatarUrl}}" class="cta-btn cta-active" hover-class="cta-hover" bindtap="goHome" aria-role="button">
-          <text>进入工作台</text>
-        </view>
-        <block wx:else>
-          <button class="cta-btn cta-active {{uploading ? 'cta-busy' : ''}}" hover-class="cta-hover"
-                  open-type="chooseAvatar" bindchooseavatar="onChooseAvatar" disabled="{{uploading}}">
-            <ui-icon name="wechat" color="#FFFFFF" size="20" />
-            <text>{{uploading ? '上传中…' : '使用微信头像'}}</text>
-          </button>
-          <view class="skip-btn" hover-class="cta-hover" bindtap="goHome" aria-role="button">暂不设置，直接进入</view>
-        </block>
-      </view>
-  </view>
+      </block>
+    </view>
+  </block>
 </view>

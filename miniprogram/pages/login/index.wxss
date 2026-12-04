@@ -76,206 +76,26 @@ page { background: #FFFFFF; }
   .lg-foot { bottom: calc(48rpx + env(safe-area-inset-bottom)); }
 }
 
-/* ---------- 首次登录：设置头像（沿用 v1.6 的样式） ---------- */
-.lg-avatar-step { padding: 24rpx 40rpx calc(48rpx + env(safe-area-inset-bottom)); }
-.num-plain {
-  font-family: var(--font-num);
-  font-variant-numeric: tabular-nums;
-}
-.cta-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14rpx;
-  width: 100% !important;
-  height: 104rpx;
-  border-radius: 24rpx;
-  font-size: 32rpx;
-  font-weight: 600;
-  letter-spacing: 0.5rpx;
-  transition: opacity 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
-}
-.cta-active {
-  background: #1D1D1F;
-  color: #FFFFFF;
-  box-shadow: 0 12rpx 28rpx rgba(29, 29, 31, 0.18);
-}
-.cta-busy,
-.cta-btn[disabled] {
-  background: #8E8E93 !important;
-  color: #FFFFFF !important;
-  opacity: 1 !important;
-  box-shadow: none !important;
-}
-.cta-hover {
-  opacity: 0.78;
-  transform: scale(0.99);
-}
-.emp-pass {
-  padding: 24rpx 28rpx;
-  border-radius: 28rpx;
-  background: #F6F6F4;
-  border: 2rpx solid #ECECEA;
-}
-.emp-pass-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16rpx;
-}
-.emp-badge-row {
-  display: flex;
-  align-items: center;
-  gap: 10rpx;
-}
-.emp-verified {
-  font-size: 24rpx;
-  font-weight: 600;
-  color: #2F7A4B;
-}
-.emp-source {
-  font-size: 22rpx;
-  color: #8E8E93;
-}
-.emp-pass-divider {
-  height: 2rpx;
-  background: #E8E8E5;
-  margin: 18rpx 0;
-}
-.emp-pass-head {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-  min-width: 0;
-}
-.emp-name {
-  font-size: 36rpx;
-  line-height: 48rpx;
-  font-weight: 700;
-  color: #1D1D1F;
-  min-width: 0;
-}
-.emp-role {
-  flex-shrink: 0;
-  height: 42rpx;
-  padding: 0 16rpx;
-  border-radius: 12rpx;
-  background: #1D1D1F;
-  color: #FFFFFF;
-  font-size: 22rpx;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-}
-.emp-meta {
-  margin-top: 6rpx;
-  font-size: 26rpx;
-  line-height: 36rpx;
-  color: #6E6E73;
-}
-.avatar-stage {
-  margin-top: 34rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-.avatar-btn {
-  position: relative;
-  width: 172rpx !important;
-  height: 172rpx;
-  padding: 0;
-  border-radius: 50%;
-  background: transparent;
-  overflow: visible;
-}
-.avatar-img {
-  width: 172rpx;
-  height: 172rpx;
-  border-radius: 50%;
-  display: block;
-  background: #E5E5E3;
-  box-shadow: 0 0 0 6rpx #FFFFFF, 0 0 0 8rpx #E5E5E3, 0 12rpx 28rpx rgba(0, 0, 0, 0.08);
-}
-.avatar-empty {
-  width: 172rpx;
-  height: 172rpx;
-  border-radius: 50%;
-  border: 3rpx dashed #C7C7C5;
-  background: #F6F6F4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.avatar-surname {
-  font-size: 58rpx;
-  font-weight: 700;
-  color: #3A3A3C;
-  line-height: 1;
-}
-.avatar-cam {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 54rpx;
-  height: 54rpx;
-  border-radius: 27rpx;
-  background: #1D1D1F;
-  border: 6rpx solid #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.14);
-}
-.avatar-title {
-  margin-top: 22rpx;
-  font-size: 30rpx;
-  line-height: 40rpx;
-  font-weight: 600;
-  color: #1D1D1F;
-}
-.avatar-desc {
-  margin-top: 6rpx;
-  max-width: 520rpx;
-  font-size: 24rpx;
-  line-height: 36rpx;
-  color: #6E6E73;
-  text-align: center;
-}
-.avatar-pill {
-  margin-top: 20rpx;
-  height: 64rpx;
-  padding: 0 28rpx;
-  border-radius: 32rpx;
-  background: #F0F0EE;
-  color: #1D1D1F;
-  font-size: 25rpx;
-  font-weight: 600;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10rpx;
-}
-.avatar-actions {
-  margin-top: 34rpx;
-  display: flex;
-  flex-direction: column;
-  gap: 8rpx;
-}
-.skip-btn {
-  height: 76rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 28rpx;
-  font-weight: 500;
-  color: #6E6E73;
-}
-.cta-btn {
-  height: 108rpx;
-  border-radius: 24rpx;
-  font-size: 34rpx;
-}
-.cta-active {
-  background: #C81E2B;
-  box-shadow: 0 12rpx 28rpx rgba(200, 30, 43, 0.22);
+/* ---------- 首次登录：设置头像 ---------- */
+.lg-skip-row { height: 88rpx; margin-top: 8rpx; display: flex; justify-content: flex-end; align-items: center; }
+.lg-skip { height: 88rpx; padding-left: 32rpx; display: flex; align-items: center; font-size: 30rpx; color: #5E5E63; }
+.lg-tt-avatar { margin-top: 24rpx; }
+/* button 自带的宽度、内边距、边框都清掉，只留一个细线圆圈 */
+.lg-av { width: 240rpx !important; height: 240rpx; margin: 96rpx auto 0; padding: 0; border-radius: 50%; border: 2rpx solid #D2D2D6; background: #FFFFFF; box-sizing: border-box; overflow: hidden; display: flex; align-items: center; justify-content: center; line-height: 1; }
+.lg-av::after { border: none; }
+.lg-av.has { border: none; }
+.lg-av-img { width: 240rpx; height: 240rpx; display: block; }
+.lg-av-name { font-size: 88rpx; font-weight: 600; color: #1D1D1F; }
+.lg-av-note { margin-top: 32rpx; text-align: center; font-size: 26rpx; color: #8E8E93; }
+.lg-av-note.link { font-size: 28rpx; font-weight: 600; color: #1D1D1F; text-decoration: underline; }
+.lg-kv-avatar { margin-top: 88rpx; }
+.lg-btn-icon { gap: 20rpx; }
+/* 主按钮用 button（要 open-type）：把小程序 button 的默认样式压平成和 .lg-btn 一样 */
+button.lg-btn { width: 100% !important; padding: 0; line-height: 1; font-weight: 500; }
+button.lg-btn::after { border: none; }
+.num-plain { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+@media (max-height: 700px) {
+  .lg-av { margin-top: 48rpx; }
+  .lg-kv-avatar { margin-top: 48rpx; }
 }
