@@ -10,7 +10,7 @@
 .tab { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6rpx; height: 132rpx; }
 .icon { width: 48rpx; height: 48rpx; }
 .label { font-size: 22rpx; line-height: 28rpx; font-weight: 500; color: #8A8A8E; }
-.label.on { color: #5B77F0; font-weight: 600; }
+.label.on { color: #1D1D1F; font-weight: 600; }
 .tab-wide { flex: 2; }
 .tab-center { justify-content: flex-start; gap: 8rpx; }
 .center-btn {

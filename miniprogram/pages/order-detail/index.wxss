@@ -345,7 +345,7 @@
 .od-kind { background: var(--segment-bg); color: var(--text); }
 
 /* ========== v2.6 新样式（覆盖上面的旧规则）：白色面板 + 细边框的块 + 蓝色主按钮 ========== */
-page { --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
+page { --ac: #6B4EE6; --acs: #EFEBFD; --ac-text: #5237C9; }
 .od { margin-top: 8rpx; padding-top: 32rpx; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB; min-height: calc(100vh - 200rpx); }
 .od-head, .od-card, .od-charge, .od-notices, .od-holdbar { border-radius: 24rpx; box-shadow: inset 0 0 0 2rpx #E3E3E6; background: #FFFFFF; }
 .od-head { padding: 28rpx; }
@@ -382,7 +382,7 @@ page { --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
 /* 页签：选中是细边框的小块 */
 .od-tabs { margin-top: 24rpx; display: flex; gap: 4rpx; }
 .od-tab { height: 64rpx; padding: 0 22rpx; border-radius: 16rpx; display: flex; align-items: center; font-size: 28rpx; color: #3A3A3C; }
-.od-tab.on { font-weight: 600; color: #1D1D1F; box-shadow: inset 0 0 0 2rpx #DCDCE0, 0 2rpx 4rpx rgba(0, 0, 0, 0.05); }
+.od-tab.on { font-weight: 600; color: #FFFFFF; background: #E8443A; }
 .od-main { margin: 24rpx -32rpx 0; padding: 28rpx 32rpx 0; border-top: 2rpx solid #E9E9EB; }
 
 /* 块里的内容 */
@@ -410,8 +410,8 @@ page { --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
 .od-footer { gap: 16rpx; box-shadow: 0 -2rpx 0 #E9E9EB; }
 .od-btn { height: 92rpx; border-radius: 20rpx; font-size: 30rpx; }
 .od-btn.secondary { background: #FFFFFF; color: #1D1D1F; box-shadow: inset 0 0 0 2rpx #DCDCE0; }
-.od-btn.primary { background: var(--ac); }
-.od-charge-btn, .od-charge-go, .od-supp-save, .od-form-btn.primary, .od-fnode-btn, .od-adopt-btn, .od-alert-btn, .od-req-btn.primary, .od-notices .nb-btn { background: var(--ac); color: #FFFFFF; }
+.od-btn.primary { background: #1D1D1F; }
+.od-charge-btn, .od-charge-go, .od-supp-save, .od-form-btn.primary, .od-fnode-btn, .od-adopt-btn, .od-alert-btn, .od-req-btn.primary, .od-notices .nb-btn { background: #1D1D1F; color: #FFFFFF; }
 .od-charge-btn.minor, .od-charge-back, .od-supp-cancel, .od-form-btn, .od-att-pick, .od-notices .nb-btn.ghost { background: #FFFFFF; color: #1D1D1F; box-shadow: inset 0 0 0 2rpx #DCDCE0; }
 .od-form-btn.primary { box-shadow: none; }
 .od-charge-btn.disabled, .od-charge-go.disabled, .od-supp-save.disabled, .od-notices .nb-btn.disabled { background: var(--disabled); }
@@ -419,7 +419,7 @@ page { --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
 .od-charge-fact-value, .od-close-fact-value { font-size: 28rpx; font-weight: 600; }
 
 /* 底部弹层 */
-.od-appt .btn-primary { background: var(--ac); border-radius: 20rpx; height: 96rpx; font-size: 32rpx; }
+.od-appt .btn-primary { background: #1D1D1F; border-radius: 20rpx; height: 96rpx; font-size: 32rpx; }
 .od-appt .btn-primary.btn-disabled { background: var(--disabled) !important; }
 .od-appt-title { font-size: 34rpx; font-weight: 600; }
 .od-reason { height: 68rpx; border-radius: 18rpx; box-shadow: inset 0 0 0 2rpx #DCDCE0; font-weight: 500; }

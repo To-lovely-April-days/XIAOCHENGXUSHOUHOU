@@ -8,7 +8,7 @@ const icons = require('../utils/icons.js');
 const subscribe = require('../utils/subscribe.js');
 const api = require('../api/index.js');
 
-const ON = '#5B77F0'; // v2.6：选中统一成蓝色
+const ON = '#1D1D1F'; // v2.7：选中是黑色
 const OFF = '#8A8A8E';
 
 const TABS = {

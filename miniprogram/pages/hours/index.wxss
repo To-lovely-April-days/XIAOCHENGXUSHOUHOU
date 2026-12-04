@@ -1,6 +1,6 @@
 /* pages/hours（v2.6 新样式：月历，格子里写工时，颜色越深工时越多） */
 /* padding: 0 会把 .tabbar-space 的底部留白清掉，最下面的内容被底部导航盖住，所以底部单独写 */
-.hours { --ac: #5B77F0; --acs: #EEF1FE; padding: 0 0 calc(var(--tabbar-height) + env(safe-area-inset-bottom)); }
+.hours { --ac: #6B4EE6; --acs: #EFEBFD; padding: 0 0 calc(var(--tabbar-height) + env(safe-area-inset-bottom)); }
 .head { display: flex; align-items: center; padding-left: 32rpx; }
 .head-title { font-size: 40rpx; line-height: 48rpx; font-weight: 600; color: #1D1D1F; }
 .head-sub { font-size: 24rpx; color: #8A8A8E; }
@@ -23,11 +23,11 @@
 .cal-o { padding: 0 4rpx; }
 .cal-c { position: relative; height: 88rpx; border-radius: 18rpx; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2rpx; }
 .cal-d { font-size: 28rpx; line-height: 34rpx; font-weight: 500; color: #1D1D1F; font-variant-numeric: tabular-nums; }
-.cal-h { height: 24rpx; font-size: 20rpx; line-height: 24rpx; font-weight: 600; color: #3D56C4; font-variant-numeric: tabular-nums; }
+.cal-h { height: 24rpx; font-size: 20rpx; line-height: 24rpx; font-weight: 600; color: #5237C9; font-variant-numeric: tabular-nums; }
 .cal-c.f .cal-d { color: #B4B4B9; }
-.cal-c.l1 { background: #E4E9FD; }
-.cal-c.l2 { background: #C3CEFA; }
-.cal-c.l3 { background: #98A9F5; }
+.cal-c.l1 { background: #EFEBFD; }
+.cal-c.l2 { background: #D2C8F8; }
+.cal-c.l3 { background: #A795F0; }
 .cal-c.l3 .cal-d, .cal-c.l3 .cal-h { color: #FFFFFF; }
 .cal-c.sel { box-shadow: 0 0 0 4rpx #FFFFFF, 0 0 0 8rpx var(--ac); }
 .cal-dot { position: absolute; top: 8rpx; right: 10rpx; width: 10rpx; height: 10rpx; border-radius: 50%; background: #D18A00; }
@@ -35,7 +35,7 @@
 .legend { margin-top: 20rpx; display: flex; align-items: center; justify-content: space-between; font-size: 24rpx; color: #6E6E73; }
 .legend-r { display: flex; align-items: center; gap: 8rpx; font-size: 22rpx; color: #8A8A8E; }
 .lg { width: 24rpx; height: 24rpx; border-radius: 6rpx; }
-.lg.l1 { background: #E4E9FD; } .lg.l2 { background: #C3CEFA; } .lg.l3 { background: #98A9F5; }
+.lg.l1 { background: #EFEBFD; } .lg.l2 { background: #D2C8F8; } .lg.l3 { background: #A795F0; }
 
 /* 选中那一天的明细 */
 .list { background: #FFFFFF; border-top: 2rpx solid #E9E9EB; padding-bottom: 40rpx; min-height: 420rpx; }
@@ -47,10 +47,10 @@
 .kv-k { flex-shrink: 0; color: #6E6E73; }
 .kv-r { min-width: 0; display: flex; align-items: center; gap: 12rpx; }
 .kv-v { min-width: 0; color: #1D1D1F; text-align: right; font-variant-numeric: tabular-nums; }
-.idc { flex-shrink: 0; height: 44rpx; padding: 0 14rpx; border-radius: 12rpx; background: var(--acs); color: #3D56C4; font-size: 22rpx; font-weight: 600; display: inline-flex; align-items: center; }
+.idc { flex-shrink: 0; height: 44rpx; padding: 0 14rpx; border-radius: 12rpx; background: var(--acs); color: #5237C9; font-size: 22rpx; font-weight: 600; display: inline-flex; align-items: center; }
 .pchip { flex-shrink: 0; height: 40rpx; padding: 0 12rpx; border-radius: 10rpx; background: #F1F1F3; color: #1D1D1F; font-size: 22rpx; display: inline-flex; align-items: center; }
 .d-note { margin-top: 4rpx; font-size: 24rpx; line-height: 36rpx; color: #6E6E73; }
 .d-note.red { color: #C23232; }
 .d-note.amber { color: #9A5B00; }
-.leave-btn { margin: 28rpx 32rpx 0; height: 88rpx; border-radius: 20rpx; background: var(--ac); color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 12rpx; font-size: 30rpx; font-weight: 600; }
+.leave-btn { margin: 28rpx 32rpx 0; height: 88rpx; border-radius: 20rpx; background: #1D1D1F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 12rpx; font-size: 30rpx; font-weight: 600; }
 .tip { margin: 24rpx 32rpx 0; font-size: 24rpx; line-height: 38rpx; color: #8A8A8E; }
