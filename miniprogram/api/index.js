@@ -660,6 +660,25 @@ const sales = {
   }
 };
 
+/**
+ * v2.27 销售主管的「人员管理」：销售团队每个人名下有多少、转接（只能转单，不能停用账号）
+ * SalesOwn = {sales:UserBrief, positionName, enabled, openOrders, closedOrders, customers, charges}
+ */
+const salesTeam = {
+  /** GET /api/sales-team @returns {Promise<SalesOwn[]>} */
+  list(opts) {
+    return get('/api/sales-team', null, opts);
+  },
+  /** GET /api/sales-team/{id}/handover → {from:SalesOwn, candidates:SalesOwn[]} */
+  handoverInfo(id, opts) {
+    return get('/api/sales-team/' + id + '/handover', null, opts);
+  },
+  /** POST /api/sales-team/{id}/handover body:{toId,openOrders,closedOrders,customers,charges}（disable 不能传 true） */
+  handover(id, body, opts) {
+    return post('/api/sales-team/' + id + '/handover', body, opts);
+  }
+};
+
 /* ---------------- 8. 主管后台 ---------------- */
 const admin = {
   /**
@@ -832,6 +851,7 @@ module.exports = {
   stats,
   registrations,
   assistant,
+  salesTeam,
   auth,
   me,
   files,

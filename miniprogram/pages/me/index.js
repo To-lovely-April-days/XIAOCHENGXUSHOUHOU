@@ -89,6 +89,8 @@ Page({
       roleName: u.roleName || enums.label(enums.ROLE, u.role),
       // v2.25 总经理助理的「我的」另有一套样子
       isAssistant: u.role === 'Assistant',
+      // v2.27 销售主管多一项「人员管理」
+      isSalesManager: u.role === 'Sales' && u.position === 'SalesManager',
       phoneText: phone,
       subline: [u.department, phone].filter(Boolean).join(' · '),
       isEngineer: u.role === 'Engineer',
@@ -211,6 +213,10 @@ Page({
       const bar = typeof this.getTabBar === 'function' && this.getTabBar();
       if (bar) bar.setData({ meDot: n > 0 });
     }).catch(() => {});
+  },
+
+  goTeam() {
+    wx.navigateTo({ url: '/pages/sales-team/index' });
   },
 
   goInbox() {

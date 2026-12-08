@@ -31,7 +31,7 @@ public class HandoverService
         var statuses = await _db.Orders.Where(o => o.SalesId == e.Id).Select(o => o.Status).ToListAsync();
         return new SalesOwnDto
         {
-            Sales = _view.Brief(e),
+            Sales = _view.Brief(e), PositionName = Positions.Name(e.DisplayPosition), Enabled = e.Enabled,
             OpenOrders = statuses.Count(Open),
             ClosedOrders = statuses.Count(s => !Open(s)),
             Customers = await _db.Customers.CountAsync(c => c.OwnerId == e.Id),
@@ -41,6 +41,33 @@ public class HandoverService
 
     private async Task<Employee> LoadFrom(int id) =>
         await _db.Employees.Include(e => e.AvatarFile).FirstOrDefaultAsync(e => e.Id == id) ?? throw BizException.NotFound("员工不存在");
+
+    /// <summary>
+    /// v2.24 销售主管的「人员管理」：销售团队每个人名下有多少。
+    /// 在职的销售都列出来；已停用 / 已换岗的，只要名下还有东西没转走也列出来（不然就没人看得到了）。
+    /// </summary>
+    public async Task<List<SalesOwnDto>> Team()
+    {
+        var holders = (await _db.Orders.Where(o => o.SalesId != null).Select(o => o.SalesId!.Value).Distinct().ToListAsync())
+            .Concat(await _db.Customers.Select(c => c.OwnerId).Distinct().ToListAsync())
+            .Concat(await _db.OrderCharges.Where(c => c.SalesId != null && c.Status == ChargeStatus.Quoting).Select(c => c.SalesId!.Value).Distinct().ToListAsync())
+            .ToHashSet();
+        var people = await _db.Employees.Include(e => e.AvatarFile)
+            .Where(e => (e.Role == Role.Sales && e.Enabled) || holders.Contains(e.Id)).ToListAsync();
+        var list = new List<SalesOwnDto>();
+        foreach (var e in people.OrderByDescending(e => e.Enabled && e.Role == Role.Sales).ThenByDescending(e => e.IsSalesManager).ThenBy(e => e.Id))
+            list.Add(await Own(e));
+        return list;
+    }
+
+    /// <summary>销售主管只管销售这条线：对方得是销售，或者名下还有销售的东西</summary>
+    public async Task EnsureInTeam(int id)
+    {
+        var e = await LoadFrom(id);
+        if (e.Role == Role.Sales) return;
+        var own = await Own(e);
+        if (own.OpenOrders + own.ClosedOrders + own.Customers + own.Charges == 0) throw BizException.Forbidden("只能转接销售名下的工单和客户");
+    }
 
     /// <summary>转接页要的：这位名下有多少、能交给谁</summary>
     public async Task<SalesHandoverInfoDto> Info(int fromId)

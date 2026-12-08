@@ -177,3 +177,60 @@ public sealed class V31SalesShareTests : V11TestBase
         Assert.True((await Orders.Detail(id, Lei)).Charge!.CanQuote);
     }
 }
+
+/// <summary>v2.24 销售主管的「人员管理」：看团队名下、转单（不能停用账号）</summary>
+public sealed class V32SalesTeamTests : V11TestBase
+{
+    private Huotong.AfterSales.Api.Controllers.SalesTeamController Ctl(CurrentUser u)
+    {
+        var claims = new List<System.Security.Claims.Claim>
+        {
+            new(ClaimsExtensions.UserIdClaim, u.Id.ToString()),
+            new(ClaimsExtensions.RoleClaim, u.Role.ToString()),
+        };
+        if (u.SalesManager) claims.Add(new(ClaimsExtensions.SalesManagerClaim, "1"));
+        var c = new Huotong.AfterSales.Api.Controllers.SalesTeamController(new HandoverService(Db, View, Clock));
+        c.ControllerContext = new Microsoft.AspNetCore.Mvc.ControllerContext
+        {
+            HttpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext
+            {
+                User = new System.Security.Claims.ClaimsPrincipal(new System.Security.Claims.ClaimsIdentity(claims, "test"))
+            }
+        };
+        return c;
+    }
+
+    [Fact]
+    public async Task ManagerSeesTeamAndHandsOverButCannotDisable()
+    {
+        var min = U("王敏"); var lei = U("孙磊");
+        var boss = new CurrentUser(lei.Id, Role.Sales, SalesManager: true);
+        var id = await NewPending("团队转接客户");
+
+        // 普通销售不行
+        await Fails(40300, "只有销售主管可以管理销售团队", () => Ctl(min).Team());
+        await Fails(40300, "只有销售主管可以管理销售团队", () => Ctl(min).Info(min.Id));
+        await Fails(40300, "只有销售主管可以管理销售团队", () => Ctl(min).Handover(min.Id, new SalesHandoverRequest { ToId = lei.Id }));
+
+        var team = (await Ctl(boss).Team()).Data!;
+        Assert.Contains(team, x => x.Sales.Name == "王敏" && x.OpenOrders > 0 && x.Enabled && x.PositionName != "");
+        Assert.Contains(team, x => x.Sales.Name == "孙磊");
+        Assert.DoesNotContain(team, x => x.Sales.Name == "王工"); // 工程师不在销售团队里
+
+        // 不能转工程师；不能停用账号
+        await Fails(40300, "只能转接销售名下的工单和客户", () => Ctl(boss).Info(U("王工").Id));
+        await Fails(40300, "停用账号要找总经理助理或管理员", () => Ctl(boss).Handover(min.Id, new SalesHandoverRequest { ToId = lei.Id, Disable = true }));
+
+        var info = (await Ctl(boss).Info(min.Id)).Data!;
+        var res = (await Ctl(boss).Handover(min.Id, new SalesHandoverRequest { ToId = lei.Id })).Data!;
+        Assert.Equal(info.From.OpenOrders + info.From.ClosedOrders, res.Orders);
+        Assert.True(Emp("王敏").Enabled);
+        Assert.Equal(lei.Id, (await Db.Orders.AsNoTracking().SingleAsync(o => o.Id == id)).SalesId);
+        Assert.Contains(await Db.StatusLogs.Where(l => l.OrderId == id).Select(l => l.Text).ToListAsync(), t => t == "销售由 王敏 转接给 孙磊（孙磊 操作）");
+
+        // 停用且名下已经转空的人不再列出来
+        Db.ChangeTracker.Clear();
+        await Db.Employees.Where(x => x.Id == min.Id).ExecuteUpdateAsync(s => s.SetProperty(x => x.Enabled, false));
+        Assert.DoesNotContain((await Ctl(boss).Team()).Data!, x => x.Sales.Name == "王敏"); // 已经转空了 → 不列
+    }
+}

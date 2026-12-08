@@ -398,6 +398,9 @@ public class StaffListDto
 public class SalesOwnDto
 {
     public UserBrief Sales { get; set; } = new();
+    /// <summary>v2.24 岗位名、账号是否在用（销售主管的「人员管理」里显示）</summary>
+    public string PositionName { get; set; } = "";
+    public bool Enabled { get; set; } = true;
     public int OpenOrders { get; set; }
     public int ClosedOrders { get; set; }
     public int Customers { get; set; }

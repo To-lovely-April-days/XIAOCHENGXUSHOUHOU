@@ -10,6 +10,7 @@
     "pages/registration/index",
     "pages/staff/index",
     "pages/handover/index",
+    "pages/sales-team/index",
     "pages/staff-hours/index",
     "pages/notices/index",
     "pages/inbox/index",

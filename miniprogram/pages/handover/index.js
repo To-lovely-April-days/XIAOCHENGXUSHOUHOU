@@ -1,6 +1,6 @@
 /**
- * 销售转接（v2.26，总经理助理）：把一位销售名下的工单、客户、待报价的收费交给另一位销售。
- * 读：GET /api/assistant/staff/{id}/handover；转：POST 同一个地址。
+ * 销售转接（v2.26 总经理助理；v2.27 销售主管也能用）：把一位销售名下的工单、客户、待报价的收费交给另一位销售。
+ * 助理读写 /api/assistant/staff/{id}/handover；销售主管读写 /api/sales-team/{id}/handover（只能转单，不能停用账号）。
  * 转的是「这张单归哪位销售」，建单人不变；转了没有一键撤回。
  */
 const api = require('../../api/index.js');
@@ -42,11 +42,16 @@ Page({
 
   onLoad(q) {
     this.id = Number(q.id) || 0;
-    auth.ensureLogin().then(() => this.load()).catch(() => {});
+    auth.ensureLogin().then(() => {
+      // 销售主管走自己的接口，而且没有「停用账号」
+      this.isSales = auth.getRole() === 'Sales';
+      this.mod = this.isSales ? api.salesTeam : api.assistant;
+      this.load();
+    }).catch(() => {});
   },
 
   load() {
-    return api.assistant.handoverInfo(this.id, { silent: true }).then((d) => {
+    return this.mod.handoverInfo(this.id, { silent: true }).then((d) => {
       const f = (d && d.from) || { sales: {} };
       const me = auth.getUser() || {};
       this.setData({
@@ -54,7 +59,7 @@ Page({
         from: Object.assign({}, f, { line: ownLine(f) }),
         candidates: ((d && d.candidates) || []).map((c) => Object.assign({}, c, { id: c.sales.id, line: ownLine(c) })),
         parts: buildParts(f),
-        canDisable: f.sales.id !== me.id,
+        canDisable: !this.isSales && f.sales.id !== me.id,
         toId: 0,
         ready: false,
         formError: ''
@@ -90,7 +95,7 @@ Page({
   },
 
   onCancel() {
-    wx.navigateBack({ fail: () => wx.switchTab({ url: '/pages/extra/index' }) });
+    wx.navigateBack({ fail: () => wx.switchTab({ url: this.isSales ? '/pages/me/index' : '/pages/extra/index' }) });
   },
 
   onSubmit() {
@@ -111,8 +116,8 @@ Page({
       success: (r) => {
         if (!r.confirm) return;
         this.setData({ busy: true, formError: '' });
-        api.assistant.handover(this.id, {
-          toId: d.toId, openOrders: !!on.openOrders, closedOrders: !!on.closedOrders, customers: !!on.customers, charges: !!on.charges, disable: d.disable
+        this.mod.handover(this.id, {
+          toId: d.toId, openOrders: !!on.openOrders, closedOrders: !!on.closedOrders, customers: !!on.customers, charges: !!on.charges, disable: !this.isSales && d.disable
         }, { silent: true, loading: '转接中' }).then((res) => {
           const skipped = on.customers ? (d.from.customers || 0) - (res.customers || 0) : 0;
           this.setData({

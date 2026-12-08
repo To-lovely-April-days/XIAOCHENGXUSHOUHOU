@@ -60,6 +60,19 @@
       </view>
     </block>
 
+    <!-- v2.27 销售主管：人员管理（看销售团队名下的工单和客户，离职 / 换岗时转单） -->
+    <block wx:if="{{isSalesManager}}">
+      <view class="gt">团队</view>
+      <view class="ban g">
+        <view class="mi" hover-class="menu-hover" bindtap="goTeam" aria-role="button">
+          <ui-icon name="team" color="#1D1D1F" size="20" />
+          <text class="mi-t">人员管理</text>
+          <text class="mi-x">销售名下的工单、转单</text>
+          <ui-icon name="right" color="#8A8A8E" size="16" />
+        </view>
+      </view>
+    </block>
+
     <view class="gt">设置</view>
     <view class="ban g">
       <view class="mi" hover-class="menu-hover" bindtap="goInbox">
