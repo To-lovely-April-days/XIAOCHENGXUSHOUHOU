@@ -17,6 +17,8 @@ out/<角色>-gallery.html  每一步结束时的样子全部摆出来（核对�
 
 生成：`python3 docs/guide/roles/build.py <角色>`。
 
+放到线上：`python3 docs/guide/roles/build.py --publish`（全部重新生成，成品不含核对页，放进 `server/.../wwwroot/admin/guide/`；线上地址 `/admin/guide/index.html`，老地址 `/admin/guide.html` 会转过去），然后照常打包部署后台。
+
 ## 画面怎么写（最重要）
 
 1. 先读这个页面真实的 `miniprogram/pages/<x>/index.wxml`（以及它用到的组件的 wxml）和 `index.js` 里拼数据的那部分。

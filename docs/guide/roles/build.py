@@ -143,7 +143,25 @@ def build_index(all_roles):
     print('written index.html')
 
 
+def publish():
+    """把成品（不含核对页）放进后台的静态目录：线上地址是 /admin/guide/index.html"""
+    import shutil
+    dst = HERE.parents[2] / 'server/src/Huotong.AfterSales.Api/wwwroot/admin/guide'
+    if dst.exists():
+        shutil.rmtree(dst)
+    dst.mkdir(parents=True)
+    for f in sorted((HERE / 'out').glob('*.html')):
+        if not f.name.endswith('-gallery.html'):
+            shutil.copy(f, dst / f.name)
+    print('published to', dst)
+
+
 if __name__ == '__main__':
+    if '--publish' in sys.argv:
+        sys.argv.remove('--publish')
+        want_publish = True
+    else:
+        want_publish = False
     css = '\n'.join([read('chrome.css'), read('frame.css'), all_wxss(), admin_css()])
     only = sys.argv[1:]
     rs = roles()
@@ -152,3 +170,5 @@ if __name__ == '__main__':
             build_role(d, css)
     if not only:
         build_index(rs)
+    if want_publish:
+        publish()
