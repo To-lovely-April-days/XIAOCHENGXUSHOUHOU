@@ -68,7 +68,7 @@
         return '<div class="az-card" data-t="reg-' + r.id + '"><div class="az-card-hd"><div class="az-grow"><div class="az-lb">申请编号</div><div class="az-id az-num">' + r.no + '</div></div>' +
           (pending ? '<div class="az-badge ' + (r.long ? 'is-warn' : '') + '">' + r.badge + '</div>' : '') + '</div>' +
           '<div class="az-band ' + (pending ? '' : r.status === 'Approved' ? 'is-ok' : 'is-bad') + '">' + (pending ? '待审批' : r.status === 'Approved' ? '已通过' : '已驳回') + '</div>' +
-          kv([['申请人', r.name], ['手机号', r.phone, 'az-num']], true) +
+          kv([['申请人', r.name], ['手机号', r.phone.replace(/^(\d{3})(\d{4})(\d{4})$/, '$1 $2 $3'), 'az-num']], true) +
           kv([['提交时间', r.submit, 'az-num'], pending ? ['已等待', r.wait, r.long ? 'is-red' : 'is-blue'] : [r.status === 'Approved' ? '通过时间' : '驳回时间', r.review, 'az-num']]) +
           (r.status === 'Rejected' && r.reason ? kv([['驳回原因', r.reason, 'is-plain']]) : '') + '</div>';
       }).join('') +

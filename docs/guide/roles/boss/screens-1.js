@@ -145,7 +145,7 @@
           '<span class="otl-tag ' + (x[6] ? '' : 'is-plain') + '" style="color:' + x[5] + ';' + (x[6] ? 'background:' + x[6] + ';' : '') + '">' + x[4] + '</span></div>' +
           '<div class="otl-meta ">' + x[3] + '</div></div></div>';
       }).join('') + '</div>' +
-      '<div class="od-note" data-t="note">销售可查看进度、提价格建议；改派、作废、定价、补录由主管操作。</div></div>' +
+      '<div class="od-note" data-t="note">总经理可查看进度和全部记录；改派、作废、定价、补录由售后主管操作。</div></div>' +
       '<div class="safe-bottom"></div></div></div>';
   });
 

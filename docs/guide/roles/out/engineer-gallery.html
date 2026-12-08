@@ -1058,6 +1058,7 @@ a.g-eyebrow { text-decoration: none; }
 .mp .pg-login .lg-wt {margin-top: 56px; text-align: center; font-size: 24px; line-height: 34px; font-weight: 700;}
 .mp .pg-login .lg-ws {margin-top: 12px; padding: 0 22px; text-align: center; font-size: 15px; line-height: 24px; color: #5E5E63;}
 .mp .pg-login .lg-foot {position: absolute; left: 22px; right: 22px; bottom: calc(44px + env(safe-area-inset-bottom));}
+.mp .pg-login .lg-body-foot {padding-bottom: calc(180px + env(safe-area-inset-bottom));}
 .mp .pg-login .lg-btn {height: 54px; border-radius: 6px; background: #1D1D1F; color: #FFFFFF; font-size: 17px; font-weight: 500; display: flex; align-items: center; justify-content: center;}
 .mp .pg-login .lg-btn.ghost {background: #FFFFFF; color: #1D1D1F; box-shadow: inset 0 0 0 1.5px #1D1D1F;}
 .mp .pg-login .lg-foot .lg-btn + .lg-btn {margin-top: 14px;}
@@ -4969,7 +4970,7 @@ GUIDE.screen('eng2-hours', function (s) {
       st >= 3 ? ['done', 'edit', '维修', '已修好'] : st === 2 ? ['cur', 'edit', '维修', cur] : ['no', 'edit', '维修', '检测、维修'],
       st >= 3 ? ['done', 'transfer', '寄回', '已寄回客户'] : ['no', 'transfer', '寄回', '修好后寄回客户'],
       // 页面的算法：前四步都做完后，「完工」这一步就显示成正在做
-      st >= 3 ? ['cur', 'check', '完工', '已提交完工，等主管验收'] : ['no', 'check', '完工', '寄回后提交完工，主管验收']
+      st >= 3 ? ['cur', 'check', '完工', '已寄回客户，等提交完工'] : ['no', 'check', '完工', '寄回后提交完工，主管验收']
     ];
     o.charge = chargeCard('free');
     o.tabs = ['返厂流程', '信息', '附件资料']; o.tab = '返厂流程';

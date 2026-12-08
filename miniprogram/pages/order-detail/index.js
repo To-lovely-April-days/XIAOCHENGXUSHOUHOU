@@ -27,6 +27,8 @@ const MAX_BUTTONS = 3; // 超过时把顺序靠前的多余项收进「更多」
 const LABEL_OVERRIDE = { appoint: '设置预约', reject: '退回处理中', hold: '标为暂停搁置' };
 
 const SALES_NOTE = '销售可查看进度、提价格建议；改派、作废、定价、补录由主管操作。';
+const BOSS_NOTE = '总经理可查看进度和全部记录；改派、作废、定价、补录由售后主管操作。';
+const OTHER_NOTE = '改派、作废、定价、补录由售后主管操作。';
 const HOLD_NOTE_PLACEHOLDER = '如：客户下周一才能安排停机';
 const MAX_AMOUNT = 100000000;
 const HOME = '/pages/home/index';
@@ -871,7 +873,7 @@ function buildProgress(d, ctx) {
       }
     }
     if (x.key === 'done') {
-      sub = state === 'done' ? '主管已验收，已闭环' : (state === 'cur' ? '已提交完工，等主管验收' : (factory ? '寄回后提交完工，主管验收' : '上传照片和签字件，主管验收'));
+      sub = state === 'done' ? '主管已验收，已闭环' : (state === 'cur' ? (step >= 4 ? '已提交完工，等主管验收' : (factory ? '已寄回客户，等提交完工' : '等提交完工')) : (factory ? '寄回后提交完工，主管验收' : '上传照片和签字件，主管验收'));
     }
     return {
       key: x.key, icon: x.icon, label: x.label, state: state, sub: sub || '', btn: btn,
@@ -954,7 +956,7 @@ Page(subscribe.bindTaps({
 
     days: [],
     steps: [],
-    progressNote: SALES_NOTE,
+    progressNote: '',
     files: [],
     attachGroups: [],         // 附件按类别分三组（见 buildAttachments）
     attachTotal: 0,
@@ -1119,7 +1121,7 @@ Page(subscribe.bindTaps({
       issuesDist: issueSplit.issuesDist,
       distSub: issueSplit.distSub,
       buttons: this.buildButtons(d, role),
-      progressNote: this.progressNote(d, isSupervisor)
+      progressNote: this.progressNote(d, isSupervisor, role)
     }, this.priceView(d, role), this.computeLive(d)));
 
     // 添加附件弹层开着时权限没了（如工单已作废 / 本人已退出）→ 关闭并丢弃未提交的文件
@@ -1359,8 +1361,8 @@ Page(subscribe.bindTaps({
     return list;
   },
 
-  progressNote(d, isSupervisor) {
-    if (!isSupervisor) return SALES_NOTE;
+  progressNote(d, isSupervisor, role) {
+    if (!isSupervisor) return role === 'Sales' ? SALES_NOTE : (role === 'Boss' ? BOSS_NOTE : OTHER_NOTE);
     const actions = d.actions || [];
     const next = nextFactoryNode(d);
     const acts = SUPERVISOR_ORDER.filter((a) => actions.indexOf(a) >= 0 && (a !== 'factory' || next))

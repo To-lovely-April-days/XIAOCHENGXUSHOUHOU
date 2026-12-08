@@ -1058,6 +1058,7 @@ a.g-eyebrow { text-decoration: none; }
 .mp .pg-login .lg-wt {margin-top: 56px; text-align: center; font-size: 24px; line-height: 34px; font-weight: 700;}
 .mp .pg-login .lg-ws {margin-top: 12px; padding: 0 22px; text-align: center; font-size: 15px; line-height: 24px; color: #5E5E63;}
 .mp .pg-login .lg-foot {position: absolute; left: 22px; right: 22px; bottom: calc(44px + env(safe-area-inset-bottom));}
+.mp .pg-login .lg-body-foot {padding-bottom: calc(180px + env(safe-area-inset-bottom));}
 .mp .pg-login .lg-btn {height: 54px; border-radius: 6px; background: #1D1D1F; color: #FFFFFF; font-size: 17px; font-weight: 500; display: flex; align-items: center; justify-content: center;}
 .mp .pg-login .lg-btn.ghost {background: #FFFFFF; color: #1D1D1F; box-shadow: inset 0 0 0 1.5px #1D1D1F;}
 .mp .pg-login .lg-foot .lg-btn + .lg-btn {margin-top: 14px;}
@@ -4076,7 +4077,7 @@ GUIDE.screen('sup-home', function (s) {
       .concat([row('ast', 'a', '南通瑞柏化工有限公司', '郑凯 申请添加协助人 罗毅：需要两人抬设备', '审批', false, '协助人申请')])],
     ['收费确认', [row('charge', 'a', '泰州恒川生物工程有限公司', '陈静 已报价，等你确认', '确认')]],
     ['价格建议', [row('price', 'a', '扬州汇川精细化工有限公司', '陈静 建议价格 ¥2,400（老客户，按上次价格）', '定价')]],
-    ['打卡异常', [row('miss', 'r', '何川 · 缺离场卡', '12月7日 南京宁昇检测技术有限公司，当天未计工时', '去后台'),
+    ['打卡异常', [row('miss', 'r', '何川 · 缺离场卡', '12月7日 南京宁昇检测技术有限公司，当天未计工时', '去补录'),
       row('dist', 'r', '何川 · 打卡距离异常', '南京宁昇检测技术有限公司 08:52 到场，距客户 3.2 km', '看照片')]]
   ];
   var todoCount = 8 - (s.assigned ? 1 : 0) - (s.holdDone ? 1 : 0);
@@ -4093,7 +4094,7 @@ GUIDE.screen('sup-home', function (s) {
     '<div class="sv-sub">今日 <span class="sv-num">2</span> 人在客户现场 · <span class="sv-num">' + todoCount + '</span> 项待处理</div>' +
     '<div class="sv-people-s mp-sx"><div class="sv-people">' + people + '</div></div></div></div>' +
     groups.map(function (g) { return '<div class="sv-gh" data-t="gh-' + g[0] + '">' + g[0] + ' · ' + g[1].length + '</div>' + g[1].join(''); }).join('') +
-    '<div class="sv-tip">补录、导出请在电脑后台</div></div>' +
+    '<div class="sv-tip">缺卡在工单详情里补录；导出请在电脑后台</div></div>' +
     supAssignSheet(s.sheet, '无锡澄源制药有限公司 · 紧急 · 高压反应釜 HTR-500') +
     '</div></div></div>' + (s.sheet ? '' : tabbar('Supervisor', 'home')) + supCards(s.cards, s.cardOpen, s.cardBusy) +
     (s.modal === 'approve' ? WX.modal('同意暂停申请', '常州德朗新材料有限公司<br>周明 申请暂停<br>等备件：加热管缺货，预计周四到', '同意', null, '#5B77F0') : '') +
@@ -4717,8 +4718,8 @@ GUIDE.flow('punch', '打卡异常和补卡', '缺离场卡、距离异常', [
     desc: '两种异常：「缺离场卡」是工程师到场打了卡、走的时候忘了打，那天不计工时；「打卡距离异常」是打卡位置离客户超过 1 公里。',
     ops: [S('sup-home'), W(900), R('row-dist'), W(2300)] },
   { title: '点缺离场卡那一条，进工单',
-    desc: '点右边的「去后台」会提示可以在电脑后台补录，点「查看详情」就进这张工单（直接点左边的文字也一样）。',
-    ops: [S('sup-home'), W(300), R('row-dist'), P('go-miss'), X({ modal: 'admin' }), W(1800), P('modal-ok'), S('sup-d-punch'), W(900)] },
+    desc: '点右边的「去补录」，就进这张工单（直接点左边的文字也一样）。',
+    ops: [S('sup-home'), W(300), R('row-dist'), P('go-miss'), S('sup-d-punch'), W(900)] },
   { title: '工单里的缺卡卡片：点「补录」',
     desc: '卡片上画着一条没走完的线：左边是到场时间，右边离场是红色的「--:--」。点右边的「补录」。补之前先打电话跟工程师确认他大概几点走的。',
     ops: [S('sup-d-punch'), W(600), R('miss'), W(1600), P('supp-open'), X({ supp: true }), W(1200)] },

@@ -45,7 +45,7 @@ function toRow(x) {
     status: x.status,
     no: regNo(x),
     name: x.name,
-    phone: format.formatPhoneSpaced ? format.formatPhoneSpaced(x.phone) : x.phone,
+    phone: format.formatPhone(x.phone),
     submitText: format.formatDateTimeShort(x.submittedAt),
     submitKey: dateKey(x.submittedAt),
     ms: (format.parseTime(x.submittedAt) || new Date(0)).getTime(),

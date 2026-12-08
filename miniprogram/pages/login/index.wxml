@@ -96,7 +96,7 @@
 
   <!-- ===== 等待审批 ===== -->
   <block wx:elif="{{step === 'pending'}}">
-    <view class="lg-body">
+    <view class="lg-body lg-body-foot">
       <view class="lg-big"><ui-icon name="clock" color="#1D1D1F" size="52" /></view>
       <view class="lg-tt lg-tt-tight">等待审批</view>
       <view class="lg-st">注册申请已提交，管理员审批后即可登录</view>

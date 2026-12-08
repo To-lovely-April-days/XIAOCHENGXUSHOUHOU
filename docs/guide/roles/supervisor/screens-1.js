@@ -106,7 +106,7 @@ GUIDE.screen('sup-home', function (s) {
       .concat([row('ast', 'a', '南通瑞柏化工有限公司', '郑凯 申请添加协助人 罗毅：需要两人抬设备', '审批', false, '协助人申请')])],
     ['收费确认', [row('charge', 'a', '泰州恒川生物工程有限公司', '陈静 已报价，等你确认', '确认')]],
     ['价格建议', [row('price', 'a', '扬州汇川精细化工有限公司', '陈静 建议价格 ¥2,400（老客户，按上次价格）', '定价')]],
-    ['打卡异常', [row('miss', 'r', '何川 · 缺离场卡', '12月7日 南京宁昇检测技术有限公司，当天未计工时', '去后台'),
+    ['打卡异常', [row('miss', 'r', '何川 · 缺离场卡', '12月7日 南京宁昇检测技术有限公司，当天未计工时', '去补录'),
       row('dist', 'r', '何川 · 打卡距离异常', '南京宁昇检测技术有限公司 08:52 到场，距客户 3.2 km', '看照片')]]
   ];
   var todoCount = 8 - (s.assigned ? 1 : 0) - (s.holdDone ? 1 : 0);
@@ -123,7 +123,7 @@ GUIDE.screen('sup-home', function (s) {
     '<div class="sv-sub">今日 <span class="sv-num">2</span> 人在客户现场 · <span class="sv-num">' + todoCount + '</span> 项待处理</div>' +
     '<div class="sv-people-s mp-sx"><div class="sv-people">' + people + '</div></div></div></div>' +
     groups.map(function (g) { return '<div class="sv-gh" data-t="gh-' + g[0] + '">' + g[0] + ' · ' + g[1].length + '</div>' + g[1].join(''); }).join('') +
-    '<div class="sv-tip">补录、导出请在电脑后台</div></div>' +
+    '<div class="sv-tip">缺卡在工单详情里补录；导出请在电脑后台</div></div>' +
     supAssignSheet(s.sheet, '无锡澄源制药有限公司 · 紧急 · 高压反应釜 HTR-500') +
     '</div></div></div>' + (s.sheet ? '' : tabbar('Supervisor', 'home')) + supCards(s.cards, s.cardOpen, s.cardBusy) +
     (s.modal === 'approve' ? WX.modal('同意暂停申请', '常州德朗新材料有限公司<br>周明 申请暂停<br>等备件：加热管缺货，预计周四到', '同意', null, '#5B77F0') : '') +

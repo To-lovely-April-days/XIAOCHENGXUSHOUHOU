@@ -16,6 +16,8 @@ page { background: #FFFFFF; }
 
 /* ---------- 底部按钮区（欢迎页 / 等待审批 / 未通过） ---------- */
 .lg-foot { position: absolute; left: 44rpx; right: 44rpx; bottom: calc(88rpx + env(safe-area-inset-bottom)); }
+/* 等待审批：内容多，给底部按钮区留出位置；屏幕矮时页面变长可以滑，不会叠在一起 */
+.lg-body-foot { padding-bottom: calc(360rpx + env(safe-area-inset-bottom)); }
 .lg-btn { height: 108rpx; border-radius: 12rpx; background: #1D1D1F; color: #FFFFFF; font-size: 34rpx; font-weight: 500; display: flex; align-items: center; justify-content: center; }
 .lg-btn.ghost { background: #FFFFFF; color: #1D1D1F; box-shadow: inset 0 0 0 3rpx #1D1D1F; }
 .lg-foot .lg-btn + .lg-btn { margin-top: 28rpx; }

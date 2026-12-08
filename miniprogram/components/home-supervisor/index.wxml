@@ -51,7 +51,7 @@
         <view wx:if="{{canApprove}}" class="sv-go">去审批<ui-icon name="right" color="#3D56C4" size="16" /></view>
       </view>
     </block>
-    <view class="sv-tip">补录、导出请在电脑后台</view>
+    <view class="sv-tip">缺卡在工单详情里补录；导出请在电脑后台</view>
   </block>
 </view>
 

@@ -108,7 +108,7 @@ function buildTodo(t, i) {
     PriceSuggestion: { btn: '定价', act: 'detail', tone: 'amber', suffix: '价格建议' },
     Unassigned: { btn: '指派', act: 'assign', tone: 'amber' },
     Submitted: { btn: '查看', act: 'detail', tone: 'gray', suffix: '待验收' },
-    MissingPunch: { btn: '去后台', act: 'admin', tone: 'amber' },
+    MissingPunch: { btn: '去补录', act: 'detail', tone: 'amber' },
     DistanceAbnormal: { btn: '看照片', act: 'detail', tone: 'amber' }
   };
   const m = map[t.type] || { btn: '查看', act: 'detail', tone: 'gray' };
@@ -265,19 +265,6 @@ Component(subscribe.bindTaps({
       const t = this.data.todos[e.currentTarget.dataset.index];
       if (!t) return;
       if (t.act === 'assign') return this.openAssign(t);
-      if (t.act === 'admin') {
-        wx.showModal({
-          title: '请在电脑后台补录',
-          content: '补录打卡需在电脑端主管后台操作（需填写补录原因）。可先查看工单详情与打卡记录。',
-          confirmText: '查看详情',
-          cancelText: '知道了',
-          confirmColor: '#1D1D1F',
-          success: (r) => {
-            if (r.confirm) wx.navigateTo({ url: '/pages/order-detail/index?id=' + t.orderId });
-          }
-        });
-        return;
-      }
       wx.navigateTo({ url: '/pages/order-detail/index?id=' + t.orderId });
     },
 
