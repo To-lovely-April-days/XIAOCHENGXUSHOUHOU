@@ -57,16 +57,16 @@ public static class DemoData
         return c ^ 0xFFFFFFFFu;
     }
 
-    private static bool IsDemo(WorkOrder o) => o.CustomerName.StartsWith(CustomerPrefix) && o.OrderNo.StartsWith(NoPrefix);
 
     /// <summary>删掉所有测试工单（连同打卡、记录、照片文件、相关通知和测试客户）；账号不动</summary>
     public static async Task<string> PurgeAsync(AppDbContext db, string uploadRoot)
     {
-        var orders = (await db.Orders.Where(o => o.OrderNo.StartsWith(NoPrefix)).ToListAsync()).Where(IsDemo).ToList();
+        // v2.25 按测试标记清（测试账号自己建的单也算）
+        var orders = await db.Orders.IgnoreQueryFilters().Where(o => o.IsDemo).ToListAsync();
         var ids = orders.Select(o => o.Id).ToList();
         var files = await db.Files.IgnoreQueryFilters().Where(f => f.OrderId != null && ids.Contains(f.OrderId.Value)).ToListAsync();
         var inbox = await db.Inbox.Where(i => ids.Contains(i.OrderId)).ToListAsync();
-        var customers = (await db.Customers.ToListAsync()).Where(c => c.Name.StartsWith(CustomerPrefix)).ToList();
+        var customers = await db.Customers.IgnoreQueryFilters().Where(c => c.IsDemo || c.Name.StartsWith(CustomerPrefix)).ToListAsync();
         await using var tx = await db.Database.BeginTransactionAsync();
         db.Inbox.RemoveRange(inbox);
         db.Customers.RemoveRange(customers);
@@ -93,6 +93,9 @@ public static class DemoData
         var sal = await Who(Sales, "销售");
         var dir = await Who(Director, "销售主管");
         var sup = await Who(Supervisor, "售后主管");
+        // v2.25 这四个账号标成测试账号：只看得到测试数据，正式账号也看不到他们
+        foreach (var e in new[] { eng, sal, dir, sup }) e.IsDemo = true;
+        foreach (var e in await db.Employees.Where(x => x.Phone == "19900000005").ToListAsync()) e.IsDemo = true; // 张辉-总经理（有的话）
 
         var today = now.Date;
         DateTime T(int daysAgo, int h, int m = 0) => today.AddDays(-daysAgo).AddHours(h).AddMinutes(m);
@@ -107,7 +110,7 @@ public static class DemoData
             var (city, region) = AddressParser.Parse(address);
             var o = new WorkOrder
             {
-                OrderNo = $"{NoPrefix}{at:yyyyMMdd}-{seq:00}", Status = status, Kind = kind,
+                OrderNo = $"{NoPrefix}{at:yyyyMMdd}-{seq:00}", IsDemo = true, Status = status, Kind = kind,
                 Source = creator.Role == Role.Sales ? OrderSource.SalesReferral : OrderSource.CustomerDirect,
                 ProblemType = ProblemType.Fault, Urgency = urgency, ServiceType = service,
                 CustomerName = CustomerPrefix + name, ContactName = "张工", ContactPhone = "13800001234",

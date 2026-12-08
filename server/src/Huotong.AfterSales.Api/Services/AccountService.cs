@@ -94,7 +94,7 @@ public class AccountService
         if (string.IsNullOrWhiteSpace(req.Code)) throw BizException.BadRequest("请在微信小程序内注册");
         var openId = await _wx.Code2Session(req.Code.Trim());
 
-        if (await _db.Employees.AnyAsync(e => e.Phone == phone))
+        if (await _db.Employees.IgnoreQueryFilters().AnyAsync(e => e.Phone == phone))
             throw BizException.Conflict("该手机号已有账号，请直接登录");
         var reg = await _db.Registrations.FirstOrDefaultAsync(r => r.Phone == phone);
         if (reg != null && reg.Status == RegistrationStatus.Pending)
@@ -300,7 +300,7 @@ public class AccountService
 
         await using var tx = await _db.Database.BeginTransactionAsync();
         var r = await LoadPending(id);
-        if (await _db.Employees.AnyAsync(e => e.Phone == r.Phone))
+        if (await _db.Employees.IgnoreQueryFilters().AnyAsync(e => e.Phone == r.Phone))
             throw BizException.Conflict("该手机号已有账号，无需再审批，可直接驳回这条申请");
         var now = _clock.Now;
         var emp = new Employee

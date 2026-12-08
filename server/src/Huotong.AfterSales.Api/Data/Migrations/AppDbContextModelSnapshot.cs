@@ -45,6 +45,9 @@ namespace Huotong.AfterSales.Api.Data.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("INTEGER");
+
                     b.Property<double?>("Latitude")
                         .HasColumnType("REAL");
 
@@ -112,6 +115,9 @@ namespace Huotong.AfterSales.Api.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("IsAdmin")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsDemo")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("MutedNotices")
@@ -942,6 +948,9 @@ namespace Huotong.AfterSales.Api.Data.Migrations
                     b.Property<string>("HoldReasonType")
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsDemo")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("Kind")
                         .IsRequired()

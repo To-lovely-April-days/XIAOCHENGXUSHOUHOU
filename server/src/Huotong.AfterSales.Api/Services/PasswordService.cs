@@ -176,7 +176,7 @@ public class PasswordService
         if (err != null) return (false, err);
         var normalized = AuthService.NormalizePhone(phone);
         if (normalized.Length != 11) return (false, "Bootstrap:SupervisorPhone 不是 11 位手机号");
-        if (await db.Employees.AnyAsync(e => e.Phone == normalized)) return (false, "该手机号已被其他员工使用");
+        if (await db.Employees.IgnoreQueryFilters().AnyAsync(e => e.Phone == normalized)) return (false, "该手机号已被其他员工使用");
         var emp = new Employee
         {
             Name = name.Trim(), Phone = normalized, Role = Role.Supervisor, Position = Position.Admin, IsAdmin = true,

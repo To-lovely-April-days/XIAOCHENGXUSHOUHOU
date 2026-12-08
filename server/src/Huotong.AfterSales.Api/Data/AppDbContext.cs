@@ -7,6 +7,37 @@ public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
+    /// <summary>
+    /// v2.25 测试数据和正式数据分开：null = 不分（启动、登录、命令行、单元测试）；true = 当前是测试账号，只看测试数据；
+    /// false = 当前是正式账号，看不到测试账号、测试工单、测试客户。每次请求在校验登录令牌时设置（Program.cs）。
+    /// </summary>
+    public bool? DemoView { get; set; }
+
+    /// <summary>测试账号新建的工单 / 客户 / 账号自动带上测试标记</summary>
+    private void StampDemo()
+    {
+        if (DemoView != true) return;
+        foreach (var e in ChangeTracker.Entries())
+        {
+            if (e.State != EntityState.Added) continue;
+            if (e.Entity is WorkOrder o) o.IsDemo = true;
+            else if (e.Entity is Customer c) c.IsDemo = true;
+            else if (e.Entity is Employee m) m.IsDemo = true;
+        }
+    }
+
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        StampDemo();
+        return base.SaveChanges(acceptAllChangesOnSuccess);
+    }
+
+    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    {
+        StampDemo();
+        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+    }
+
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<WorkOrder> Orders => Set<WorkOrder>();
     public DbSet<Punch> Punches => Set<Punch>();
@@ -27,6 +58,23 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        // v2.25 测试数据隔离：所有读取路径统一过滤（要跨过去时用 IgnoreQueryFilters）
+        b.Entity<Employee>().HasQueryFilter(x => DemoView == null || x.IsDemo == DemoView);
+        b.Entity<WorkOrder>().HasQueryFilter(x => DemoView == null || x.IsDemo == DemoView);
+        b.Entity<Customer>().HasQueryFilter(x => DemoView == null || x.IsDemo == DemoView);
+        b.Entity<Registration>().HasQueryFilter(x => DemoView != true);
+        b.Entity<Punch>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
+        b.Entity<StatusLog>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
+        b.Entity<OrderAssistant>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
+        b.Entity<WorkLog>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
+        b.Entity<OrderRequest>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
+        b.Entity<OrderCharge>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
+        b.Entity<PriceSuggestion>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
+        b.Entity<FactoryRecord>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
+        b.Entity<OrderDevice>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
+        b.Entity<OrderTransfer>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
+        b.Entity<OrderExit>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
+
         b.Entity<Employee>(e =>
         {
             e.Property(x => x.Name).HasMaxLength(50);

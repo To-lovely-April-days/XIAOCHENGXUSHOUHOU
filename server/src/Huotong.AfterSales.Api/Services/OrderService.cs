@@ -393,10 +393,11 @@ public partial class OrderService
             await using var tx = await _db.Database.BeginTransactionAsync(IsolationLevel.Serializable);
             try
             {
-                var prefix = OrderNoGenerator.Prefix(now);
-                var max = await _db.Orders.Where(o => o.OrderNo.StartsWith(prefix))
+                var demo = _db.DemoView == true;
+                var prefix = OrderNoGenerator.Prefix(now, demo);
+                var max = await _db.Orders.IgnoreQueryFilters().Where(o => o.OrderNo.StartsWith(prefix))
                     .OrderByDescending(o => o.OrderNo).Select(o => o.OrderNo).FirstOrDefaultAsync();
-                order.OrderNo = OrderNoGenerator.Next(now, max);
+                order.OrderNo = OrderNoGenerator.Next(now, max, demo);
                 // 设备清单随工单一起写入（重试时重建，避免沿用上一次失败尝试留下的主键）
                 order.Devices = devices.Select(d => new OrderDevice { Seq = d.Seq, Name = d.Name, Sn = d.Sn, Model = d.Model }).ToList();
                 _db.Orders.Add(order);

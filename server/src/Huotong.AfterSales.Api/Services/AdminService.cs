@@ -294,7 +294,7 @@ public partial class AdminService
         if (!MobileRe.IsMatch(phone)) throw BizException.BadRequest("请填写 11 位手机号");
         var position = ResolvePosition(r.Position, r.Role);
         var dept = ResolveDepartment(r.Department, currentDept);
-        if (await _db.Employees.AnyAsync(e => e.Phone == phone && e.Id != selfId))
+        if (await _db.Employees.IgnoreQueryFilters().AnyAsync(e => e.Phone == phone && e.Id != selfId))
             throw BizException.Conflict("该手机号已登记");
         return (name, phone, position, dept);
     }

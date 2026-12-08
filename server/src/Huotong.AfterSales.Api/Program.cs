@@ -133,12 +133,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJw
             if (!int.TryParse(idText, out var uid)) { ctx.Fail("account invalid"); return; }
             var db = ctx.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
             var emp = await db.Employees.AsNoTracking().Where(e => e.Id == uid)
-                .Select(e => new { e.Enabled, e.Role, e.TokenVersion, e.IsAdmin, e.Position, e.CanApprove }).FirstOrDefaultAsync();
+                .Select(e => new { e.Enabled, e.Role, e.TokenVersion, e.IsAdmin, e.Position, e.CanApprove, e.IsDemo }).FirstOrDefaultAsync();
             if (emp == null || !emp.Enabled || emp.Role.ToString() != roleText || emp.TokenVersion.ToString() != tvText)
             {
                 ctx.Fail("account invalid");
                 return;
             }
+            // v2.25 这次请求后面所有的查询：测试账号只看测试数据，正式账号看不到测试数据
+            db.DemoView = emp.IsDemo;
             // v1.7：管理员权限 / 销售主管以数据库为准（升级前签发的旧令牌里没有这两个声明，也不必重新登录）
             if (p?.Identity is System.Security.Claims.ClaimsIdentity identity)
             {

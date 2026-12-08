@@ -5,6 +5,8 @@ namespace Huotong.AfterSales.Api.Domain;
 public class Employee
 {
     public int Id { get; set; }
+    /// <summary>v2.25 测试账号：只能看到测试数据，正式账号看不到他和他的数据</summary>
+    public bool IsDemo { get; set; }
     public string Name { get; set; } = "";
     public string Phone { get; set; } = "";
     public Role Role { get; set; }
@@ -61,6 +63,8 @@ public class Registration
 public class WorkOrder
 {
     public int Id { get; set; }
+    /// <summary>v2.25 测试工单：只有测试账号看得到（测试账号建的单自动带上）</summary>
+    public bool IsDemo { get; set; }
     public string OrderNo { get; set; } = "";
     public OrderStatus Status { get; set; }
 
@@ -419,6 +423,8 @@ public class InboxItem
 public class Customer
 {
     public int Id { get; set; }
+    /// <summary>v2.25 测试客户：只有测试账号看得到</summary>
+    public bool IsDemo { get; set; }
     public int OwnerId { get; set; }
     public string Name { get; set; } = "";
     public string ContactName { get; set; } = "";
