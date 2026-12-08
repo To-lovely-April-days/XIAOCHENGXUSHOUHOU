@@ -22,8 +22,17 @@
 .wx-modal .bt div + div { border-left: .5px solid rgba(0,0,0,.1); }
 .wx-toast { position: fixed; z-index: 3100; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 136px; min-height: 136px; padding: 30px 12px 18px; border-radius: 12px; background: rgba(76,76,76,.96); color: #fff; font-size: 16px; text-align: center; }
 .wx-toast svg { display: block; margin: 0 auto 14px; }
+/* 只有文字的提示、底部选择菜单 */
+.wx-toast.none { top: 50%; width: auto; max-width: 270px; min-height: 0; padding: 12px 18px; font-size: 15px; line-height: 1.5; }
+.wx-mask.bottom { align-items: flex-end; }
+.wx-as { width: 100%; background: #F7F7F7; border-radius: 12px 12px 0 0; overflow: hidden; text-align: center; padding-bottom: 20px; }
+.wx-as div { height: 56px; line-height: 56px; font-size: 17px; color: #1D1D1F; background: #fff; border-top: .5px solid rgba(0,0,0,.08); }
+.wx-as div:first-child { border-top: 0; }
+.wx-as .cancel { margin-top: 8px; border-top: 0; }
+/* 电脑后台画面的底子 */
+.mp .pc { min-height: 470px; font-size: 14px; }
 .wx-toast.loading svg { animation: wxspin 1s linear infinite; }
 @keyframes wxspin { to { transform: rotate(360deg); } }
 /* 小程序里横向滑动的 scroll-view */
-.mp .cp-home-engineer .tabs-scroll, .mp .pg-orders .oa-st-s { overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.mp .cp-home-engineer .tabs-scroll, .mp .pg-orders .oa-st-s, .mp .mp-sx { overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
 .mp .cp-home-engineer .tabs-scroll::-webkit-scrollbar { display: none; }

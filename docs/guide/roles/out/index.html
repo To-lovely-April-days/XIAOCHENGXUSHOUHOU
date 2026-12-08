@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<!-- 由 docs/guide/roles/build.py 生成 -->
+<title>霍桐售后工单 · 使用教程</title>
+<style>/* 网页本身的版式：跟小程序一个风格——浅灰底、白色圆角卡片、蓝色强调、深色文字 */
+:root { --g-bg: #F6F6F4; --g-card: #FFFFFF; --g-ink: #1D1D1F; --g-ink2: #6E6E73; --g-ink3: #8A8A8E; --g-line: #E6E8EE; --g-blue: #5B77F0; --g-blue-t: #3D56C4; --g-blue-s: #EEF1FE; --g-green: #2FA35A; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--g-bg); color: var(--g-ink); font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif; font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.g-wrap { max-width: 1120px; margin: 0 auto; padding: 36px 24px 72px; }
+.g-eyebrow { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 8px; background: var(--g-blue-s); color: var(--g-blue-t); font-size: 13px; font-weight: 600; }
+h1 { margin: 14px 0 6px; font-size: 30px; line-height: 1.3; font-weight: 700; letter-spacing: 0; }
+.g-lede { margin: 0; max-width: 640px; color: var(--g-ink2); font-size: 15px; }
+
+/* 选要看哪一段：和小程序里「维修工单 / 安装调试」那种页签一个样子 */
+.g-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 20px; }
+.g-tab { height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: transparent; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: #3A3A3C; }
+.g-tab small { font-size: 12px; color: var(--g-ink3); font-weight: 400; }
+.g-tab[aria-selected="true"] { background: var(--g-card); font-weight: 600; color: var(--g-ink); box-shadow: inset 0 0 0 1px #DCDCE0, 0 1px 2px rgba(0, 0, 0, .05); }
+
+.g-demo { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; align-items: start; }
+.g-stage { position: relative; border-radius: 28px; background: #ECECEA; padding: 20px 16px 28px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.g-where { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 14px; border-radius: 15px; background: var(--g-card); font-size: 13px; font-weight: 600; color: var(--g-ink); }
+.g-where i { width: 8px; height: 8px; border-radius: 50%; background: var(--g-blue); }
+
+/* 手机 */
+.g-device { position: relative; flex: none; }
+.g-phone { width: 393px; height: 798px; border-radius: 52px; padding: 9px; background: #1D1D1F; box-shadow: 0 24px 60px rgba(20, 30, 60, .22), 0 2px 6px rgba(20, 30, 60, .12); zoom: .95; }
+.g-screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 44px; background: #F6F6F4; transform: translateZ(0); font-size: 14px; }
+.g-scroll { height: 100%; overflow-y: auto; scrollbar-width: none; }
+.g-scroll::-webkit-scrollbar { display: none; }
+.g-finger { position: absolute; z-index: 4000; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; pointer-events: none; background: rgba(91, 119, 240, .22); border: 2px solid rgba(91, 119, 240, .85); opacity: 0;
+  transition: left .55s cubic-bezier(.3, .7, .2, 1), top .55s cubic-bezier(.3, .7, .2, 1), opacity .2s; }
+.g-finger.on { opacity: 1; }
+.g-finger.press { animation: gpress .38s ease; }
+@keyframes gpress { 40% { transform: scale(.62); background: rgba(91, 119, 240, .5); } }
+
+/* 右边：这一步的说明（白卡片）、播放控制、步骤清单 */
+.g-side { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 14px; }
+.g-now { background: var(--g-card); border-radius: 24px; padding: 22px 24px; box-shadow: 0 1px 3px rgba(20, 30, 60, .08), inset 0 0 0 1px var(--g-line); }
+.g-now-count { font-size: 13px; font-weight: 600; color: var(--g-blue-t); }
+.g-now h2 { margin: 6px 0 8px; font-size: 21px; line-height: 1.4; font-weight: 700; }
+.g-now p { margin: 0; color: #3A3A3C; font-size: 15px; line-height: 1.7; }
+.g-who { display: inline-flex; align-items: center; height: 26px; margin-top: 14px; padding: 0 10px; border-radius: 8px; background: #E6F6EA; color: #1E7A3C; font-size: 12px; font-weight: 600; }
+.g-who.sup { background: #FDF0DC; color: #9A5B00; }
+.g-controls { display: flex; gap: 10px; }
+.g-btn { flex: 1; height: 48px; border: 0; border-radius: 14px; background: var(--g-card); box-shadow: inset 0 0 0 1px #DCDCE0; font-size: 15px; font-weight: 600; color: var(--g-ink); }
+.g-btn.main { flex: 1.6; background: var(--g-blue); color: #FFFFFF; box-shadow: none; }
+.g-btn:disabled { opacity: .4; cursor: default; }
+.g-btn:not(:disabled):hover { opacity: .88; }
+
+/* 步骤清单：和工单详情里「处理步骤」一个样子——左边圆点连线，右边一步一张卡片 */
+.g-steps { list-style: none; margin: 4px 0 0; padding: 0; counter-reset: gs; }
+.g-steps li { position: relative; padding-left: 40px; counter-increment: gs; }
+.g-steps li + li { margin-top: 8px; }
+.g-steps li::before { content: counter(gs); position: absolute; left: 4px; top: 12px; width: 24px; height: 24px; border-radius: 50%; background: #E3E3E1; color: #6E6E73; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; z-index: 1; }
+.g-steps li::after { content: ""; position: absolute; left: 15px; top: 36px; bottom: -20px; width: 2px; background: #E3E3E1; }
+.g-steps li:last-child::after { display: none; }
+.g-steps li:has(.done)::before { content: "✓"; background: var(--g-green); color: #FFFFFF; }
+.g-steps li:has(.done)::after { background: var(--g-green); opacity: .45; }
+.g-steps li:has(.cur)::before { background: var(--g-blue); color: #FFFFFF; box-shadow: 0 0 0 4px var(--g-blue-s); }
+.g-step { width: 100%; min-height: 48px; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--g-card); box-shadow: inset 0 0 0 1px var(--g-line); text-align: left; font-size: 14px; line-height: 1.5; color: #3A3A3C; display: block; }
+.g-step.cur { background: var(--g-blue-s); box-shadow: inset 0 0 0 1.5px var(--g-blue); color: var(--g-ink); font-weight: 600; }
+.g-step.done { color: var(--g-ink2); }
+.g-step:hover { background: #FAFBFD; }
+.g-step.cur:hover { background: var(--g-blue-s); }
+
+@media (max-width: 960px) {
+  .g-demo { grid-template-columns: minmax(0, 1fr); }
+  .g-side { position: static; }
+}
+@media (max-width: 440px) {
+  .g-wrap { padding: 24px 12px 56px; }
+  .g-stage { padding: 14px 4px 20px; border-radius: 24px; }
+  .g-phone { zoom: .86; }
+  h1 { font-size: 25px; }
+}
+@media (max-width: 380px) { .g-phone { zoom: .78; } }
+
+a.g-eyebrow { text-decoration: none; }
+/* 电脑后台的外框 */
+.g-laptop { width: 100%; max-width: 760px; border-radius: 16px; background: #1D1D1F; padding: 30px 8px 8px; box-shadow: 0 24px 60px rgba(20, 30, 60, .22); }
+.g-laptop::before { content: "shouhou.sh-htlab.com/admin"; position: absolute; top: 8px; left: 16px; right: 16px; font-size: 11px; color: #9A9AA0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-laptop .g-screen { border-radius: 10px; height: 470px; background: #FFFFFF; }
+/* 目录页 */
+.g-roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 28px; }
+.g-role { display: flex; flex-direction: column; gap: 6px; padding: 22px 24px; border-radius: 24px; background: var(--g-card); box-shadow: 0 1px 3px rgba(20, 30, 60, .08), inset 0 0 0 1px var(--g-line); text-decoration: none; color: var(--g-ink); }
+.g-role b { font-size: 19px; }
+.g-role span { color: var(--g-ink2); font-size: 14px; line-height: 1.6; flex: 1; }
+.g-role i { font-style: normal; font-size: 14px; font-weight: 600; color: var(--g-blue-t); margin-top: 8px; }
+.g-role:hover { box-shadow: 0 6px 18px rgba(20, 30, 60, .12), inset 0 0 0 1px var(--g-blue); }
+/* 核对用：全部摆出来 */
+.g-gallery { padding: 20px; }
+.g-gallery h2 { font-size: 18px; margin: 28px 0 10px; }
+.g-gallery-row { display: flex; flex-wrap: wrap; gap: 18px; }
+.g-gallery figure { margin: 0; width: 216px; }
+.g-gallery .g-phone { zoom: .55; }
+.g-gallery .g-laptop { zoom: .55; max-width: none; width: 760px; }
+.g-gallery figure:has(.g-laptop) { width: 430px; }
+.g-gallery figcaption { margin-top: 6px; font-size: 12px; line-height: 1.4; color: #3A3A3C; }
+</style>
+</head>
+<body>
+<div class="g-wrap">
+  <header>
+    <div class="g-eyebrow">霍桐售后工单 · 使用教程</div>
+    <h1>你是哪个岗位？</h1>
+    <p class="g-lede">选自己的岗位，里面的手机会把每个操作自己演示一遍，界面和你手机里的小程序一样。</p>
+  </header>
+  <div class="g-roles"><a class="g-role" href="engineer.html"><b>售后工程师</b><span>接单、到场和离场打卡、写每日工作、提交完工、收费确认、返厂、工时</span><i>看教程 ›</i></a></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,59 @@
+# 按角色的操作教程 · 怎么写
+
+教程是一个会自己操作的手机：左边手机里是小程序的画面，右边是步骤。**画面必须和现在的小程序一模一样**——
+样式不用写，`build.py` 会把 `miniprogram/**/*.wxss` 全部转成网页样式；你要做的是照着 wxml 把结构和类名原样拼出来。
+
+## 目录
+
+```
+common.js      共用的小工具：GUIDE.screen / GUIDE.flow、S W P T X R、h、ico、avatar、urgency、WX.*、navBar、tabbar
+engine.js      播放引擎（不用改）
+chrome.css     网页本身的版式（不用改）
+frame.css      手机外框、微信自带的弹窗等（缺什么微信原生的东西可以加在这里）
+<角色>/meta.json、screens-*.js、flows-*.js
+out/<角色>.html          成品
+out/<角色>-gallery.html  每一步结束时的样子全部摆出来（核对用）
+```
+
+生成：`python3 docs/guide/roles/build.py <角色>`。
+
+## 画面怎么写（最重要）
+
+1. 先读这个页面真实的 `miniprogram/pages/<x>/index.wxml`（以及它用到的组件的 wxml）和 `index.js` 里拼数据的那部分。
+2. 照着 wxml 写 HTML 字符串：`<view>`→`<div>`，`<text>`→`<span>`，`<image>`→`<img>`，`<scroll-view>`→`<div>`（横向滑动的加类名 `mp-sx`），`<input>`/`<textarea>`→`<div>` 里放文字（占位字用页面自己的 placeholder-class）。
+   **类名、嵌套层级一个都不能改、不能少**，条件分支按这一步的真实状态取。
+3. 最外层套作用域，样式才会生效：
+   - 页面：`<div class="pg-<页面目录名>">…</div>`，例如 `pages/order-detail` → `pg-order-detail`
+   - 组件：`<div class="cp-<组件目录名>">…</div>`，例如 `components/home-sales` → `cp-home-sales`（放在页面里它该在的位置）
+   - `ui-icon`、`avatar`、`urgency-tag`、`nav-bar`、底部菜单用 common.js 里现成的 `ico()`、`avatar()`、`urgency()`、`navBar()`、`tabbar(role, on)`；
+     其它小组件（`status-tag`、`empty`、`progress-bar`、`assign-sheet`、`sales-sheet` 等）照它的 wxml 写，外面套 `cp-<名字>`。
+4. 界面上的字（标题、按钮、提示、状态文案、弹窗内容）**从 wxml / js 里原样抄**，不要自己编界面上没有的东西。
+   `wx.showModal` / `showToast` / `showLoading` / `showActionSheet` 用 `WX.modal()` / `WX.toast()` / `WX.actionSheet()`，文字照 js 里的抄。
+5. 自定义导航栏的页面（几乎都是）顶部固定占 88px：sticky 的 `top` 写 88px；`statusBarHeight`=44，`navBarHeight`=44，右上角胶囊让出的宽度 `sideWidth`=97。
+6. rpx 已经按 2rpx = 1px 换算；wxml 里行内 style 的 rpx 自己除以 2，`size="20"` 这类图标尺寸就是 20px。
+7. 图片：`assets/` 下的用 `ASSET['ui/claim.svg']`；图标用 `mpIcon(name, color)`（名字见 `miniprogram/utils/icons.js`）。用户上传的照片、地图用纯色占位块（写清楚是什么，比如灰底上写「现场照片」），不要用真人照片、不要画商标。
+8. 画面用 `GUIDE.screen('前缀-名字', function (s) { return '…'; })` 登记，`s` 是这一步的状态（开没开弹窗、填了什么字）。名字加上你这一组的前缀，免得和别人撞。
+   要被手指点的元素加 `data-t="名字"`；要逐字输入的框加 `data-t="<key>"` 并显示 `s[key]`（`s.focus === key` 时是正在输入）。
+9. 演示数据：人名、公司、电话、单号都是编的（不要用真实同事的名字，电话用 138 0000 xxxx 这种），同一段教程里前后要对得上。
+
+## 教程怎么写
+
+```js
+GUIDE.flow('claim', '接单', '在大厅认领工单', [
+  { title: '打开小程序，点底部的「大厅」', desc: '大白话说清楚这一步做什么、为什么。', who: '你',   // who 不写就是「你」；别人做的写「售后主管」等
+    ops: [S('eng-home'), W(1400), P('tab-orders'), S('eng-hall'), W(500)] },
+]);
+```
+
+- `S(画面, 初始状态)` 换画面；`W(毫秒)` 停一下；`P('x')` 手指点 `data-t="x"`；`T('key', '文字')` 点一下再逐字输入；`X({...})` 改状态；`R('x')` 把某个元素滚到看得见。
+- 每一步的第一个动作必须是 `S(...)`，并且带上这一步开始时应有的完整状态（因为可以直接跳到任何一步）。
+- 一步做一件事，标题是动作（「点右边的认领，再点确认」），说明用大白话，写清楚点哪里、会看到什么、有什么要注意的。6 步左右一段，最多 9 步。
+- 流程要和真实的小程序一致：点了什么之后是弹窗、是跳页面还是提示，照 js 里的逻辑来。
+
+## 不要做的事
+
+- 不要改 `miniprogram/`、`server/` 下的任何文件，不要改 common.js / engine.js / build.py / chrome.css（需要共用的新工具，写在自己的 screens 文件里；确实要加微信原生样式可以在 frame.css **末尾追加**）。
+- 不要 git commit / push，不要打开浏览器。
+- 写完跑 `python3 docs/guide/roles/build.py <角色>`，再用下面的命令检查脚本语法（没有 node）：
+  `osascript -l JavaScript -e 'ObjC.import("Foundation"); var s=$.NSString.stringWithContentsOfFileEncodingError("<文件绝对路径>",4,null).js; try{new Function(s); "ok"}catch(e){"BAD "+e}'`
+- 拿不准、和真实界面可能有出入的地方，写进 `<角色>/NOTES.md`（哪一段、哪个画面、哪里没把握），不要瞎编。
