@@ -1,0 +1,33 @@
+/* 手机外框：屏幕按小程序的 375 宽来画，再整体缩小一点放进页面 */
+.g-phone { width: 393px; height: 798px; border-radius: 52px; padding: 9px; zoom: .78; }
+.g-phone .g-screen { border-radius: 44px; }
+.g-screen { transform: translateZ(0); font-size: 14px; }
+.mp { --mp-vh: 780px; position: relative; min-height: 100%; background: var(--bg, #F6F6F4); color: var(--text, #1D1D1F); font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif; line-height: 1.4; text-align: left; }
+.mp, .mp * { box-sizing: border-box; }
+.mp img { display: inline-block; vertical-align: middle; }
+.mp .cp-ui-icon { display: inline-flex; flex-shrink: 0; vertical-align: middle; }
+.mp .cp-avatar { display: inline-block; flex-shrink: 0; vertical-align: middle; }
+.mp .cp-urgency-tag { display: inline-flex; flex-shrink: 0; }
+/* 微信自己的东西：状态栏、右上角胶囊、确认框、提示（示意） */
+.wx-status { position: fixed; z-index: 2000; left: 0; right: 0; top: 0; height: 44px; padding: 14px 28px 0; display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; color: #1D1D1F; pointer-events: none; }
+.wx-capsule { position: fixed; z-index: 2000; right: 10px; top: 50px; width: 87px; height: 32px; border-radius: 16px; border: .5px solid rgba(0,0,0,.12); background: rgba(255,255,255,.7); display: flex; align-items: center; justify-content: space-around; padding: 0 10px; pointer-events: none; }
+.wx-capsule i { display: block; }
+.wx-capsule .d { width: 18px; height: 4px; background: radial-gradient(circle, #1D1D1F 2px, transparent 2.3px) 0 0 / 7px 4px repeat-x; }
+.wx-capsule .l { width: .5px; height: 18px; background: rgba(0,0,0,.15); }
+.wx-capsule .o { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid #1D1D1F; position: relative; }
+.wx-capsule .o::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: #1D1D1F; }
+.wx-mask { position: fixed; z-index: 3000; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; }
+.wx-modal { width: 300px; border-radius: 12px; background: #fff; overflow: hidden; text-align: center; }
+.wx-modal h4 { margin: 0; padding: 30px 24px 14px; font-size: 17px; font-weight: 600; color: #1D1D1F; }
+.wx-modal p { margin: 0; padding: 0 24px 28px; font-size: 16px; line-height: 1.5; color: #7F7F7F; }
+.wx-modal .bt { display: flex; border-top: .5px solid rgba(0,0,0,.1); }
+.wx-modal .bt div { flex: 1; height: 54px; line-height: 54px; font-size: 17px; font-weight: 600; color: #1D1D1F; }
+.wx-modal .bt div + div { border-left: .5px solid rgba(0,0,0,.1); }
+.wx-toast { position: fixed; z-index: 3100; left: 50%; top: 42%; transform: translate(-50%, -50%); width: 136px; min-height: 136px; padding: 30px 12px 18px; border-radius: 12px; background: rgba(76,76,76,.96); color: #fff; font-size: 16px; text-align: center; }
+.wx-toast svg { display: block; margin: 0 auto 14px; }
+.wx-toast.loading svg { animation: wxspin 1s linear infinite; }
+@keyframes wxspin { to { transform: rotate(360deg); } }
+.g-finger { z-index: 4000; }
+/* 小程序里横向滑动的 scroll-view */
+.mp .cp-home-engineer .tabs-scroll, .mp .pg-orders .oa-st-s { overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+.mp .cp-home-engineer .tabs-scroll::-webkit-scrollbar { display: none; }
