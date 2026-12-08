@@ -281,6 +281,7 @@ public class SeedData
             // v1.3：每张种子工单 1 台设备（名称为空，型号 / 编号沿用原参数），汇总文字 = 型号
             DeviceText = model, Devices = { new OrderDevice { Seq = 1, Name = "", Sn = sn, Model = model } },
             CustomerTried = tried, SiteEnvironment = env, CustomerRequest = request, Price = price, PriceSet = true, CreatorId = creator.Id,
+            SalesId = creator.Role == Role.Sales ? creator.Id : null,
             AssigneeId = assignee?.Id, CreatedAt = created, ClaimedAt = assignee == null ? null : claimed,
             StartedAt = status is OrderStatus.InProgress or OrderStatus.Submitted or OrderStatus.Closed ? claimed : null
         };

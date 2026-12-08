@@ -92,6 +92,16 @@ public class AdminController : ApiControllerBase
     [HttpGet("employees")]
     public async Task<ApiResponse<List<EmployeeDto>>> Employees() => Ok(await _admin.Employees());
 
+    /// <summary>v2.23 销售转接：这位销售名下有多少、能交给谁</summary>
+    [Authorize(Policy = ClaimsExtensions.AdminPolicy)]
+    [HttpGet("employees/{id:int}/handover")]
+    public async Task<ApiResponse<SalesHandoverInfoDto>> HandoverInfo([FromServices] HandoverService handover, int id) => Ok(await handover.Info(id));
+
+    [Authorize(Policy = ClaimsExtensions.AdminPolicy)]
+    [HttpPost("employees/{id:int}/handover")]
+    public async Task<ApiResponse<SalesHandoverResultDto>> Handover([FromServices] HandoverService handover, int id,
+        [FromBody] SalesHandoverRequest req) => Ok(await handover.Handover(id, req, Me));
+
     [Authorize(Policy = ClaimsExtensions.AdminPolicy)]
     [HttpPost("employees")]
     public async Task<ApiResponse<EmployeeDto>> CreateEmployee([FromBody] EmployeeCreateRequest req) => Ok(await _admin.CreateEmployee(req));

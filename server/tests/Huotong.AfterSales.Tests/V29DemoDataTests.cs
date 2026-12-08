@@ -67,6 +67,12 @@ public sealed class V29DemoDataTests : V12TestBase
         foreach (var o in demo)
             foreach (var who in u.Values)
             {
+                // v2.23 普通销售只能打开归自己的单
+                if (who.Role == Role.Sales && !who.SalesManager && o.SalesId != who.Id)
+                {
+                    await Assert.ThrowsAsync<BizException>(() => Orders.Detail(o.Id, who));
+                    continue;
+                }
                 var d = await Orders.Detail(o.Id, who);
                 Assert.Equal(o.OrderNo, d.OrderNo);
                 if (who.Role == Role.Boss) Assert.Empty(d.Actions);

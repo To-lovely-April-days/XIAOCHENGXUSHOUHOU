@@ -178,6 +178,10 @@ Page({
       // v2.4 安装调试工单：售后（工程师 / 主管）可以建，销售没有这一项
       canInstall: role === 'Engineer' || role === 'Supervisor',
       needAssignee: role === 'Supervisor',
+      // v2.26 售后建单可以分享给一位销售（销售自己建的单本来就归他）
+      canShare: role === 'Engineer' || role === 'Supervisor',
+      shareSales: null,
+      salesOpen: false,
       kind: 'Repair',
       installNote: '',
       engineers: [],
@@ -514,6 +518,19 @@ Page({
     }
   },
 
+  /* ---------- v2.26 分享给销售 ---------- */
+
+  onSalesOpen() { this.setData({ salesOpen: true }); },
+  onSalesClose() { this.setData({ salesOpen: false }); },
+  onSalesPick(e) {
+    this.setData({ shareSales: e.detail.sales, salesOpen: false });
+    this.dirty = true;
+  },
+  onSalesClear() {
+    this.setData({ shareSales: null, salesOpen: false });
+    this.dirty = true;
+  },
+
   onPickEngineer(e) {
     this.setData({ engineerIdx: Number(e.detail.value), errKey: this.data.errKey === 'assignee' ? '' : this.data.errKey });
   },
@@ -594,6 +611,7 @@ Page({
       kind: this.data.kind,
       installNote: install ? opt(this.data.installNote) : null,
       assigneeId: install && this.data.needAssignee && eng ? eng.id : null,
+      shareSalesId: this.data.canShare && this.data.shareSales ? this.data.shareSales.id : null,
       source: f.source,
       problemType: f.problemType,
       urgency: f.urgency,

@@ -157,8 +157,7 @@ public sealed class V12AttachmentTests : V12TestBase
 
         const string notParty = "只有建单人、负责工程师、协助人或主管可以添加附件";
         var sl = U("孙磊");
-        await Fails(40300, notParty, async () => await Orders.AddAttachments(id, Att(await UpPdf(sl, "x.pdf")), sl));
-        Assert.False((await Orders.Detail(id, sl)).CanAddAttachment);
+        await Fails(40300, "无权查看该工单", async () => await Orders.AddAttachments(id, Att(await UpPdf(sl, "x.pdf")), sl)); // v2.23 别的销售看不到
         var liu = U("刘工"); // 无关工程师：看不了工单
         await Fails(40300, "无权查看该工单", async () => await Orders.AddAttachments(id, Att(await UpPdf(liu, "x.pdf")), liu));
         await Fails(40400, "工单不存在", async () => await Orders.AddAttachments(999999, Att(await UpPdf(sl, "x.pdf")), sl));
@@ -188,9 +187,8 @@ public sealed class V12AttachmentTests : V12TestBase
         Assert.True(d.CanAddAttachment);
         // 闭环 + 非参与方销售：不再报状态，按「不是参与方」拒绝
         var sl = U("孙磊");
-        await Fails(40300, "只有建单人、负责工程师、协助人或主管可以添加附件",
+        await Fails(40300, "无权查看该工单",
             async () => await Orders.AddAttachments(closed, Att(await UpPdf(sl, "a.pdf")), sl));
-        Assert.False((await Orders.Detail(closed, sl)).CanAddAttachment);
         d = await Orders.AddAttachments(closed, Att(await UpPdf(Sup, "结算单.pdf")), Sup);
         Assert.Contains(d.Attachments, a => a.Name == "结算单.pdf");
         Assert.True(d.CanAddAttachment);
@@ -526,7 +524,7 @@ public sealed class V12AttachmentTests : V12TestBase
         await Fails(40300, "只有主管可以修改附件可见范围", () => Orders.SetAttachmentRestricted(id, secret.Id, new RestrictedRequest { Restricted = false }, li));
 
         // 销售、主管能看到
-        foreach (var u in new[] { wm, U("孙磊"), Sup })
+        foreach (var u in new[] { wm, Sup })
         {
             var full = await Orders.Detail(id, u);
             Assert.Equal(7, full.Attachments.Count);
@@ -584,7 +582,7 @@ public sealed class V12AttachmentTests : V12TestBase
             Assert.Equal(50, d.AttachmentLimit);
         }
         await Check("王敏", true, true, true, false, false);    // 建单销售
-        await Check("孙磊", false, true, false, false, false);  // 其他销售：不能加，但角色上可设受限
+        await Fails(40300, "无权查看该工单", () => Orders.Detail(id, U("孙磊"))); // v2.23 其他销售：看不到这张单
         await Check("王工", true, false, false, true, false);   // 负责人
         await Check("陈工", true, false, false, false, false);  // 协助人
         await Check("赵主管", true, true, true, true, true);
@@ -655,7 +653,8 @@ public sealed class V12AttachmentTests : V12TestBase
         var secret = Db.Files.AsNoTracking().Single(f => f.OrderId == id && f.Restricted);
         var punch = Db.Files.AsNoTracking().First(f => f.OrderId == id && f.Category == FileCategory.PunchPhoto);
 
-        foreach (var who in new[] { "赵主管", "王敏", "孙磊", "李工" })
+        await Fails(40300, "无权查看该工单", () => Files.ResolveDownload(open.Id, U("孙磊"))); // v2.23 别的销售
+        foreach (var who in new[] { "赵主管", "王敏", "李工" })
         {
             var info = await Files.ResolveDownload(open.Id, U(who));
             Assert.Equal("现场情况说明.pdf", info.Name);

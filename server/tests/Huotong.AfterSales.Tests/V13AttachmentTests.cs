@@ -127,7 +127,7 @@ public sealed class V13AttachmentTests : V13TestBase
         var liu = U("刘工");
         await Fails(40300, "无权查看该工单", async () => await Orders.AddAttachments(id, Att(await UpPdf(liu, "x.pdf")), liu));
         var sl = U("孙磊");
-        await Fails(40300, "只有建单人、负责工程师、协助人或主管可以添加附件", async () => await Orders.AddAttachments(id, Att(await UpPdf(sl, "x.pdf")), sl));
+        await Fails(40300, "无权查看该工单", async () => await Orders.AddAttachments(id, Att(await UpPdf(sl, "x.pdf")), sl));
 
         // 闭环后只能新增不能删除（主管除外）；类别仍可改
         var mine = (await Orders.Detail(id, Wg)).Attachments.Single(a => a.Name == "王工-闭环后.pdf");
@@ -211,7 +211,7 @@ public sealed class V13AttachmentTests : V13TestBase
         // 非上传人
         await Fails(40300, "只能修改自己上传的附件", () => Orders.SetAttachmentType(id, fSales, T("Sat"), Wg));
         await Fails(40300, "只能修改自己上传的附件", () => Orders.SetAttachmentType(id, fEng, T("Sat"), chen));
-        await Fails(40300, "只能修改自己上传的附件", () => Orders.SetAttachmentType(id, fEng, T("Sat"), U("孙磊")));
+        await Fails(40300, "无权查看该工单", () => Orders.SetAttachmentType(id, fEng, T("Sat"), U("孙磊")));
         // 工程师改一个对他不可见的受限附件
         await Fails(40400, "附件不存在", () => Orders.SetAttachmentType(id, fSecret, T("Other"), Wg));
         // 请求体：缺失 / 非法 → 同一文案，且在工单是否存在之前
@@ -237,7 +237,7 @@ public sealed class V13AttachmentTests : V13TestBase
         await Check("王工", true, false);
         await Check("王敏", false, true);
         await Check("陈工", false, false);
-        await Check("孙磊", false, false);
+        await Fails(40300, "无权查看该工单", () => Orders.Detail(id, U("孙磊"))); // v2.23 别的销售看不到
         await Check("赵主管", true, true);
 
         // 作废后：上传人不能改，主管仍可以

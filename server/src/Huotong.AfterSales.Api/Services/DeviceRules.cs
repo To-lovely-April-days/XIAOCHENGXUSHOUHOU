@@ -98,7 +98,7 @@ public static class DeviceRules
         if (o.Status == OrderStatus.Voided) return BizException.Conflict("工单已作废，不能修改 SAT 信息");
         if (user.Role == Role.Supervisor) return null;
         if (OrderViewBuilder.IsFormer(o, user)) return BizException.Forbidden(OrderViewBuilder.FormerDenied);
-        if (o.CreatorId != user.Id && o.AssigneeId != user.Id)
+        if (!OrderViewBuilder.IsOwner(o, user) && o.AssigneeId != user.Id)
             return BizException.Forbidden("只有建单人、负责工程师或主管可以修改 SAT 信息");
         return null;
     }

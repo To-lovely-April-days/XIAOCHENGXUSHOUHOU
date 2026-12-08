@@ -874,3 +874,10 @@
 /* v2.20 列表上面的部分固定住，只有列表滚动 */
 .hl-pin { position: sticky; z-index: 20; margin: 0 -32rpx; padding: 0 32rpx; background: var(--bg); }
 .hl-pin-b { margin: 0 -32rpx; padding-top: 28rpx; background: #FFFFFF; border-radius: 32rpx 32rpx 0 0; box-shadow: 0 -2rpx 0 #E9E9EB, 0 2rpx 0 #EFEFF1; }
+
+/* v2.26 销售：全部 / 我建的 / 分享给我的；分享 / 转接来的单的标记 */
+.oa-mine { display: flex; gap: 16rpx; padding: 20rpx 32rpx 4rpx; }
+.oa-mine-i { height: 56rpx; padding: 0 24rpx; border-radius: 28rpx; background: #F4F4F2; color: #3A3A3C; font-size: 24rpx; display: flex; align-items: center; }
+.oa-mine-i.is-on { background: #EEF1FE; color: #3D56C4; font-weight: 600; }
+.oa-tag.is-blue { background: #EEF1FE; color: #3D56C4; }
+.oa-f.is-share { gap: 12rpx; color: #3D56C4; }

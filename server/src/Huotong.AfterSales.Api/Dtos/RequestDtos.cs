@@ -43,6 +43,8 @@ public class AvatarRequest { public int FileId { get; set; } }
 
 public class CreateOrderRequest
 {
+    /// <summary>v2.23 售后建单时顺手分享给一位销售（选填；销售自己建单时忽略）</summary>
+    public int? ShareSalesId { get; set; }
     public OrderSource? Source { get; set; }
     public ProblemType? ProblemType { get; set; }
     public Urgency? Urgency { get; set; }
@@ -261,4 +263,22 @@ public class StaffUpdateRequest
     public string? Department { get; set; }
     public bool? CanApprove { get; set; }
     public bool? Enabled { get; set; }
+}
+
+/// <summary>v2.23 分享给销售 / 换一位 / 取消分享（salesId = null）</summary>
+public class ShareSalesRequest
+{
+    public int? SalesId { get; set; }
+}
+
+/// <summary>v2.23 销售转接：把一位销售名下的东西交给另一位</summary>
+public class SalesHandoverRequest
+{
+    public int? ToId { get; set; }
+    public bool OpenOrders { get; set; } = true;
+    public bool ClosedOrders { get; set; } = true;
+    public bool Customers { get; set; } = true;
+    public bool Charges { get; set; } = true;
+    /// <summary>转完之后停用原来那位的账号（离职时用）</summary>
+    public bool Disable { get; set; }
 }

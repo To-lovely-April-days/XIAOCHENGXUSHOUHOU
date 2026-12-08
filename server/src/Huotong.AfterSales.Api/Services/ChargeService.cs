@@ -100,8 +100,8 @@ public partial class OrderService
         Employee? sales = null;
         if (r.Charge == true)
         {
-            // 销售提的单固定给提单的销售；其他情况由工程师选一位销售
-            if (o.Creator is { Role: Role.Sales, Enabled: true }) sales = o.Creator;
+            // 这张单归哪位销售（销售提的单、分享 / 转接到的销售）就固定给他；没有的由工程师选一位
+            if (o.Sales is { Role: Role.Sales, Enabled: true }) sales = o.Sales;
             else
             {
                 if (r.SalesId == null) throw BizException.BadRequest("请选择交给哪位销售报价");

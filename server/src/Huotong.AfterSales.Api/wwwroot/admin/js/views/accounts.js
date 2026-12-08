@@ -258,6 +258,109 @@ const AccountsPasswordModal = {
   </Modal>`,
 };
 
+// ---------------------------------------------------------------- 销售转接弹窗（v2.23）
+
+const AccountsHandoverModal = {
+  name: 'AccountsHandoverModal',
+  props: { employee: { type: Object, required: true }, self: { type: Boolean, default: false } },
+  emits: ['close', 'done'],
+  data() {
+    return { loading: true, info: null, toId: null, parts: { openOrders: true, closedOrders: true, customers: true, charges: true }, disable: false, error: '', saving: false, result: null, confirming: false };
+  },
+  watch: {
+    toId() { this.confirming = false; },
+    disable() { this.confirming = false; },
+    parts: { deep: true, handler() { this.confirming = false; } },
+  },
+  computed: {
+    toName() { const c = this.info && this.info.candidates.find(x => x.sales.id === this.toId); return c ? c.sales.name : ''; },
+    rows() {
+      const f = (this.info && this.info.from) || {};
+      return [
+        { key: 'openOrders', label: '进行中的工单', n: f.openOrders || 0 },
+        { key: 'closedOrders', label: '已结束的工单', n: f.closedOrders || 0 },
+        { key: 'customers', label: '客户', n: f.customers || 0 },
+        { key: 'charges', label: '待报价的收费', n: f.charges || 0 },
+      ];
+    },
+    ready() { return !!this.toId && (this.disable || this.rows.some(r => r.n > 0 && this.parts[r.key])); },
+  },
+  async created() {
+    try {
+      this.info = await api.admin.handoverInfo(this.employee.id);
+    } catch (e) {
+      if (e && e.code === 40100) return;
+      this.error = (e && e.message) || '加载失败';
+    } finally {
+      this.loading = false;
+    }
+  },
+  methods: {
+    line(o) {
+      const a = [];
+      if (o.openOrders) a.push(`${o.openOrders} 张进行中`);
+      if (o.customers) a.push(`${o.customers} 个客户`);
+      return a.length ? a.join(' · ') : '名下还没有工单';
+    },
+    async submit() {
+      if (this.saving || !this.ready) return;
+      // 两层弹窗叠不上来，所以在这个弹窗里点两次：第一次只是亮出确认的话
+      if (!this.confirming) { this.confirming = true; return; }
+      this.saving = true;
+      this.error = '';
+      try {
+        const p = this.parts;
+        const on = k => !!p[k] && this.rows.find(r => r.key === k).n > 0;
+        this.result = await api.admin.handover(this.employee.id, {
+          toId: this.toId, openOrders: on('openOrders'), closedOrders: on('closedOrders'), customers: on('customers'), charges: on('charges'), disable: this.disable,
+        });
+        toast('已转接', 'success');
+        this.$emit('done', this.result);
+      } catch (e) {
+        if (e && e.code === 40100) return;
+        this.error = (e && e.message) || '转接失败';
+      } finally {
+        this.saving = false;
+      }
+    },
+  },
+  template: `<Modal title="销售转接" :width="480" persistent @close="$emit('close')">
+    <div class="form-stack">
+      <div class="accounts-pwd-who">
+        <Avatar :user="employee" :size="32" />
+        <div class="accounts-pwd-who-text">
+          <div class="accounts-name">{{ employee.name }}</div>
+          <div class="cell-sub num">{{ employee.phone }}</div>
+        </div>
+      </div>
+      <div v-if="loading" class="field-hint">加载中…</div>
+      <template v-else-if="result">
+        <p class="field-hint accounts-pwd-tip">已转给「{{ result.toName }}」：<span class="num">{{ result.orders }}</span> 张工单、<span class="num">{{ result.customers }}</span> 个客户、<span class="num">{{ result.charges }}</span> 笔待报价。{{ result.disabled ? '原账号已停用。' : '' }}对方已收到通知，每张工单的动态里都记了一条「转接」。</p>
+      </template>
+      <template v-else-if="info">
+        <p class="field-hint accounts-pwd-tip">销售离职或换岗时用：把他名下的东西交给另一位销售，接手的人能看到并继续跟进，原来的人就看不到了。工单上的「建单人」不变。</p>
+        <label class="field"><span class="field-label">转接给<span class="req">*</span></span>
+          <select class="input" v-model="toId" @change="error = ''">
+            <option :value="null" disabled>请选择销售</option>
+            <option v-for="c in info.candidates" :key="c.sales.id" :value="c.sales.id">{{ c.sales.name }}（{{ line(c) }}）</option>
+          </select></label>
+        <div class="field"><span class="field-label">转接哪些</span>
+          <label v-for="r in rows" :key="r.key" class="accounts-ho-ck" :class="{ 'is-off': !r.n }">
+            <input type="checkbox" v-model="parts[r.key]" :disabled="!r.n"> {{ r.label }} <span class="num accounts-ho-n">{{ r.n }}</span>
+          </label>
+        </div>
+        <label v-if="!self" class="accounts-ho-ck"><input type="checkbox" v-model="disable"> 转完之后停用「{{ employee.name }}」的账号（离职时勾上）</label>
+        <div v-if="confirming" class="accounts-ho-sure" role="alert">确定把「{{ employee.name }}」名下勾选的内容转给「{{ toName }}」{{ disable ? '，并停用原账号' : '' }}吗？转了之后不能一键撤回。</div>
+      </template>
+      <div v-if="error" class="field-error" role="alert">{{ error }}</div>
+    </div>
+    <template #footer>
+      <button type="button" class="btn btn-secondary" @click="$emit('close')">{{ result ? '关闭' : '取消' }}</button>
+      <button v-if="!result" type="button" class="btn btn-primary" :disabled="saving || !ready" @click="submit">{{ saving ? '转接中…' : (confirming ? '确定，转接' : '确认转接') }}</button>
+    </template>
+  </Modal>`,
+};
+
 // ---------------------------------------------------------------- 注册审批：通过 / 驳回弹窗
 
 const RegistrationApproveModal = {
@@ -369,7 +472,7 @@ const RegistrationRejectModal = {
 
 export default {
   name: 'AccountsView',
-  components: { AccountsEditModal, AccountsPasswordModal, RegistrationApproveModal, RegistrationRejectModal },
+  components: { AccountsEditModal, AccountsPasswordModal, AccountsHandoverModal, RegistrationApproveModal, RegistrationRejectModal },
   data() {
     return {
       route,
@@ -382,6 +485,7 @@ export default {
       role: '',
       editing: null,      // null = 关闭；{ employee: null } = 新增；{ employee } = 编辑
       pwdTarget: null,
+      handoverTarget: null, // v2.23 销售转接
       busyId: null,
       roleTabs: ROLE_TABS,
       regs: [],            // 注册申请（待审批 + 最近处理）
@@ -484,6 +588,8 @@ export default {
       if (dto && this.isSelf(dto)) store.user = { ...store.user, name: dto.name, phone: dto.phone, department: dto.department };
     },
     openPassword(e) { this.pwdTarget = { ...e }; },
+    isSales(e) { const k = e.position || e.role; return k === 'Sales' || k === 'SalesManager'; },
+    onHandoverDone() { this.load(); },
     onPasswordSaved(dto) {
       const id = this.pwdTarget && this.pwdTarget.id;
       this.pwdTarget = null;
@@ -640,6 +746,7 @@ export default {
                   <button type="button" class="btn btn-ghost btn-sm" :disabled="busyId === e.id" @click="openEdit(e)">编辑</button>
                   <button v-if="e.bound" type="button" class="btn btn-ghost btn-sm" :disabled="busyId === e.id" @click="unbind(e)">解绑微信</button>
                   <button type="button" class="btn btn-ghost btn-sm" :disabled="busyId === e.id" @click="openPassword(e)">{{ e.hasPassword ? '重置密码' : '设置密码' }}</button>
+                  <button v-if="isSales(e)" type="button" class="btn btn-ghost btn-sm" :disabled="busyId === e.id" title="把他名下的工单、客户转给另一位销售" @click="handoverTarget = { ...e }">转接</button>
                   <button v-if="e.enabled === false" type="button" class="btn btn-ghost btn-sm" :disabled="busyId === e.id" @click="toggleEnabled(e)">启用</button>
                   <button v-else type="button" class="btn btn-ghost btn-sm accounts-danger" :disabled="busyId === e.id || isSelf(e)"
                     :title="isSelf(e) ? '不能停用自己的账号' : ''" @click="toggleEnabled(e)">停用</button>
@@ -661,5 +768,6 @@ export default {
   <AccountsEditModal v-if="editing" :employee="editing.employee" @close="editing = null" @saved="onSaved" />
   <RegistrationApproveModal v-if="approving" :item="approving" @close="approving = null" @done="onRegDone" />
   <RegistrationRejectModal v-if="rejecting" :item="rejecting" @close="rejecting = null" @done="onRegDone" />
-  <AccountsPasswordModal v-if="pwdTarget" :employee="pwdTarget" @close="pwdTarget = null" @saved="onPasswordSaved" />`,
+  <AccountsPasswordModal v-if="pwdTarget" :employee="pwdTarget" @close="pwdTarget = null" @saved="onPasswordSaved" />
+  <AccountsHandoverModal v-if="handoverTarget" :employee="handoverTarget" :self="isSelf(handoverTarget)" @close="handoverTarget = null" @done="onHandoverDone" />`,
 };

@@ -1,3 +1,12 @@
 page { background: var(--bg); }
 .st-page { padding-bottom: calc(200rpx + env(safe-area-inset-bottom)); }
 .st-retry { margin: 32rpx auto 0; width: 200rpx; height: 72rpx; border-radius: 20rpx; background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #DCDCE0; display: flex; align-items: center; justify-content: center; color: #1D1D1F; font-weight: 600; }
+
+/* v2.26 销售名下的 */
+.st-own { display: flex; padding: 28rpx 12rpx; }
+.st-own-i { flex: 1; min-width: 0; text-align: center; }
+.st-own-n { font-size: 40rpx; line-height: 52rpx; font-weight: 700; color: #1D1D1F; }
+.st-own-n.is-warn { color: #C77700; }
+.st-own-l { margin-top: 4rpx; font-size: 22rpx; line-height: 32rpx; color: #6E6E73; }
+.st-own-go { display: flex; align-items: center; gap: 16rpx; padding: 26rpx 28rpx; border-top: 2rpx solid #EEF0F4; font-size: 28rpx; font-weight: 600; color: #3D56C4; }
+.st-own-none { padding: 22rpx 28rpx; border-top: 2rpx solid #EEF0F4; font-size: 24rpx; color: #8A8A8E; text-align: center; }

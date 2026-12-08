@@ -51,10 +51,10 @@ public class CustomerService
 
     private static string WriteDevices(IEnumerable<DeviceItemDto> list) => JsonSerializer.Serialize(list, Json);
 
-    /// <summary>这位销售建的、没作废的工单，新的在前</summary>
+    /// <summary>归这位销售的、没作废的工单（自己建的 + 分享 / 转接给他的），新的在前</summary>
     private Task<List<WorkOrder>> MyOrders(int ownerId) =>
         _db.Orders.AsNoTracking().Include(o => o.Devices)
-            .Where(o => o.CreatorId == ownerId && o.Status != OrderStatus.Voided)
+            .Where(o => o.SalesId == ownerId && o.Status != OrderStatus.Voided)
             .OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id).ToListAsync();
 
     /// <summary>把工单里出现过、客户列表里还没有的客户补进来</summary>
@@ -235,7 +235,7 @@ public class CustomerService
         var name = Req(r.Name, "客户单位", 100);
         if (name != c.Name)
         {
-            if (await _db.Orders.AnyAsync(o => o.CreatorId == user.Id && o.Status != OrderStatus.Voided && o.CustomerName == c.Name))
+            if (await _db.Orders.AnyAsync(o => o.SalesId == user.Id && o.Status != OrderStatus.Voided && o.CustomerName == c.Name))
                 throw BizException.BadRequest("这个客户已经有工单，客户单位名称不能改");
             if (await _db.Customers.AnyAsync(x => x.OwnerId == user.Id && x.Name == name && x.Id != id)) throw BizException.Conflict("已经有这个客户了");
             c.Name = name;

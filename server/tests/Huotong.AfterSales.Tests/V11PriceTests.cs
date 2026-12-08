@@ -165,9 +165,10 @@ public sealed class V11PriceTests : V11TestBase
     [Fact]
     public async Task SalesSuggestsPrice()
     {
-        var id = await NewAccepted("建议客户");
+        var id = await NewAccepted("建议客户", creator: "孙磊");
         var before = Notifier.Sent.Count;
-        // 任何销售都可以，不限建单人
+        // v2.23 只有这张单的销售可以：别的销售连单子都看不到
+        await Fails(40300, "无权查看该工单", () => Orders.SuggestPrice(id, new PriceSuggestRequest { Amount = 1 }, U("王敏")));
         var d = await Orders.SuggestPrice(id, new PriceSuggestRequest { Amount = 1500, Note = "老客户，建议优惠" }, U("孙磊"));
         Assert.Equal("孙磊 建议价格 ¥1,500（老客户，建议优惠）", d.Logs.Last().Text);
         Assert.Equal(LogKind.Price, d.Logs.Last().Kind);
@@ -191,10 +192,10 @@ public sealed class V11PriceTests : V11TestBase
 
         // 定价后的新建议又是 pending；详情只展示最新一条
         Tick();
-        d = await Orders.SuggestPrice(id, new PriceSuggestRequest { Amount = 1200 }, U("王敏"));
+        d = await Orders.SuggestPrice(id, new PriceSuggestRequest { Amount = 1200 }, U("孙磊"));
         Assert.Equal(1200, d.PriceSuggestion!.Amount);
         Assert.True(d.PriceSuggestion.Pending);
-        Assert.Equal("王敏 建议价格 ¥1,200", d.Logs.Last().Text);
+        Assert.Equal("孙磊 建议价格 ¥1,200", d.Logs.Last().Text);
         Assert.Equal(1500, d.Price);
 
         await Fails(40300, "只有销售可以提交价格建议", () => Orders.SuggestPrice(id, new PriceSuggestRequest { Amount = 1 }, U("王工")));

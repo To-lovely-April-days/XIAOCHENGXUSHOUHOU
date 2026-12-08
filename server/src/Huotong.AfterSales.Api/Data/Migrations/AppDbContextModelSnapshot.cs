@@ -994,6 +994,15 @@ namespace Huotong.AfterSales.Api.Data.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("SalesId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("SalesSharedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("SalesSharedById")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("SatDate")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -1059,6 +1068,10 @@ namespace Huotong.AfterSales.Api.Data.Migrations
                         .IsUnique();
 
                     b.HasIndex("PendingTransferToId");
+
+                    b.HasIndex("SalesId");
+
+                    b.HasIndex("SalesSharedById");
 
                     b.HasIndex("Status");
 
@@ -1378,9 +1391,23 @@ namespace Huotong.AfterSales.Api.Data.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
+                    b.HasOne("Huotong.AfterSales.Api.Domain.Employee", "Sales")
+                        .WithMany()
+                        .HasForeignKey("SalesId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Huotong.AfterSales.Api.Domain.Employee", "SalesSharedBy")
+                        .WithMany()
+                        .HasForeignKey("SalesSharedById")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.Navigation("Assignee");
 
                     b.Navigation("Creator");
+
+                    b.Navigation("Sales");
+
+                    b.Navigation("SalesSharedBy");
                 });
 
             modelBuilder.Entity("Huotong.AfterSales.Api.Domain.WorkOrder", b =>

@@ -26,6 +26,8 @@ public class OrderViewBuilder
     /// </summary>
     public IQueryable<WorkOrder> Orders() => _db.Orders
         .Include(o => o.Creator).ThenInclude(e => e!.AvatarFile)
+        .Include(o => o.Sales).ThenInclude(e => e!.AvatarFile)
+        .Include(o => o.SalesSharedBy)
         .Include(o => o.Assignee).ThenInclude(e => e!.AvatarFile)
         .Include(o => o.Assistants).ThenInclude(a => a.Engineer).ThenInclude(e => e!.AvatarFile)
         .Include(o => o.Exits).ThenInclude(x => x.Engineer).ThenInclude(e => e!.AvatarFile);
@@ -196,6 +198,12 @@ public class OrderViewBuilder
         dto.Assistants = o.Assistants.OrderBy(a => a.AddedAt).ThenBy(a => a.Id)
             .Where(a => a.Engineer != null).Select(a => Brief(a.Engineer!)).ToList();
         dto.Creator = o.Creator == null ? new UserBrief() : Brief(o.Creator);
+        // v2.23 归哪位销售
+        dto.Sales = o.Sales == null ? null : Brief(o.Sales);
+        dto.SalesSharedByName = o.SalesSharedBy?.Name;
+        dto.SalesSharedAt = o.SalesSharedAt;
+        dto.SharedToMe = o.SalesId == user.Id && o.CreatorId != user.Id;
+        dto.CanShareSales = CanShareSales(o, user);
         dto.CreatedAt = o.CreatedAt;
         dto.ClaimedAt = o.ClaimedAt;
         dto.AppointmentTime = o.AppointmentTime;
@@ -462,7 +470,7 @@ public class OrderViewBuilder
             Pending = c != null && ChargeRules.Pending(c.Status) && open,
             // v2.4 安装调试工单不收费，不走收费确认
             CanDecide = isEngineer && o.Kind != OrderKind.Install && o.AssigneeId == user.Id && active && (c == null || c.Status == ChargeStatus.Free),
-            FixedSales = o.Creator is { Role: Role.Sales, Enabled: true } ? Brief(o.Creator) : null,
+            FixedSales = o.Sales is { Role: Role.Sales, Enabled: true } ? Brief(o.Sales) : null,
         };
         if (c == null) return d;
         d.Reason = c.Reason;
@@ -662,8 +670,25 @@ public class OrderViewBuilder
     /// 以及（v1.3）本人「已退出」的工单、待本人确认转交的工单（后者在转交被拒绝 / 撤回 / 失效的那一刻自动消失）。
     /// o 须带 Assistants 与 Exits。
     /// </summary>
+    /// <summary>v2.23 谁能把工单分享给销售 / 换人：售后建的、没作废的单；建单人、处理人、售后主管</summary>
+    public static bool CanShareSales(WorkOrder o, CurrentUser user)
+    {
+        if (o.Status == OrderStatus.Voided || o.Creator?.Role == Role.Sales) return false;
+        if (user.Role == Role.Supervisor) return true;
+        return user.Role == Role.Engineer && (o.CreatorId == user.Id || o.AssigneeId == user.Id);
+    }
+
+    /// <summary>
+    /// v2.23 是不是这张单的「提单方」：建单人；或者销售建的单转接后，现在归的那位销售。
+    /// 售后建单分享给销售的，销售只是能看，不算提单方。
+    /// </summary>
+    public static bool IsOwner(WorkOrder o, CurrentUser user) =>
+        o.CreatorId == user.Id || (user.Role == Role.Sales && o.SalesId == user.Id && o.SalesSharedById == null);
+
     public static bool CanView(WorkOrder o, CurrentUser user)
     {
+        // v2.23 普通销售只能看归自己的（自己建的、分享给自己的、转接给自己的）；销售主管看全部
+        if (user.Role == Role.Sales) return user.SalesManager || o.SalesId == user.Id;
         if (user.Role != Role.Engineer) return true;
         return o.Status == OrderStatus.Pending || o.AssigneeId == user.Id || o.CreatorId == user.Id
                || o.Assistants.Any(a => a.EngineerId == user.Id)

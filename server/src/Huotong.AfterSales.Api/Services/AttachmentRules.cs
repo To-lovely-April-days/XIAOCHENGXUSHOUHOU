@@ -69,7 +69,7 @@ public static class AttachmentRules
 
     /// <summary>是否为工单的参与方：建单人 / 负责人 / 协助人（o 须带 Assistants）</summary>
     private static bool IsParty(WorkOrder o, CurrentUser user) =>
-        o.CreatorId == user.Id || o.AssigneeId == user.Id || o.Assistants.Any(a => a.EngineerId == user.Id);
+        OrderViewBuilder.IsOwner(o, user) || o.AssigneeId == user.Id || o.Assistants.Any(a => a.EngineerId == user.Id);
 
     /// <summary>
     /// 能看到工单、但不是参与方的工程师（v1.3 审查补充）：实际只有「待确认转交的接手人」会走到这里——

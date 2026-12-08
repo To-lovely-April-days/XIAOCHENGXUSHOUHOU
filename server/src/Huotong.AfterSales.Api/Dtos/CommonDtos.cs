@@ -183,6 +183,15 @@ public class OrderListItem
     public int PendingRequestCount { get; set; }
     public string? FactoryText { get; set; }
     public UserBrief Creator { get; set; } = new();
+    /// <summary>v2.23 这张单归哪位销售（没有 = null）</summary>
+    public UserBrief? Sales { get; set; }
+    /// <summary>售后分享的：谁分享的、什么时候（销售自己建的单为 null）</summary>
+    public string? SalesSharedByName { get; set; }
+    public DateTime? SalesSharedAt { get; set; }
+    /// <summary>这张单是别人分享给当前用户的（当前用户是这张单的销售，但不是建单人）</summary>
+    public bool SharedToMe { get; set; }
+    /// <summary>当前用户能不能分享给销售 / 换人（售后建的单，且是建单人、处理人或售后主管）</summary>
+    public bool CanShareSales { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime? ClaimedAt { get; set; }
     public DateTime? AppointmentTime { get; set; }

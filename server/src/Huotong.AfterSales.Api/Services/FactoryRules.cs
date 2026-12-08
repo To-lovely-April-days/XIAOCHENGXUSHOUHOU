@@ -39,7 +39,7 @@ public static class FactoryRules
         var lead = o.AssigneeId == user.Id;
         var supervisor = user.Role == Role.Supervisor;
         if (node is FactoryNode.CustomerShipped or FactoryNode.CustomerSigned)
-            return lead || supervisor || o.CreatorId == user.Id ? null : BizException.Forbidden("只有建单人、负责工程师或主管可以记录此节点");
+            return lead || supervisor || OrderViewBuilder.IsOwner(o, user) ? null : BizException.Forbidden("只有建单人、负责工程师或主管可以记录此节点");
         return lead || supervisor ? null : BizException.Forbidden("只有负责工程师或主管可以记录此节点");
     }
 

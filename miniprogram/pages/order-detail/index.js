@@ -796,6 +796,29 @@ const PROG_HEAD = {
 };
 const PROG_TICKS = 34;
 
+/** v2.26 别人分享 / 转接给我的单：顶上的提示 */
+function buildShareBanner(d) {
+  if (!d.sharedToMe) return null;
+  if (d.salesSharedByName) {
+    return {
+      title: '售后分享给你的工单',
+      sub: d.salesSharedByName + (d.salesSharedAt ? ' ' + format.timeAgo(d.salesSharedAt) : '') + '分享 · 你可以看详情和进度'
+    };
+  }
+  return { title: '转接给你的工单', sub: '原来是 ' + ((d.creator && d.creator.name) || '其他销售') + ' 的单，现在由你跟进' };
+}
+
+/** v2.26 「销售」一行：有销售且不是建单人本人时显示；能分享的人还看得到「分享 / 换一位」 */
+function buildSalesRow(d) {
+  const other = d.sales && (!d.creator || d.sales.id !== d.creator.id);
+  if (!other && !d.canShareSales) return null;
+  return {
+    user: other ? d.sales : null,
+    tag: other ? (d.salesSharedByName ? '售后分享' : '转接') : '',
+    link: d.canShareSales ? (other ? '换一位' : '分享') : ''
+  };
+}
+
 function buildProgress(d, ctx) {
   const onsite = d.serviceType === 'Onsite';
   const factory = d.serviceType === 'Factory';
@@ -1137,6 +1160,8 @@ Page(subscribe.bindTaps({
         count: (d.punches || []).filter((p) => p.kind === 'Arrive').length + ' 次'
       } : null,
       hoursText: format.formatDuration((d.totalMinutes || 0) + extra),
+      shareBanner: buildShareBanner(d),
+      salesRow: buildSalesRow(d),
       prog: buildProgress(d, {
         who: d.assignee ? [d.assignee.name, (this.assigneeSub(d).split(' · ')[1] || '')].filter(Boolean).join(' · ') : '',
         hours: format.formatDuration((d.totalMinutes || 0) + extra),
@@ -1549,6 +1574,32 @@ Page(subscribe.bindTaps({
       default:
         break;
     }
+  },
+
+  /* ---------- v2.26 分享给销售 ---------- */
+
+  onSalesOpen() { this.setData({ salesOpen: true }); },
+  onSalesClose() { this.setData({ salesOpen: false }); },
+  onSalesPick(e) {
+    const s = e.detail.sales;
+    this.setData({ salesOpen: false });
+    if (!s || !this.detail) return;
+    this.run(api.orders.shareSales(this.detail.id, s.id, { loading: '提交中' }), '已分享给 ' + s.name, true);
+  },
+  onSalesClear() {
+    this.setData({ salesOpen: false });
+    if (!this.detail || !this.detail.sales) return;
+    const name = this.detail.sales.name;
+    wx.showModal({
+      title: '取消分享',
+      content: '取消后 ' + name + ' 就看不到这张工单了。',
+      confirmText: '取消分享',
+      confirmColor: '#D8303D',
+      cancelText: '再想想',
+      success: (r) => {
+        if (r.confirm) this.run(api.orders.shareSales(this.detail.id, null, { loading: '提交中' }), '已取消分享', true);
+      }
+    });
   },
 
   /** 执行操作：成功用返回的 OrderDetail 刷新；冲突类错误后重新拉取 */

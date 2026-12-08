@@ -11,6 +11,14 @@
 
   <block wx:elif="{{order}}">
     <!-- v2.24 顶部：客户（不包在卡片里）→ 总进度卡片 → 一步一张的步骤卡片 → 价格 / 工时 / 建单人 -->
+    <!-- v2.26 别人分享 / 转接给我的单：顶上说清楚 -->
+    <view wx:if="{{shareBanner}}" class="shb">
+      <view class="shb-ic"><ui-icon name="share-forward" color="#FFFFFF" size="16" /></view>
+      <view class="flex1">
+        <view class="shb-t">{{shareBanner.title}}</view>
+        <view class="shb-s">{{shareBanner.sub}}</view>
+      </view>
+    </view>
     <view class="eh">
       <view class="eh-nm">{{order.customerName}}</view>
       <view class="eh-tg">
@@ -82,6 +90,18 @@
           <view class="row od-creator" wx:if="{{order.creator}}">
             <avatar user="{{order.creator}}" size="22" />
             <text class="od-creator-name ellipsis">{{order.creator.name}}</text>
+          </view>
+        </view>
+        <!-- v2.26 这张单的销售：售后建的单可以分享给一位销售 -->
+        <view class="od-cell" wx:if="{{salesRow}}">
+          <view class="od-cell-label">销售<text wx:if="{{salesRow.tag}}" class="od-sal-tag">{{salesRow.tag}}</text></view>
+          <view class="row od-creator">
+            <block wx:if="{{salesRow.user}}">
+              <avatar user="{{salesRow.user}}" size="22" />
+              <text class="od-creator-name ellipsis">{{salesRow.user.name}}</text>
+            </block>
+            <text wx:else class="od-creator-name od-sal-none">还没分享</text>
+            <text wx:if="{{salesRow.link}}" class="od-sal-link" bindtap="onSalesOpen" aria-role="button">{{salesRow.link}}</text>
           </view>
         </view>
       </view>
@@ -949,3 +969,5 @@
     <view class="btn-primary od-appt-btn {{busy ? 'btn-disabled' : ''}}" hover-class="btn-hover" bindtap="saveAppt">确定</view>
   </view>
 </block>
+
+<sales-sheet show="{{salesOpen}}" current="{{salesRow && salesRow.user ? salesRow.user.id : 0}}" title="{{salesRow && salesRow.user ? '换一位销售' : '分享给哪位销售'}}" clear-text="取消分享" bind:pick="onSalesPick" bind:clear="onSalesClear" bind:close="onSalesClose" />

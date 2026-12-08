@@ -988,3 +988,9 @@ h1, h2, h3, p { margin: 0; }
 .orders-charge-sub { color: #6E6E73; word-break: break-all; }
 .orders-charge-sub.wait { color: #B01A26; font-weight: 600; }
 .orders-charge-actions { margin-top: 8px; display: flex; gap: 8px; }
+
+/* v2.23 销售转接弹窗 */
+.accounts-ho-ck { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 14px; cursor: pointer; }
+.accounts-ho-ck.is-off { opacity: 0.45; cursor: default; }
+.accounts-ho-n { margin-left: auto; font-weight: 600; }
+.accounts-ho-sure { padding: 10px 12px; border-radius: 8px; background: #FFF6E5; color: #8A5200; font-size: 13px; line-height: 20px; }

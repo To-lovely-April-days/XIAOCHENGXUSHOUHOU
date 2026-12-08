@@ -355,8 +355,9 @@ public sealed class V13DeviceTests : V13TestBase
         const string denied = "只有建单人、负责工程师或主管可以修改 SAT 信息";
         await Fails(40300, denied, () => Orders.SetSat(id, S(true, ""), chen));
         Assert.False((await Orders.Detail(id, chen)).CanEditSat);
-        await Fails(40300, denied, () => Orders.SetSat(id, S(true, ""), U("孙磊")));
-        Assert.False((await Orders.Detail(id, U("孙磊"))).CanEditSat);
+        // v2.23 别的销售连单子都看不到
+        await Fails(40300, "无权查看该工单", () => Orders.SetSat(id, S(true, ""), U("孙磊")));
+        await Fails(40300, "无权查看该工单", () => Orders.Detail(id, U("孙磊")));
         await Fails(40300, "无权查看该工单", () => Orders.SetSat(id, S(true, ""), U("刘工")));
 
         // 请求体校验在工单是否存在之前
@@ -450,7 +451,7 @@ public sealed class V13DeviceTests : V13TestBase
         conn.Open();
         using var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>().UseSqlite(conn).Options);
         db.GetService<IMigrator>().Migrate("V12_Attachments");
-        Assert.Equal(new[] { "V13_DevicesTransfers", "V15_Registrations", "V17_PositionAdmin", "V18_CanApprove", "V19_SplitRepairForm", "V20_ServiceForms", "V21_WorkLogs", "V22_ChargeNotices", "V24_OrderKind", "V26_Inbox", "V27_Customers" }, db.Database.GetPendingMigrations().Select(m => m[(m.IndexOf('_') + 1)..]));
+        Assert.Equal(new[] { "V13_DevicesTransfers", "V15_Registrations", "V17_PositionAdmin", "V18_CanApprove", "V19_SplitRepairForm", "V20_ServiceForms", "V21_WorkLogs", "V22_ChargeNotices", "V24_OrderKind", "V26_Inbox", "V27_Customers", "V28_OrderSales" }, db.Database.GetPendingMigrations().Select(m => m[(m.IndexOf('_') + 1)..]));
 
         db.Database.ExecuteSqlRaw("""
             INSERT INTO Employees (Id, Name, Phone, Role, Department, Enabled, TokenVersion, CreatedAt)

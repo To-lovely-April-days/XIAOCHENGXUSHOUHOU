@@ -45,7 +45,7 @@ public class HomeService
                     (o.AssigneeId == me.Id || o.Assistants.Any(a => a.EngineerId == me.Id)) && Doing.Contains(o.Status));
                 break;
             case Role.Sales:
-                dto.ActiveOrderCount = await _db.Orders.CountAsync(o => (o.CreatorId == me.Id || (user.SalesManager && o.Creator!.Role == Role.Sales))
+                dto.ActiveOrderCount = await _db.Orders.CountAsync(o => (o.SalesId == me.Id || (user.SalesManager && o.SalesId != null))
                     && o.Status != OrderStatus.Closed && o.Status != OrderStatus.Voided);
                 break;
             case Role.Supervisor:

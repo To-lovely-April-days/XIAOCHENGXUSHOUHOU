@@ -226,11 +226,10 @@ public sealed class V11FactoryTests : V11TestBase
 
         // 协助人、无关销售都不能记录
         await Fails(40300, m15, () => Orders.RecordFactoryNode(id, Node(Shipped, "顺丰", "SF1"), liu));
-        await Fails(40300, m15, () => Orders.RecordFactoryNode(id, Node(Shipped, "顺丰", "SF1"), other));
+        await Fails(40300, "无权查看该工单", () => Orders.RecordFactoryNode(id, Node(Shipped, "顺丰", "SF1"), other)); // v2.23 别的销售看不到这张单
         await Fails(40300, m24, () => Orders.RecordFactoryNode(id, Node(Received, null, null, Photo(liu)), liu));
         Assert.DoesNotContain("factory", (await Orders.Detail(id, liu)).Actions);
-        Assert.Equal(new[] { "suggestPrice" }, (await Orders.Detail(id, other)).Actions);
-        Assert.All((await Orders.Detail(id, other)).Factory!.Nodes, n => Assert.False(n.CanRecord || n.CanEdit));
+        await Fails(40300, "无权查看该工单", () => Orders.Detail(id, other));
         // 协助人、销售都能看到时间线
         Assert.Equal(5, (await Orders.Detail(id, liu)).Factory!.Nodes.Count);
 
@@ -240,12 +239,12 @@ public sealed class V11FactoryTests : V11TestBase
         var d = await Orders.RecordFactoryNode(id, Node(Shipped, "顺丰", "SF1"), Sales);
         Assert.Equal(new[] { true, false, false, false, false }, d.Factory!.Nodes.Select(n => n.CanEdit));
         // 无关销售也不能更正
-        await Fails(40300, m15, () => Orders.RecordFactoryNode(id, Node(Shipped, "顺丰", "SF9"), other));
+        await Fails(40300, "无权查看该工单", () => Orders.RecordFactoryNode(id, Node(Shipped, "顺丰", "SF9"), other));
 
         await Orders.RecordFactoryNode(id, Node(Received, null, null, Photo(Wang)), Wang);
         await Orders.RecordFactoryNode(id, Node(Back, "顺丰", "SF2", Photo(Wang)), Wang);
         await Fails(40300, m15, () => Orders.RecordFactoryNode(id, Node(Signed), liu));
-        await Fails(40300, m15, () => Orders.RecordFactoryNode(id, Node(Signed), other));
+        await Fails(40300, "无权查看该工单", () => Orders.RecordFactoryNode(id, Node(Signed), other));
         d = await Orders.Detail(id, Sales);
         Assert.Equal(new[] { false, false, false, false, true }, d.Factory!.Nodes.Select(n => n.CanRecord));
         Assert.Equal(new[] { "suggestPrice", "factory" }, d.Actions);

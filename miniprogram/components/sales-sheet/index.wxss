@@ -1,0 +1,18 @@
+:host { display: block; }
+.ssh { padding-left: 32rpx; padding-right: 32rpx; }
+.ssh-h { display: flex; align-items: flex-start; gap: 16rpx; padding: 28rpx 8rpx 20rpx; }
+.ssh-t { font-size: 34rpx; line-height: 46rpx; font-weight: 700; color: #1D1D1F; }
+.ssh-s { margin-top: 6rpx; font-size: 24rpx; line-height: 34rpx; color: #8A8A8E; }
+.ssh-x { width: 64rpx; height: 64rpx; border-radius: 20rpx; background: #F4F4F2; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ssh-state { padding: 80rpx 0; text-align: center; font-size: 26rpx; color: #8A8A8E; }
+.ssh-retry { margin-left: 16rpx; color: #3D56C4; font-weight: 600; }
+.ssh-list { max-height: 720rpx; }
+.ssh-r { display: flex; align-items: center; gap: 20rpx; padding: 20rpx 16rpx; border-radius: 24rpx; }
+.ssh-r + .ssh-r { margin-top: 4rpx; }
+.ssh-r.is-on { background: #EEF1FE; }
+.ssh-r-hover { background: #F4F4F2; }
+.ssh-n { font-size: 30rpx; line-height: 42rpx; font-weight: 600; color: #1D1D1F; }
+.ssh-p { margin-top: 2rpx; font-size: 24rpx; line-height: 34rpx; color: #8A8A8E; }
+.ssh-ck { width: 40rpx; height: 40rpx; border-radius: 50%; background: #5B77F0; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ssh-ring { width: 40rpx; height: 40rpx; border-radius: 50%; box-shadow: inset 0 0 0 3rpx #D1D1CF; flex-shrink: 0; }
+.ssh-clear { margin-top: 20rpx; height: 88rpx; border-radius: 24rpx; background: #F4F4F2; display: flex; align-items: center; justify-content: center; font-size: 28rpx; font-weight: 600; color: #D8303D; }

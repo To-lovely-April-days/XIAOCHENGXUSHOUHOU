@@ -326,6 +326,9 @@ export const admin = {
   updateEmployee: (id, body) => put(`/admin/employees/${id}`, body),
   /** 解绑微信 @param {number} id */
   unbind: (id) => post(`/admin/employees/${id}/unbind`),
+  // v2.23 销售转接：名下有多少、能交给谁；把名下的工单 / 客户 / 待报价交给另一位销售
+  handoverInfo: (id) => get(`/admin/employees/${id}/handover`),
+  handover: (id, body) => post(`/admin/employees/${id}/handover`, body),
   /** 设置/重置密码 @param {number} id @param {string} password */
   setPassword: (id, password) => post(`/admin/employees/${id}/password`, { password }),
   /** v1.5 注册申请：待审批的全部 + 最近处理过的 50 条

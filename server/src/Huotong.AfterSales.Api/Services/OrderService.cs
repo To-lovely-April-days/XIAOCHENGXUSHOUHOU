@@ -24,6 +24,8 @@ public class OrderQuery
     public string? Kind { get; set; }
     /// <summary>true：只返回有待审批申请的工单</summary>
     public bool? PendingRequest { get; set; }
+    /// <summary>v2.23 销售用：created = 只看自己建的；shared = 只看分享 / 转接给自己的</summary>
+    public string? Mine { get; set; }
     public int Page { get; set; } = 1;
     public int PageSize { get; set; } = 20;
 }
@@ -145,9 +147,10 @@ public partial class OrderService
 
     public async Task<ListResult<OrderListItem>> Created(CurrentUser user, string? group, string? kind = null)
     {
-        // v1.7 销售主管：看所有销售 / 销售主管建的工单；普通销售只看自己建的
+        // v1.7 销售主管：看所有归销售的工单；v2.23 普通销售看归自己的（自己建的 + 分享 / 转接给自己的）
+        var isSales = user.Role == Role.Sales;
         var orders = await _view.Orders()
-            .Where(o => (o.CreatorId == user.Id || (user.SalesManager && o.Creator!.Role == Role.Sales)) && o.Status != OrderStatus.Voided)
+            .Where(o => ((isSales ? o.SalesId == user.Id : o.CreatorId == user.Id) || (user.SalesManager && o.SalesId != null)) && o.Status != OrderStatus.Voided)
             .OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id)
             .ToListAsync();
         orders = ByKind(orders, kind, out var kinds);
@@ -215,7 +218,16 @@ public partial class OrderService
         var size = Math.Clamp(p.PageSize, 1, 200);
 
         var kind = ParseEnum<OrderKind>(p.Kind, "工单种类");
-        var keywordQ = ApplyKeyword(_db.Orders.AsQueryable(), p.Keyword);
+        // v2.23 普通销售只看归自己的；mine = created 只看自己建的，shared 只看分享 / 转接给自己的
+        var mineOnly = user.Role == Role.Sales && !user.SalesManager;
+        IQueryable<WorkOrder> Scope(IQueryable<WorkOrder> src)
+        {
+            if (mineOnly) src = src.Where(o => o.SalesId == user.Id);
+            if (user.Role == Role.Sales && p.Mine == "created") src = src.Where(o => o.SalesId == user.Id && o.CreatorId == user.Id);
+            if (user.Role == Role.Sales && p.Mine == "shared") src = src.Where(o => o.SalesId == user.Id && o.CreatorId != user.Id);
+            return src;
+        }
+        var keywordQ = ApplyKeyword(Scope(_db.Orders.AsQueryable()), p.Keyword);
         // 两个页签上的数量：只受 keyword 影响，不含已作废
         var kindCounts = await keywordQ.Where(o => o.Status != OrderStatus.Voided).GroupBy(o => o.Kind)
             .Select(g => new { g.Key, Count = g.Count() }).ToListAsync();
@@ -232,7 +244,7 @@ public partial class OrderService
         counts["repair"] = kindCounts.FirstOrDefault(x => x.Key == OrderKind.Repair)?.Count ?? 0;
         counts["install"] = kindCounts.FirstOrDefault(x => x.Key == OrderKind.Install)?.Count ?? 0;
 
-        var q = ApplyKeyword(_view.Orders(), p.Keyword);
+        var q = ApplyKeyword(Scope(_view.Orders()), p.Keyword);
         if (kind != null) q = q.Where(o => o.Kind == kind);
         q = status == null ? q.Where(o => o.Status != OrderStatus.Voided) : q.Where(o => o.Status == status);
         if (p.AssigneeId != null) q = q.Where(o => o.AssigneeId == p.AssigneeId);
@@ -255,7 +267,7 @@ public partial class OrderService
 
     public async Task<List<RecentCustomerDto>> RecentCustomers(CurrentUser user)
     {
-        var orders = await _db.Orders.AsNoTracking().Include(o => o.Devices).Where(o => o.CreatorId == user.Id)
+        var orders = await _db.Orders.AsNoTracking().Include(o => o.Devices).Where(o => o.SalesId == user.Id)
             .OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id).Take(200).ToListAsync();
         return orders.GroupBy(o => o.CustomerName.Trim()).Select(g => g.First()).Take(5).Select(o => new RecentCustomerDto
         {
@@ -350,6 +362,11 @@ public partial class OrderService
                 : await _db.Employees.FirstOrDefaultAsync(e => e.Id == r.AssigneeId && e.Role == Role.Engineer && e.Enabled)
                   ?? throw BizException.BadRequest("所选工程师不存在或已停用");
 
+        Employee? shareTo = null;
+        if (me.Role != Role.Sales && r.ShareSalesId != null)
+            shareTo = await _db.Employees.FirstOrDefaultAsync(e => e.Id == r.ShareSalesId && e.Role == Role.Sales && e.Enabled)
+                      ?? throw BizException.BadRequest("所选销售不存在或已停用");
+
         var order = new WorkOrder
         {
             Kind = kind, AssigneeId = lead?.Id, ClaimedAt = lead == null ? null : now,
@@ -365,6 +382,9 @@ public partial class OrderService
             // v2.4：安装调试不收费，建单时就记为 0 元
             Price = 0, PriceSet = install, PriceSetAt = install ? now : null,
             CreatorId = me.Id, CreatedAt = now,
+            // v2.23 销售建的单归他自己；售后建的可以顺手分享给一位销售
+            SalesId = me.Role == Role.Sales ? me.Id : shareTo?.Id,
+            SalesSharedById = shareTo?.Id == null ? null : me.Id, SalesSharedAt = shareTo == null ? null : now,
         };
 
         // 工单号：事务内取当日最大号；唯一索引冲突时重试
@@ -388,6 +408,8 @@ public partial class OrderService
                     AddLog(order, me, $"{me.Name} 建单（安装调试），由 {(lead!.Id == me.Id ? "本人" : lead.Name)} 负责 → {EnumText.Status(order.Status)}", order.Status, now);
                 else
                     AddLog(order, me, order.Urgency == Urgency.Urgent ? $"{me.Name} 建单 · 紧急" : $"{me.Name} 建单", OrderStatus.Pending, now);
+                if (shareTo != null)
+                    AddLog(order, me, $"{me.Name} 把工单分享给销售 {shareTo.Name}", order.Status, now, LogKind.Info);
                 await _db.SaveChangesAsync();
                 await tx.CommitAsync();
                 break;
@@ -401,6 +423,7 @@ public partial class OrderService
             }
         }
 
+        if (shareTo != null) await Push(order, me, now, SharedTitle, $"{me.Name}把这张工单分享给你", shareTo);
         if (install)
         {
             // 主管替工程师建的：提醒这位工程师
@@ -430,7 +453,7 @@ public partial class OrderService
 
     /// <summary>所有工单动作、附件接口、返厂节点共用的加载：带协助人与退出记录（v1.3，判断「已退出」要用）</summary>
     private async Task<WorkOrder> Load(int id) =>
-        await _db.Orders.Include(o => o.Assignee).Include(o => o.Creator)
+        await _db.Orders.Include(o => o.Assignee).Include(o => o.Creator).Include(o => o.Sales)
             .Include(o => o.Assistants).ThenInclude(a => a.Engineer)
             .Include(o => o.Exits)
             .FirstOrDefaultAsync(o => o.Id == id) ?? throw BizException.NotFound("工单不存在");
@@ -892,7 +915,7 @@ public partial class OrderService
         await _db.SaveChangesAsync();
         // v1.4：告诉建单人（销售或工程师）工单已闭环；内容不含价格
         if (o.Creator != null && o.Creator.Role != Role.Supervisor)
-            await Push(o, me, now, "工单已闭环", note == null ? $"{me.Name}已确认闭环" : $"{me.Name}已确认闭环：{note}", o.Creator);
+            await Push(o, me, now, "工单已闭环", note == null ? $"{me.Name}已确认闭环" : $"{me.Name}已确认闭环：{note}", o.Creator, o.SalesId == o.CreatorId ? null : o.Sales);
         return await _view.BuildDetail(id, user);
     }
 
@@ -950,7 +973,7 @@ public partial class OrderService
         return await _view.BuildDetail(id, user);
     }
 
-    /// <summary>销售提交价格建议（任何销售都可以，不限建单人）</summary>
+    /// <summary>销售提交价格建议（v2.23 这张单的销售、销售主管；别的销售看不到这张单）</summary>
     public async Task<OrderDetail> SuggestPrice(int id, PriceSuggestRequest r, CurrentUser user)
     {
         EnsureRole(user, Role.Sales, "只有销售可以提交价格建议");
@@ -960,6 +983,7 @@ public partial class OrderService
         var note = Opt(r.Note, "备注", 200);
         var amount = Math.Round(r.Amount.Value, 2, MidpointRounding.AwayFromZero);
         var o = await Load(id);
+        OrderViewBuilder.EnsureCanView(o, user);
         if (o.Status is OrderStatus.Closed or OrderStatus.Voided)
             throw BizException.Conflict($"工单当前为「{EnumText.Status(o.Status)}」，不能提交价格建议");
         var me = await _view.LoadEmployee(user.Id);

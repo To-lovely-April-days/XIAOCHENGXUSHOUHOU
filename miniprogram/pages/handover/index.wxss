@@ -1,0 +1,18 @@
+page { background: var(--bg); }
+.hv-page { padding-bottom: calc(200rpx + env(safe-area-inset-bottom)); }
+.hv-retry { margin: 32rpx auto 0; width: 200rpx; height: 72rpx; border-radius: 20rpx; background: #FFFFFF; box-shadow: inset 0 0 0 2rpx #DCDCE0; display: flex; align-items: center; justify-content: center; color: #1D1D1F; font-weight: 600; }
+.hv-none { padding: 48rpx 28rpx; text-align: center; font-size: 26rpx; color: #8A8A8E; }
+.hv-opt { align-items: center; }
+.hv-radio { margin-top: 0; }
+.hv-cks { padding: 8rpx 28rpx; }
+.hv-ck + .hv-ck { border-top: 2rpx solid #EEF0F4; }
+.hv-ck.is-off { opacity: 0.45; }
+.hv-ck-n { flex: none; font-size: 30rpx; font-weight: 700; color: #1D1D1F; }
+.hv-own { display: flex; padding: 28rpx 12rpx; }
+.hv-own-i { flex: 1; min-width: 0; text-align: center; }
+.hv-own-n { font-size: 44rpx; line-height: 56rpx; font-weight: 700; color: #1D1D1F; }
+.hv-own-l { margin-top: 4rpx; font-size: 22rpx; line-height: 32rpx; color: #6E6E73; }
+.hv-done { padding: 72rpx 48rpx 48rpx; text-align: center; }
+.hv-done-ic { width: 112rpx; height: 112rpx; margin: 0 auto; border-radius: 50%; background: #2FA35A; display: flex; align-items: center; justify-content: center; }
+.hv-done-t { margin-top: 28rpx; font-size: 36rpx; line-height: 50rpx; font-weight: 700; color: #1D1D1F; }
+.hv-done-s { margin-top: 8rpx; font-size: 26rpx; line-height: 38rpx; color: #6E6E73; }

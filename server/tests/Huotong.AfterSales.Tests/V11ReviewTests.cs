@@ -207,7 +207,7 @@ public sealed class V11ReviewTests : V11TestBase
             () => Orders.RecordFactoryNode(fid, Node(FactoryNode.CustomerShipped, "顺丰", "SF1"), liu));
         await Fails(40300, "只有负责工程师或主管可以记录此节点",
             () => Orders.RecordFactoryNode(fid, Node(FactoryNode.FactoryReceived, null, null, NewFile(liu, FileCategory.FactoryReceivePhoto)), liu));
-        await Fails(40300, "只有建单人、负责工程师或主管可以记录此节点",
+        await Fails(40300, "无权查看该工单", // v2.23 别的销售看不到这张单
             () => Orders.RecordFactoryNode(fid, Node(FactoryNode.CustomerShipped, "顺丰", "SF1"), U("孙磊")));
         Assert.Empty((await Orders.Detail(fid, liu)).Actions);
     }

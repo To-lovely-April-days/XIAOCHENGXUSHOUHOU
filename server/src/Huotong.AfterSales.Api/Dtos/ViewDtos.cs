@@ -391,3 +391,34 @@ public class StaffListDto
     /// <summary>助理能分给别人的岗位</summary>
     public List<StaffPositionDto> Positions { get; set; } = new();
 }
+
+// ---------- v2.23 销售转接 ----------
+
+/// <summary>一位销售名下有多少东西</summary>
+public class SalesOwnDto
+{
+    public UserBrief Sales { get; set; } = new();
+    public int OpenOrders { get; set; }
+    public int ClosedOrders { get; set; }
+    public int Customers { get; set; }
+    /// <summary>等他报价的收费</summary>
+    public int Charges { get; set; }
+}
+
+public class SalesHandoverResultDto
+{
+    public string FromName { get; set; } = "";
+    public string ToName { get; set; } = "";
+    public int Orders { get; set; }
+    public int Customers { get; set; }
+    public int Charges { get; set; }
+    public bool Disabled { get; set; }
+    public DateTime Time { get; set; }
+}
+
+/// <summary>转接页：这位销售名下的 + 可以接手的人</summary>
+public class SalesHandoverInfoDto
+{
+    public SalesOwnDto From { get; set; } = new();
+    public List<SalesOwnDto> Candidates { get; set; } = new();
+}

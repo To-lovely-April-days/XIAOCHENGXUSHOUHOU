@@ -1,0 +1,32 @@
+<!-- 选一位销售：底部面板（v2.26 新建工单、工单详情「分享给销售」共用） -->
+<block wx:if="{{show}}">
+  <view class="mask" bindtap="onClose" catchtouchmove="noop"></view>
+  <view class="sheet ssh" catchtap="noop">
+    <view class="sheet-handle"></view>
+    <view class="ssh-h">
+      <view class="flex1">
+        <view class="ssh-t">{{title}}</view>
+        <view class="ssh-s">{{desc}}</view>
+      </view>
+      <view class="ssh-x" hover-class="btn-hover" bindtap="onClose" aria-role="button" aria-label="关闭">
+        <ui-icon name="close" color="#8A8A8E" size="18" />
+      </view>
+    </view>
+    <view wx:if="{{loading}}" class="ssh-state">加载中…</view>
+    <view wx:elif="{{error}}" class="ssh-state">{{error}}<text class="ssh-retry" bindtap="load">重试</text></view>
+    <view wx:elif="{{!list.length}}" class="ssh-state">还没有在职的销售</view>
+    <scroll-view wx:else scroll-y class="ssh-list">
+      <view wx:for="{{list}}" wx:key="id" class="ssh-r {{current === item.id ? 'is-on' : ''}}" hover-class="ssh-r-hover" hover-stay-time="80"
+            data-id="{{item.id}}" bindtap="onPick" aria-role="radio" aria-checked="{{current === item.id}}">
+        <avatar user="{{item}}" size="38" />
+        <view class="flex1">
+          <view class="ssh-n">{{item.name}}</view>
+          <view class="ssh-p">{{item.positionName || '销售'}}</view>
+        </view>
+        <view wx:if="{{current === item.id}}" class="ssh-ck"><ui-icon name="check" color="#FFFFFF" size="12" /></view>
+        <view wx:else class="ssh-ring"></view>
+      </view>
+    </scroll-view>
+    <view wx:if="{{clearable && current}}" class="ssh-clear" hover-class="btn-hover" bindtap="onClear" aria-role="button">{{clearText}}</view>
+  </view>
+</block>

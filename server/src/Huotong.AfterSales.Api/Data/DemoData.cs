@@ -117,7 +117,8 @@ public static class DemoData
                 FaultTime = kind == OrderKind.Install ? "" : $"{at.Month}月{at.Day}日 上午",
                 Symptom = symptom, CustomerTried = kind == OrderKind.Install ? "" : "断电重启、检查电源线",
                 SiteEnvironment = kind == OrderKind.Install ? "" : "通风橱内，220V 单相电",
-                Price = 0, PriceSet = false, CreatorId = creator.Id, CreatedAt = at
+                Price = 0, PriceSet = false, CreatorId = creator.Id, CreatedAt = at,
+                SalesId = creator.Role == Role.Sales ? creator.Id : null
             };
             o.Devices.Add(new OrderDevice { Seq = 1, Name = device, Sn = o.DeviceSn, Model = model });
             db.Orders.Add(o);

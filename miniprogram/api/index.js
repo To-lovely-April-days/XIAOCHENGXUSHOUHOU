@@ -250,6 +250,13 @@ const orders = {
     return post('/api/orders', body, opts);
   },
   /**
+   * POST /api/orders/{id}/share-sales（v2.26）把售后建的工单分享给一位销售；salesId 传 null = 取消分享。
+   * 建单人、负责工程师、售后主管可用。@returns {Promise<OrderDetail>}
+   */
+  shareSales(id, salesId, opts) {
+    return post('/api/orders/' + id + '/share-sales', { salesId: salesId || null }, opts);
+  },
+  /**
    * POST /api/orders/{id}/claim 认领（Engineer）；已被认领 → 40900
    * @returns {Promise<OrderDetail>}
    */
@@ -722,6 +729,14 @@ const admin = {
 /* ---------------- 注册审批（v1.8，小程序端） ---------------- */
 /** v2.25 总经理助理：人员名单和权限、所有人的工时、导出 Excel（后台 v2.20） */
 const assistant = {
+  /** GET /api/assistant/staff/{id}/handover（v2.26）这位销售名下有多少、能交给谁：{from:SalesOwn, candidates:SalesOwn[]}，SalesOwn={sales,openOrders,closedOrders,customers,charges} */
+  handoverInfo(id, opts) {
+    return get('/api/assistant/staff/' + id + '/handover', null, opts);
+  },
+  /** POST /api/assistant/staff/{id}/handover body:{toId,openOrders,closedOrders,customers,charges,disable} → {fromName,toName,orders,customers,charges,disabled,time} */
+  handover(id, body, opts) {
+    return post('/api/assistant/staff/' + id + '/handover', body, opts);
+  },
   /**
    * GET /api/assistant/staff
    * @returns {Promise<{items:{id:number,name:string,phone:string,position:string,positionName:string,department:string,enabled:boolean,

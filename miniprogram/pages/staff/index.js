@@ -57,9 +57,34 @@ Page({
         dirty: false,
         formError: ''
       });
+      this.loadOwn(x);
     }).catch((err) => {
       if (!this.data.p) this.setData({ status: 'error', errorText: (err && err.message) || '加载失败' });
     });
+  },
+
+  /** v2.26 销售（或者以前是销售、名下还有东西的人）名下有多少工单、客户、待报价 */
+  loadOwn(x) {
+    api.assistant.handoverInfo(x.id, { silent: true }).then((d) => {
+      const f = (d && d.from) || {};
+      const total = (f.openOrders || 0) + (f.closedOrders || 0) + (f.customers || 0) + (f.charges || 0);
+      const isSales = x.position === 'Sales' || x.position === 'SalesManager';
+      this.setData({
+        own: isSales || total ? {
+          openOrders: f.openOrders || 0, closedOrders: f.closedOrders || 0, customers: f.customers || 0, charges: f.charges || 0, total: total
+        } : null
+      });
+    }).catch(() => {});
+  },
+
+  toHandover() {
+    wx.navigateTo({ url: '/pages/handover/index?id=' + this.id });
+  },
+
+  onShow() {
+    // 从转接页回来：数字要变
+    if (this.data.p && this._shown) this.load();
+    this._shown = true;
   },
 
   onRetry() {

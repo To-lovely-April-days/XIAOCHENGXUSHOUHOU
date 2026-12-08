@@ -83,6 +83,31 @@
       </view>
     </view>
 
+  <!-- ========== 销售（v2.26）：售后建单时可以分享给一位销售，他就能看到这张单 ========== -->
+  <block wx:if="{{canShare}}">
+    <view class="on-sec"><view class="on-bar"></view>销售</view>
+    <view class="on-g">
+      <view class="on-l"><view>分享给销售</view><text class="on-l-r">选填</text></view>
+      <view wx:if="{{shareSales}}" class="on-sal">
+        <avatar user="{{shareSales}}" size="36" />
+        <view class="flex1">
+          <view class="on-sal-n">{{shareSales.name}}</view>
+          <view class="on-sal-s">提交后他能看到这张工单</view>
+        </view>
+        <view class="on-sal-b" hover-class="btn-hover" bindtap="onSalesOpen" aria-role="button">换一位</view>
+        <view class="on-sal-x" hover-class="btn-hover" bindtap="onSalesClear" aria-role="button" aria-label="不分享">
+          <ui-icon name="close" color="#8A8A8E" size="16" />
+        </view>
+      </view>
+      <view wx:else class="on-box" hover-class="btn-hover" bindtap="onSalesOpen" aria-role="button">
+        <ui-icon name="share-forward" color="#5B77F0" size="20" />
+        <view class="on-box-v flex1 on-ph">选一位销售</view>
+        <ui-icon name="right" color="#8A8A8E" size="16" />
+      </view>
+      <view class="on-hint">这张单是哪位销售的客户，就分享给他；不选也可以，之后在工单里再分享。</view>
+    </view>
+  </block>
+
   <!-- ========== 设备资料（v1.3：*项目编号 → 设备（可多台）→ *是否已完成 SAT → 时间） ========== -->
   <view class="on-sec"><view class="on-bar"></view>设备资料</view>
     <view class="on-g" id="f-projectNo">
@@ -229,6 +254,8 @@
 
   <view class="on-space"></view>
 </view>
+
+<sales-sheet show="{{salesOpen}}" current="{{shareSales ? shareSales.id : 0}}" bind:pick="onSalesPick" bind:clear="onSalesClear" bind:close="onSalesClose" />
 
 <view class="on-foot">
   <view wx:if="{{hint}}" class="on-foot-hint">{{hint}}</view>

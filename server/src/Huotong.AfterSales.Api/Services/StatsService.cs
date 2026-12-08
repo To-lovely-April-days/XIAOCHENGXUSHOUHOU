@@ -92,7 +92,7 @@ public class StatsService
             .Where(e => e.Role == Role.Sales && e.Enabled).OrderBy(e => e.Id).ToListAsync();
         var sales = salesPeople.Select(e =>
         {
-            var mine = created.Where(o => o.CreatorId == e.Id).ToList();
+            var mine = created.Where(o => o.SalesId == e.Id).ToList();
             return new StatsSales
             {
                 Sales = _view.Brief(e), Orders = mine.Count, Closed = mine.Count(o => o.Status == OrderStatus.Closed),

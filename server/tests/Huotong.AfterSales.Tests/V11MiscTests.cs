@@ -176,7 +176,7 @@ public sealed class V11MiscTests : V11TestBase
         Assert.Equal(12, (await Orders.Query(new OrderQuery { PendingRequest = false }, Sup)).Total);
 
         // 销售可用这两个参数，且能看到价格
-        var sales = await Orders.Query(new OrderQuery { PriceSet = "true", PendingRequest = true, Status = "InProgress" }, U("王敏"));
+        var sales = await Orders.Query(new OrderQuery { PriceSet = "true", PendingRequest = true, Status = "InProgress" }, U("孙磊")); // v2.23 销售只看归自己的：这张是孙磊建的
         Assert.Equal("南京某检测中心", Assert.Single(sales.Items).CustomerName);
         Assert.Equal(960, sales.Items[0].Price);
         Assert.True(sales.Items[0].PriceSet);

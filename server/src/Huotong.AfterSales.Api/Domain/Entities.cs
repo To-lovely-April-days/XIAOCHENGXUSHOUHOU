@@ -102,6 +102,16 @@ public class WorkOrder
 
     public int CreatorId { get; set; }
     public Employee? Creator { get; set; }
+    /// <summary>
+    /// v2.23 这张单归哪位销售：销售建的单 = 建单的销售；售后建的单 = 被分享的销售（没分享就是 null）。
+    /// 普通销售只能看到 SalesId 是自己的工单；销售离职 / 换岗时「转接」改的就是这一列，建单人不动。
+    /// </summary>
+    public int? SalesId { get; set; }
+    public Employee? Sales { get; set; }
+    /// <summary>售后分享给销售时：谁分享的、什么时候（销售自己建的单为 null）</summary>
+    public int? SalesSharedById { get; set; }
+    public Employee? SalesSharedBy { get; set; }
+    public DateTime? SalesSharedAt { get; set; }
     public int? AssigneeId { get; set; }
     public Employee? Assignee { get; set; }
     /// <summary>

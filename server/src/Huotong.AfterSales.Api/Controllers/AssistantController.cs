@@ -36,6 +36,14 @@ public class AssistantController : ApiControllerBase
     [HttpPut("staff/{id:int}")]
     public async Task<ApiResponse<StaffDto>> UpdateStaff(int id, [FromBody] StaffUpdateRequest req) => Ok(await _assistant.Update(id, req, Me));
 
+    /// <summary>v2.23 销售转接：这位销售名下有多少、能交给谁</summary>
+    [HttpGet("staff/{id:int}/handover")]
+    public async Task<ApiResponse<SalesHandoverInfoDto>> HandoverInfo([FromServices] HandoverService handover, int id) => Ok(await handover.Info(id));
+
+    [HttpPost("staff/{id:int}/handover")]
+    public async Task<ApiResponse<SalesHandoverResultDto>> Handover([FromServices] HandoverService handover, int id,
+        [FromBody] SalesHandoverRequest req) => Ok(await handover.Handover(id, req, Me));
+
     /// <summary>工时：每个工程师一行（和电脑后台「工时」页同一份）</summary>
     [HttpGet("hours")]
     public async Task<ApiResponse<AdminHoursDto>> Hours([FromQuery] int? year, [FromQuery] int? month)

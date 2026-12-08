@@ -31,11 +31,11 @@ public class OrdersController : ApiControllerBase
     public async Task<ApiResponse<PagedOrders>> Query([FromQuery] string? status, [FromQuery] string? keyword, [FromQuery] string? issue,
         [FromQuery] int? assigneeId, [FromQuery] string? serviceType, [FromQuery] string? from, [FromQuery] string? to,
         [FromQuery] string? priceSet = null, [FromQuery] bool? pendingRequest = null, [FromQuery] string? kind = null,
-        [FromQuery] int page = 1, [FromQuery] int pageSize = 20) =>
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 20, [FromQuery] string? mine = null) =>
         Ok(await _orders.Query(new OrderQuery
         {
             Status = status, Keyword = keyword, Issue = issue, AssigneeId = assigneeId, ServiceType = serviceType,
-            From = from, To = to, PriceSet = priceSet, PendingRequest = pendingRequest, Kind = kind, Page = page, PageSize = pageSize
+            From = from, To = to, PriceSet = priceSet, PendingRequest = pendingRequest, Kind = kind, Page = page, PageSize = pageSize, Mine = mine
         }, Me));
 
     [HttpGet("recent-customers")]
@@ -46,6 +46,11 @@ public class OrdersController : ApiControllerBase
 
     [HttpPost]
     public async Task<ApiResponse<OrderDetail>> Create([FromBody] CreateOrderRequest req) => Ok(await _orders.Create(req, Me));
+
+    /// <summary>v2.23 分享给销售 / 换一位 / 取消分享</summary>
+    [HttpPost("{id:int}/share-sales")]
+    [Authorize(Roles = "Engineer,Supervisor")]
+    public async Task<ApiResponse<OrderDetail>> ShareSales(int id, [FromBody] ShareSalesRequest req) => Ok(await _orders.ShareSales(id, req, Me));
 
     [HttpPost("{id:int}/claim")]
     [Authorize(Roles = "Engineer")]

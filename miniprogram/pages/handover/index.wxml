@@ -1,0 +1,84 @@
+<nav-bar title="销售转接" />
+<view class="hv-page">
+  <view wx:if="{{status === 'loading'}}" class="az-state">加载中…</view>
+  <view wx:elif="{{status === 'error'}}" class="az-state">
+    <view>{{errorText}}</view>
+    <view class="hv-retry" hover-class="az-btn-hover" bindtap="onRetry" aria-role="button">重试</view>
+  </view>
+
+  <!-- 转完了 -->
+  <block wx:elif="{{status === 'done'}}">
+    <view class="hv-done">
+      <view class="hv-done-ic"><ui-icon name="check" color="#FFFFFF" size="30" /></view>
+      <view class="hv-done-t">已转接给 {{result.toName}}</view>
+      <view class="hv-done-s">{{result.line}}</view>
+    </view>
+    <view class="az-box">
+      <view class="hv-own">
+        <view class="hv-own-i"><view class="hv-own-n az-num">{{result.orders}}</view><view class="hv-own-l">张工单</view></view>
+        <view class="hv-own-i"><view class="hv-own-n az-num">{{result.customers}}</view><view class="hv-own-l">个客户</view></view>
+        <view class="hv-own-i"><view class="hv-own-n az-num">{{result.charges}}</view><view class="hv-own-l">笔待报价</view></view>
+      </view>
+    </view>
+    <view class="az-note">{{result.toName}} 已经收到通知；每张工单的动态里都记了一条「转接」。{{result.disabled ? result.fromName + ' 的账号已停用。' : ''}}</view>
+  </block>
+
+  <block wx:else>
+    <view class="az-sec">从谁那里转</view>
+    <view class="az-box">
+      <view class="az-strip">
+        <avatar user="{{from.sales}}" size="36" />
+        <view class="az-grow">
+          <view class="az-nm">{{from.sales.name}}</view>
+          <view class="az-sub">{{from.line}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="az-sec">转接给谁</view>
+    <view class="az-box">
+      <view wx:if="{{!candidates.length}}" class="hv-none">没有别的在职销售可以接手</view>
+      <view wx:for="{{candidates}}" wx:key="id" class="az-opt hv-opt {{index === 0 ? 'is-first' : ''}} {{toId === item.id ? 'is-on' : ''}}"
+            data-id="{{item.id}}" bindtap="onTo" aria-role="radio" aria-checked="{{toId === item.id}}">
+        <view class="az-radio hv-radio"></view>
+        <avatar user="{{item.sales}}" size="34" />
+        <view class="az-grow">
+          <view class="az-opt-a">{{item.sales.name}}</view>
+          <view class="az-opt-b">{{item.line}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="az-sec">转接哪些<text class="az-sec-n">（默认全部）</text></view>
+    <view class="az-box hv-cks">
+      <view wx:for="{{parts}}" wx:key="key" class="az-ck hv-ck {{item.count ? '' : 'is-off'}}" data-key="{{item.key}}" bindtap="onPart"
+            aria-role="checkbox" aria-checked="{{item.on}}" aria-disabled="{{!item.count}}">
+        <view class="az-ck-box {{item.on ? 'is-on' : ''}}"><ui-icon wx:if="{{item.on}}" name="check" color="#FFFFFF" size="14" /></view>
+        <view class="az-grow">{{item.label}}<text class="az-ck-sub">{{item.desc}}</text></view>
+        <text class="hv-ck-n az-num">{{item.count}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{canDisable}}" class="az-sec">转完之后</view>
+    <view wx:if="{{canDisable}}" class="az-box">
+      <view class="az-sw is-first">
+        <view class="az-grow">
+          <view class="az-sw-a">停用 {{from.sales.name}} 的账号</view>
+          <view class="az-sw-b">离职时打开：他登录不了，工单记录都保留</view>
+        </view>
+        <switch checked="{{disable}}" color="#5B77F0" bindchange="onDisable" aria-label="转完之后停用账号" />
+      </view>
+    </view>
+
+    <view class="az-note">转的是「这张单归哪位销售」：接手的人能看到并继续跟进，原来的人就看不到了；工单上的「建单人」不会变。转了之后没有一键撤回，要退回去只能反过来再转一次。</view>
+    <view wx:if="{{formError}}" class="az-err" role="alert">{{formError}}</view>
+  </block>
+</view>
+
+<view wx:if="{{status === 'ok'}}" class="az-foot">
+  <view class="az-btn is-plain" hover-class="az-btn-hover" bindtap="onCancel" aria-role="button">取消</view>
+  <view class="az-btn is-main {{ready && !busy ? '' : 'is-off'}}" hover-class="az-btn-hover" bindtap="onSubmit" aria-role="button">{{busy ? '转接中…' : '确认转接'}}</view>
+</view>
+<view wx:if="{{status === 'done'}}" class="az-foot">
+  <view class="az-btn is-main" hover-class="az-btn-hover" bindtap="onCancel" aria-role="button">完成</view>
+</view>

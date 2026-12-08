@@ -73,6 +73,7 @@ builder.Services.AddScoped<HomeService>();
 builder.Services.AddScoped<AdminService>();
 builder.Services.AddScoped<AdminReportService>();
 builder.Services.AddScoped<AssistantService>();
+builder.Services.AddScoped<HandoverService>();
 builder.Services.AddScoped<FileCenterService>();
 builder.Services.AddScoped<PasswordService>();
 builder.Services.AddSingleton<LoginThrottle>();

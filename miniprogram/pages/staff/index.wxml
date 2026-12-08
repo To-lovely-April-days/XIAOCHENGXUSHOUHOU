@@ -26,6 +26,25 @@
 
     <view wx:if="{{!p.editable}}" class="az-note">{{p.lockText}}</view>
 
+    <!-- v2.26 销售名下的工单、客户、待报价：离职 / 换岗时转接给别的销售 -->
+    <block wx:if="{{own}}">
+      <view class="az-sec">{{p.name}}名下的<text class="az-sec-n">（离职、换岗前先转接）</text></view>
+      <view class="az-box">
+        <view class="st-own">
+          <view class="st-own-i"><view class="st-own-n az-num">{{own.openOrders}}</view><view class="st-own-l">进行中工单</view></view>
+          <view class="st-own-i"><view class="st-own-n az-num">{{own.closedOrders}}</view><view class="st-own-l">已结束工单</view></view>
+          <view class="st-own-i"><view class="st-own-n az-num">{{own.customers}}</view><view class="st-own-l">客户</view></view>
+          <view class="st-own-i"><view class="st-own-n az-num {{own.charges ? 'is-warn' : ''}}">{{own.charges}}</view><view class="st-own-l">待报价</view></view>
+        </view>
+        <view wx:if="{{own.total}}" class="st-own-go" hover-class="az-card-hover" bindtap="toHandover" aria-role="button">
+          <ui-icon name="transfer" color="#3D56C4" size="18" />
+          <text class="az-grow">转接给另一位销售</text>
+          <ui-icon name="right" color="#3D56C4" size="16" />
+        </view>
+        <view wx:else class="st-own-none">名下没有要转接的东西</view>
+      </view>
+    </block>
+
     <view class="az-sec">岗位<text class="az-sec-n">（决定他能做什么）</text></view>
     <view class="az-box">
       <view wx:if="{{p.editable}}" class="az-chips">

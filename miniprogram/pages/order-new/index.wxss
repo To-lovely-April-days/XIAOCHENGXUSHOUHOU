@@ -74,3 +74,10 @@ page { background: var(--bg); --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4;
 .on-foot-hint { margin-bottom: 16rpx; font-size: 24rpx; line-height: 36rpx; color: #6E6E73; }
 .on-btn { height: 96rpx; border-radius: 20rpx; background: var(--ac); color: #FFFFFF; font-size: 32rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; }
 .on-btn.off { background: #C9CEDF; }
+
+/* v2.26 分享给销售：选好之后的样子 */
+.on-sal { min-height: 112rpx; border-radius: 20rpx; background: #EEF1FE; padding: 16rpx 16rpx 16rpx 20rpx; display: flex; align-items: center; gap: 16rpx; }
+.on-sal-n { font-size: 30rpx; line-height: 42rpx; font-weight: 600; color: #1D1D1F; }
+.on-sal-s { margin-top: 2rpx; font-size: 24rpx; line-height: 34rpx; color: #5B6690; }
+.on-sal-b { flex-shrink: 0; height: 60rpx; padding: 0 22rpx; border-radius: 30rpx; background: #FFFFFF; display: flex; align-items: center; font-size: 24rpx; font-weight: 600; color: #3D56C4; }
+.on-sal-x { flex-shrink: 0; width: 60rpx; height: 60rpx; border-radius: 30rpx; background: #FFFFFF; display: flex; align-items: center; justify-content: center; }

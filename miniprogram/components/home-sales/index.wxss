@@ -61,3 +61,6 @@
 
 /* v2.20 列表上面的部分固定住，只有列表滚动 */
 .hs-pin { position: sticky; z-index: 30; padding-top: 8rpx; background: var(--bg, #F4F4F5); }
+
+/* v2.26 别人分享 / 转接给我的单 */
+.hs-ug.is-share { background: #EEF1FE; color: #3D56C4; }

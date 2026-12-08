@@ -52,6 +52,10 @@ public class AppDbContext : DbContext
             e.Property(x => x.OpenIssues).HasMaxLength(500);
             e.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20);
             e.HasIndex(x => x.Kind);
+            // v2.23 归哪位销售
+            e.HasOne(x => x.Sales).WithMany().HasForeignKey(x => x.SalesId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne(x => x.SalesSharedBy).WithMany().HasForeignKey(x => x.SalesSharedById).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => x.SalesId);
         });
         b.Entity<StoredFile>(e => e.Property(x => x.PhotoStage).HasMaxLength(10));
         b.Entity<OrderRequest>(e => e.Property(x => x.TargetServiceType).HasConversion<string>().HasMaxLength(20));

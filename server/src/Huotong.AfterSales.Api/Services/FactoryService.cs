@@ -32,7 +32,8 @@ public partial class OrderService
         var o = await Load(id);
         if (o.ServiceType != ServiceType.Factory) throw BizException.Conflict("只有返厂工单需要记录返厂流程");
 
-        // 3. 权限
+        // 3. 权限（v2.23 销售先得看得到这张单）
+        if (user.Role == Role.Sales) OrderViewBuilder.EnsureCanView(o, user);
         var denied = FactoryRules.Permission(node, o, user);
         if (denied != null) throw denied;
 

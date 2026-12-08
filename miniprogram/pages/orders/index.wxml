@@ -96,6 +96,11 @@
             <view class="oa-st-end"></view>
           </view>
         </scroll-view>
+        <!-- v2.26 销售：全部 / 我建的 / 分享给我的 -->
+        <view wx:if="{{role === 'Sales' && !searchOpen}}" class="oa-mine" aria-role="tablist" aria-label="按来源筛选">
+          <view wx:for="{{mineFilters}}" wx:key="key" class="oa-mine-i {{mine === item.key ? 'is-on' : ''}}"
+                data-key="{{item.key}}" bindtap="onMine" aria-role="tab" aria-selected="{{mine === item.key}}">{{item.label}}</view>
+        </view>
       </view>
     </view>
 
@@ -123,6 +128,7 @@
         <view class="oa-h">
           <text class="oa-name ellipsis">{{item.customerName}}</text>
           <text wx:if="{{item.urgent}}" class="oa-ug">紧急</text>
+          <text wx:if="{{item.shareTag}}" class="oa-tag is-blue">{{item.shareTag}}</text>
           <text wx:if="{{item.pending}}" class="oa-tag">待审批 {{item.pendingReqCount}}</text>
           <text wx:if="{{item.transferPending}}" class="oa-tag is-gray">转交待确认</text>
           <text class="oa-price {{item.unpriced ? 'is-un' : (item.priceFree ? 'is-free' : '')}}">{{item.priceText}}</text>
@@ -132,6 +138,11 @@
             <text class="oa-a ellipsis">{{n.a}}</text>
             <text wx:if="{{n.t}}" class="oa-tm">{{n.t}}</text>
           </view>
+        </view>
+        <!-- v2.26 销售：别人分享 / 转接给我的单，底下写清楚是谁给的 -->
+        <view wx:if="{{role === 'Sales' && item.shareLine}}" class="oa-f is-share">
+          <ui-icon name="share-forward" color="#3D56C4" size="14" />
+          <text class="flex1 ellipsis">{{item.shareLine}}</text>
         </view>
         <view wx:if="{{role !== 'Sales'}}" class="oa-f">
           <text class="flex1 ellipsis">{{item.footText}}</text>

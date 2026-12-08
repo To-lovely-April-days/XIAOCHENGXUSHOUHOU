@@ -130,6 +130,11 @@ function toListItem(o, role) {
     avatarStack: avatarStack,
     assistOverflow: assistOverflow,
     creatorName: (o.creator && o.creator.name) || '',
+    // v2.26 别人分享 / 转接给我的单
+    shareTag: o.sharedToMe ? (o.salesSharedByName ? '售后分享' : '转接') : '',
+    shareLine: !o.sharedToMe ? ''
+      : o.salesSharedByName ? o.salesSharedByName + ' 建单并分享给你' + (o.salesSharedAt ? ' · ' + format.timeAgo(o.salesSharedAt) : '')
+        : '原来是 ' + ((o.creator && o.creator.name) || '其他销售') + ' 的单，已转接给你',
     timeAgoText: format.timeAgo(o.createdAt),
     segments: segs,
     pending: pendingReqCount > 0,
@@ -176,6 +181,9 @@ Page(subscribe.bindTaps({
     curTabLabel: '待认领',
     kind: 'Repair',          // v2.4 当前页签：Repair 维修工单 / Install 安装调试
     kindCounts: { repair: 0, install: 0 },
+    // v2.26 销售：全部 / 我建的 / 分享给我的
+    mine: '',
+    mineFilters: [{ key: '', label: '全部' }, { key: 'created', label: '我建的' }, { key: 'shared', label: '分享给我的' }],
     statusFilters: STATUS_FILTERS.map((f) => Object.assign({ count: 0 }, f)),
     serviceOptions: SERVICE_FILTER_OPTIONS,
     keyword: '',
@@ -353,6 +361,7 @@ Page(subscribe.bindTaps({
     // v2.4 两个页签：维修工单 / 安装调试
     q.kind = this.data.kind;
     if (this.data.serviceType) q.serviceType = this.data.serviceType;
+    if (this.data.mine && this.data.role === 'Sales') q.mine = this.data.mine;
     if (this.data.unpricedOnly) q.priceSet = 'false';
     if (this.data.pendingReqOnly && this.data.role === 'Supervisor') q.pendingRequest = true;
     return q;
@@ -426,6 +435,15 @@ Page(subscribe.bindTaps({
       this.setData({ loadingMore: false });
       wx.showToast({ title: (err && err.message) || '加载失败', icon: 'none' });
     });
+  },
+
+  /** v2.26 销售：全部 / 我建的 / 分享给我的 */
+  onMine(e) {
+    const key = e.currentTarget.dataset.key || '';
+    if (key === this.data.mine) return;
+    this._userToggledExpand = false;
+    this.setData({ mine: key, items: [], expandedId: 0, page: 0, hasMore: false, ready: false, error: '' });
+    this.loadList(false);
   },
 
   /** v2.4 切换页签：维修工单 / 安装调试 */

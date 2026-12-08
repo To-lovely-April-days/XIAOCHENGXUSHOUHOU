@@ -3,7 +3,7 @@
   <view class="hs-pin" style="top: {{pinTop}}px;">
   <view class="hs-sec hs-first">
     <view class="hs-t">
-      <text>我提交的工单</text>
+      <text>我的工单</text>
       <text class="hs-n">{{total}}</text>
       <view class="hs-new" hover-class="btn-hover" bindtap="toNew" aria-role="button" aria-label="新建工单">
         <image class="hs-new-ic" src="/assets/ui/new-order.svg" mode="aspectFit" />新建
@@ -62,6 +62,7 @@
       <view class="hs-h">
         <text class="hs-name ellipsis">{{item.customerName}}</text>
         <text wx:if="{{item.urgency === 'Urgent'}}" class="hs-ug">紧急</text>
+        <text wx:if="{{item.sharedToMe}}" class="hs-ug is-share">{{item.salesSharedByName ? '售后分享' : '转接'}}</text>
         <text class="hs-price {{item.unpriced ? 'is-un' : (item.free ? 'is-free' : '')}}">{{item.priceText}}</text>
       </view>
       <view class="hs-rows">

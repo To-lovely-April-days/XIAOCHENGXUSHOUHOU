@@ -101,4 +101,5 @@ public partial class OrderService
             .OrderBy(e => e.Id).ToListAsync();
 
     private const string AssistantAddedTitle = "你被加为协助人";
+    private const string SharedTitle = "工单分享给你";
 }
