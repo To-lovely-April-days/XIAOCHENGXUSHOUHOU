@@ -36,3 +36,120 @@
 /* 小程序里横向滑动的 scroll-view */
 .mp .cp-home-engineer .tabs-scroll, .mp .pg-orders .oa-st-s, .mp .mp-sx { overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
 .mp .cp-home-engineer .tabs-scroll::-webkit-scrollbar { display: none; }
+/* 微信自带的滚轮选择（picker，示意）；输入时的光标 */
+.wx-picker { width: 100%; background: #fff; border-radius: 12px 12px 0 0; overflow: hidden; padding-bottom: 20px; }
+.wx-picker-h { display: flex; justify-content: space-between; padding: 14px 18px; font-size: 17px; color: #888; border-bottom: .5px solid rgba(0,0,0,.08); }
+.wx-picker-h .ok { color: #07C160; }
+.wx-picker-b { position: relative; display: flex; height: 190px; }
+.wx-picker-hl { position: absolute; left: 0; right: 0; top: 76px; height: 38px; border-top: .5px solid rgba(0,0,0,.12); border-bottom: .5px solid rgba(0,0,0,.12); pointer-events: none; }
+.wx-picker-c { flex: 1; text-align: center; }
+.wx-picker-c div { height: 38px; line-height: 38px; font-size: 17px; color: #B2B2B2; }
+.wx-picker-c div.on { color: #1D1D1F; }
+.mp .mp-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 1px; background: #5B77F0; vertical-align: -2px; animation: mpcaret 1s steps(1) infinite; }
+@keyframes mpcaret { 50% { opacity: 0; } }
+
+/* ============ 电脑后台（.pc，画面 meta 写 device: 'laptop'） ============
+   真实后台最窄按 1280 设计，账号管理 / 打卡记录的表格要 1360 左右才不挤。
+   这里按 1360px 宽排版，再整体缩小到笔记本屏幕（744 × 470）：zoom = 744 / 1360，一屏高 = 470 / zoom ≈ 859px。
+   想换排版宽度：改 width、zoom、--pc-vh 这三个数。 */
+.g-laptop .mp { background: #F7F7F8; }
+.mp .pc.pc { --pc-vh: 859px; width: 1360px; min-width: 0; min-height: var(--pc-vh); zoom: .54706; text-align: left; }
+/* admin.css 里按浏览器窗口高度（100vh）算的地方，换成笔记本屏幕的高度 */
+.mp .pc.pc .app { min-height: var(--pc-vh); }
+.mp .pc.pc .sidebar { height: var(--pc-vh); }
+.mp .pc.pc .login-page, .mp .pc.pc .boot { min-height: var(--pc-vh); }
+.mp .pc.pc .modal { max-width: 1296px; max-height: calc(var(--pc-vh) - 64px); }
+/* 演示时每打一个字都会重画一遍，弹窗的出现动画要关掉，不然一直闪 */
+.mp .pc.pc .modal-mask, .mp .pc.pc .modal, .mp .pc.pc .toast, .mp .pc.pc .lightbox { animation: none; }
+/* 小程序全局样式（app.wxss）里和后台同名的类、标签会串进来，这里按浏览器默认 / admin.css 的本意还原。
+   权重故意只到 .mp .pc .x，并且写在 admin.css 前面：admin.css 自己有规定的仍然以 admin.css 为准 */
+.mp .pc button { line-height: normal; text-align: center; }
+.mp .pc .card { padding: 0; box-shadow: none; }
+.mp .pc .card + .card { margin-top: 0; }
+.mp .pc .section-title { display: block; }
+.mp .pc .num { font-family: inherit; font-weight: inherit; }
+.mp .pc .alert { font-size: inherit; color: inherit; }
+.mp .pc .btn-primary, .mp .pc .btn-secondary, .mp .pc .btn-danger, .mp .pc .btn-disabled, .mp .pc .btn-sm { width: auto !important; }
+.mp .pc .btn.btn-block { width: 100% !important; }
+.mp .pc .btn-sm { padding: 0 10px !important; }
+.mp .pc .accounts-actions .btn-sm { padding: 0 8px !important; }
+.mp .pc .btn-disabled, .mp .pc .btn-primary[disabled], .mp .pc .btn-danger[disabled] { background: var(--border-strong) !important; color: var(--muted) !important; }
+/* 正在输入的框：和 admin.css 里 .input:focus / .search:focus-within 一样 */
+.mp .pc .input.is-focus, .mp .pc .select.is-focus { border-color: var(--text-2); box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.06); }
+.mp .pc .search.is-focus { border-color: var(--border-check); background: var(--surface); }
+/* 网页窄的时候，笔记本外框整体缩小（里面的排版不变） */
+@media (max-width: 860px) { .g-laptop { width: 760px; max-width: none; zoom: .84; } }
+@media (max-width: 720px) { .g-laptop { zoom: .68; } }
+@media (max-width: 600px) { .g-laptop { zoom: .52; } }
+@media (max-width: 480px) { .g-laptop { zoom: .43; } }
+
+/* ===== 以下是「所有人先看」（common/）用到的微信自己的界面，都是示意 ===== */
+/* 微信原生导航栏：没用自定义导航栏的页面（提醒设置、修改密码） */
+.wx-nav { position: fixed; z-index: 1500; left: 0; right: 0; top: 0; height: 88px; padding-top: 44px; background: #F6F6F4; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; color: #1D1D1F; }
+.wx-nav-back { position: absolute; left: 6px; top: 44px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+.wx-nav-back::before { content: ""; width: 11px; height: 11px; margin-left: 5px; border-left: 2.2px solid #1D1D1F; border-bottom: 2.2px solid #1D1D1F; transform: rotate(45deg); }
+.wx-nav-sp { height: 88px; }
+/* 输入框里的光标 */
+.wx-caret { flex: none; display: inline-block; width: 2px; height: 1.25em; margin: 0 1px; border-radius: 1px; background: #07C160; animation: wxcaret 1s steps(1) infinite; }
+@keyframes wxcaret { 50% { opacity: 0; } }
+/* 订阅消息授权弹窗（wx.requestSubscribeMessage） */
+.wx-sub { width: 100%; padding: 24px 24px 36px; border-radius: 12px 12px 0 0; background: #FFFFFF; color: #1D1D1F; text-align: left; }
+.wx-sub-hd { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.wx-sub-hd img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+.wx-sub-hd b { font-weight: 600; }
+.wx-sub-hd span { color: #7F7F7F; }
+.wx-sub-tt { margin-top: 18px; font-size: 20px; font-weight: 600; }
+.wx-sub-it { margin-top: 18px; padding: 16px 0; display: flex; align-items: center; gap: 12px; border-top: .5px solid rgba(0,0,0,.1); border-bottom: .5px solid rgba(0,0,0,.1); font-size: 17px; }
+.wx-sub-ck { flex: none; width: 14px; height: 8px; margin: 0 3px 4px; border-left: 2.4px solid #07C160; border-bottom: 2.4px solid #07C160; transform: rotate(-45deg); }
+.wx-sub-al { margin-top: 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #7F7F7F; }
+.wx-sub-box { position: relative; flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #C8C8C8; background: #FFFFFF; }
+.wx-sub-box.on { border-color: #07C160; background: #07C160; }
+.wx-sub-box.on::after { content: ""; position: absolute; left: 4.5px; top: 5px; width: 9px; height: 5px; border-left: 2px solid #FFFFFF; border-bottom: 2px solid #FFFFFF; transform: rotate(-45deg); }
+.wx-sub-bt { margin-top: 30px; display: flex; justify-content: center; gap: 16px; }
+.wx-sub-bt div { width: 120px; height: 42px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #F2F2F2; color: #07C160; font-size: 17px; font-weight: 600; }
+.wx-sub-bt .ok { background: #07C160; color: #FFFFFF; }
+/* 选头像面板（open-type="chooseAvatar"） */
+.wx-avp { width: 100%; padding-bottom: 20px; border-radius: 12px 12px 0 0; overflow: hidden; background: #F7F7F7; }
+.wx-avp > div { height: 58px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #FFFFFF; border-top: .5px solid rgba(0,0,0,.08); font-size: 17px; color: #1D1D1F; }
+.wx-avp > div:first-child { border-top: 0; }
+.wx-avp img { width: 34px; height: 34px; border-radius: 4px; }
+.wx-avp .cancel { margin-top: 8px; border-top: 0; }
+/* 微信「服务通知」里的一条消息；这不是小程序，右上角的胶囊不显示 */
+.mp:has(.wx-chat) .wx-capsule { display: none; }
+.wx-chat { min-height: var(--mp-vh); padding: 88px 12px 24px; background: #EDEDED; }
+.wx-chat-nav { position: fixed; z-index: 1500; left: 0; right: 0; top: 0; height: 88px; padding-top: 44px; background: #EDEDED; border-bottom: .5px solid rgba(0,0,0,.1); display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; color: #1D1D1F; }
+.wx-chat-nav::before { content: ""; position: absolute; left: 22px; top: 60px; width: 11px; height: 11px; border-left: 2.2px solid #1D1D1F; border-bottom: 2.2px solid #1D1D1F; transform: rotate(45deg); }
+.wx-chat-time { margin: 16px 0 12px; text-align: center; font-size: 12px; color: #9B9B9B; }
+.wx-card { padding: 14px 16px 0; border-radius: 8px; background: #FFFFFF; }
+.wx-card-hd { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #7F7F7F; }
+.wx-card-hd img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+.wx-card-tt { margin: 12px 0 10px; font-size: 17px; font-weight: 600; color: #1D1D1F; }
+.wx-card-kv { display: flex; gap: 12px; padding: 3px 0; font-size: 14px; line-height: 1.5; }
+.wx-card-kv span { flex: none; width: 62px; color: #9B9B9B; }
+.wx-card-kv b { flex: 1; min-width: 0; font-weight: 400; color: #1D1D1F; }
+.wx-card-ft { margin-top: 12px; height: 44px; border-top: .5px solid rgba(0,0,0,.1); display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: #576B95; }
+.wx-card-ft i { font-style: normal; font-size: 18px; color: #B2B2B2; }
+/* 微信自带的开关 <switch>：.on 打开（颜色用 --c），.dis 不能点 */
+.wx-switch { flex: none; position: relative; display: inline-block; width: 52px; height: 32px; border-radius: 16px; border: 1px solid #DFDFDF; background: #FDFDFD; transition: background .2s, border-color .2s; }
+.wx-switch::after { content: ""; position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 15px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.4); transition: transform .2s; }
+.wx-switch.on { background: var(--c, #04BE02); border-color: var(--c, #04BE02); }
+.wx-switch.on::after { transform: translateX(20px); }
+.wx-switch.dis { opacity: .7; }
+/* 带输入框的确认框（wx.showModal editable，示意） */
+.wx-modal .wx-modal-input { margin: 0 24px 26px; min-height: 44px; padding: 11px 12px; border-radius: 6px; background: #F7F7F7; text-align: left; font-size: 16px; line-height: 22px; color: #1D1D1F; word-break: break-all; }
+.wx-modal .wx-modal-ph { color: #B2B2B2; }
+
+/* 电脑后台那几页：电脑占一整排、放大，说明和步骤排在下面（左边说明和按钮，右边步骤） */
+.g-demo.is-wide { grid-template-columns: minmax(0, 1fr); }
+.g-demo.is-wide .g-stage { padding: 20px 12px 28px; }
+.g-demo.is-wide .g-laptop { width: 760px; max-width: none; zoom: 1.36; }
+.g-demo.is-wide .g-side { position: static; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 24px; align-items: start; }
+.g-demo.is-wide .g-now { grid-column: 1; }
+.g-demo.is-wide .g-controls { grid-column: 1; }
+.g-demo.is-wide .g-steps { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+@media (max-width: 1160px) { .g-demo.is-wide .g-laptop { zoom: 1.15; } }
+@media (max-width: 1000px) { .g-demo.is-wide .g-laptop { zoom: 1; } }
+@media (max-width: 860px) { .g-demo.is-wide .g-laptop { zoom: .84; } .g-demo.is-wide .g-side { grid-template-columns: minmax(0, 1fr); } .g-demo.is-wide .g-steps { grid-column: 1; grid-row: auto; } }
+@media (max-width: 720px) { .g-demo.is-wide .g-laptop { zoom: .68; } }
+@media (max-width: 600px) { .g-demo.is-wide .g-laptop { zoom: .52; } }
+@media (max-width: 480px) { .g-demo.is-wide .g-laptop { zoom: .43; } }

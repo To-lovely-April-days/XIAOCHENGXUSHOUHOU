@@ -43,6 +43,8 @@
   function draw() {
     var m = GUIDE.meta[view.name] || {};
     device.className = 'g-device ' + (m.device === 'laptop' ? 'g-laptop' : 'g-phone');
+    // 电脑后台的画面宽：改成上面一整排电脑、下面是说明和步骤
+    document.querySelector('.g-demo').classList.toggle('is-wide', m.device === 'laptop');
     $('where').textContent = m.where || (m.device === 'laptop' ? '电脑后台' : '小程序');
     var keep = screenEl.scrollTop, same = screenEl.dataset.name === view.name;
     screenEl.dataset.name = view.name;

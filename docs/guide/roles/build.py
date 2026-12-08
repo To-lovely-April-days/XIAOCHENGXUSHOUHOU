@@ -120,7 +120,13 @@ def build_role(d, css):
     js += [f.read_text(encoding='utf-8') for f in sorted(folder.glob('screens*.js'))]
     js += [f.read_text(encoding='utf-8') for f in sorted(folder.glob('flows*.js'))]
     js.append(read('engine.js'))
-    html = (read('page.html').replace('/*CSS*/', css).replace('<!--TITLE-->', d['title']).replace('<!--LEDE-->', d['lede'])
+    faq = ''
+    if (folder / 'faq.json').exists():
+        import html as _h
+        items = json.loads((folder / 'faq.json').read_text(encoding='utf-8'))
+        faq = ('<section class="g-faq" aria-label="常见情况"><h2>常见情况</h2><dl>' +
+               ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % (_h.escape(x['q']), _h.escape(x['a'])) for x in items) + '</dl></section>')
+    html = (read('page.html').replace('/*CSS*/', css).replace('<!--TITLE-->', d['title']).replace('<!--LEDE-->', d['lede']).replace('<!--FAQ-->', faq)
             .replace('/*JS*/', '\n'.join(js).replace('</script', '<\\/script')))
     out = HERE / 'out'
     out.mkdir(exist_ok=True)

@@ -104,6 +104,14 @@ a.g-eyebrow { text-decoration: none; }
 .g-gallery figure:has(.g-laptop) { width: 430px; }
 .g-gallery figcaption { margin-top: 6px; font-size: 12px; line-height: 1.4; color: #3A3A3C; }
 
+/* 常见情况 */
+.g-faq { margin-top: 40px; }
+.g-faq h2 { font-size: 21px; margin: 0 0 14px; }
+.g-faq dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.g-faq dl > div { background: var(--g-card); border-radius: 20px; padding: 18px 20px; box-shadow: inset 0 0 0 1px var(--g-line); }
+.g-faq dt { font-weight: 600; font-size: 15px; }
+.g-faq dd { margin: 6px 0 0; color: #3A3A3C; font-size: 14px; line-height: 1.7; }
+
 /* 小程序画面的底子 */
 .mp { --mp-vh: 780px; position: relative; min-height: 100%; background: var(--bg, #F6F6F4); color: var(--text, #1D1D1F); font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif; line-height: 1.4; text-align: left; }
 .mp, .mp * { box-sizing: border-box; }
@@ -142,6 +150,123 @@ a.g-eyebrow { text-decoration: none; }
 /* 小程序里横向滑动的 scroll-view */
 .mp .cp-home-engineer .tabs-scroll, .mp .pg-orders .oa-st-s, .mp .mp-sx { overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
 .mp .cp-home-engineer .tabs-scroll::-webkit-scrollbar { display: none; }
+/* 微信自带的滚轮选择（picker，示意）；输入时的光标 */
+.wx-picker { width: 100%; background: #fff; border-radius: 12px 12px 0 0; overflow: hidden; padding-bottom: 20px; }
+.wx-picker-h { display: flex; justify-content: space-between; padding: 14px 18px; font-size: 17px; color: #888; border-bottom: .5px solid rgba(0,0,0,.08); }
+.wx-picker-h .ok { color: #07C160; }
+.wx-picker-b { position: relative; display: flex; height: 190px; }
+.wx-picker-hl { position: absolute; left: 0; right: 0; top: 76px; height: 38px; border-top: .5px solid rgba(0,0,0,.12); border-bottom: .5px solid rgba(0,0,0,.12); pointer-events: none; }
+.wx-picker-c { flex: 1; text-align: center; }
+.wx-picker-c div { height: 38px; line-height: 38px; font-size: 17px; color: #B2B2B2; }
+.wx-picker-c div.on { color: #1D1D1F; }
+.mp .mp-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 1px; background: #5B77F0; vertical-align: -2px; animation: mpcaret 1s steps(1) infinite; }
+@keyframes mpcaret { 50% { opacity: 0; } }
+
+/* ============ 电脑后台（.pc，画面 meta 写 device: 'laptop'） ============
+   真实后台最窄按 1280 设计，账号管理 / 打卡记录的表格要 1360 左右才不挤。
+   这里按 1360px 宽排版，再整体缩小到笔记本屏幕（744 × 470）：zoom = 744 / 1360，一屏高 = 470 / zoom ≈ 859px。
+   想换排版宽度：改 width、zoom、--pc-vh 这三个数。 */
+.g-laptop .mp { background: #F7F7F8; }
+.mp .pc.pc { --pc-vh: 859px; width: 1360px; min-width: 0; min-height: var(--pc-vh); zoom: .54706; text-align: left; }
+/* admin.css 里按浏览器窗口高度（100vh）算的地方，换成笔记本屏幕的高度 */
+.mp .pc.pc .app { min-height: var(--pc-vh); }
+.mp .pc.pc .sidebar { height: var(--pc-vh); }
+.mp .pc.pc .login-page, .mp .pc.pc .boot { min-height: var(--pc-vh); }
+.mp .pc.pc .modal { max-width: 1296px; max-height: calc(var(--pc-vh) - 64px); }
+/* 演示时每打一个字都会重画一遍，弹窗的出现动画要关掉，不然一直闪 */
+.mp .pc.pc .modal-mask, .mp .pc.pc .modal, .mp .pc.pc .toast, .mp .pc.pc .lightbox { animation: none; }
+/* 小程序全局样式（app.wxss）里和后台同名的类、标签会串进来，这里按浏览器默认 / admin.css 的本意还原。
+   权重故意只到 .mp .pc .x，并且写在 admin.css 前面：admin.css 自己有规定的仍然以 admin.css 为准 */
+.mp .pc button { line-height: normal; text-align: center; }
+.mp .pc .card { padding: 0; box-shadow: none; }
+.mp .pc .card + .card { margin-top: 0; }
+.mp .pc .section-title { display: block; }
+.mp .pc .num { font-family: inherit; font-weight: inherit; }
+.mp .pc .alert { font-size: inherit; color: inherit; }
+.mp .pc .btn-primary, .mp .pc .btn-secondary, .mp .pc .btn-danger, .mp .pc .btn-disabled, .mp .pc .btn-sm { width: auto !important; }
+.mp .pc .btn.btn-block { width: 100% !important; }
+.mp .pc .btn-sm { padding: 0 10px !important; }
+.mp .pc .accounts-actions .btn-sm { padding: 0 8px !important; }
+.mp .pc .btn-disabled, .mp .pc .btn-primary[disabled], .mp .pc .btn-danger[disabled] { background: var(--border-strong) !important; color: var(--muted) !important; }
+/* 正在输入的框：和 admin.css 里 .input:focus / .search:focus-within 一样 */
+.mp .pc .input.is-focus, .mp .pc .select.is-focus { border-color: var(--text-2); box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.06); }
+.mp .pc .search.is-focus { border-color: var(--border-check); background: var(--surface); }
+/* 网页窄的时候，笔记本外框整体缩小（里面的排版不变） */
+@media (max-width: 860px) { .g-laptop { width: 760px; max-width: none; zoom: .84; } }
+@media (max-width: 720px) { .g-laptop { zoom: .68; } }
+@media (max-width: 600px) { .g-laptop { zoom: .52; } }
+@media (max-width: 480px) { .g-laptop { zoom: .43; } }
+
+/* ===== 以下是「所有人先看」（common/）用到的微信自己的界面，都是示意 ===== */
+/* 微信原生导航栏：没用自定义导航栏的页面（提醒设置、修改密码） */
+.wx-nav { position: fixed; z-index: 1500; left: 0; right: 0; top: 0; height: 88px; padding-top: 44px; background: #F6F6F4; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; color: #1D1D1F; }
+.wx-nav-back { position: absolute; left: 6px; top: 44px; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+.wx-nav-back::before { content: ""; width: 11px; height: 11px; margin-left: 5px; border-left: 2.2px solid #1D1D1F; border-bottom: 2.2px solid #1D1D1F; transform: rotate(45deg); }
+.wx-nav-sp { height: 88px; }
+/* 输入框里的光标 */
+.wx-caret { flex: none; display: inline-block; width: 2px; height: 1.25em; margin: 0 1px; border-radius: 1px; background: #07C160; animation: wxcaret 1s steps(1) infinite; }
+@keyframes wxcaret { 50% { opacity: 0; } }
+/* 订阅消息授权弹窗（wx.requestSubscribeMessage） */
+.wx-sub { width: 100%; padding: 24px 24px 36px; border-radius: 12px 12px 0 0; background: #FFFFFF; color: #1D1D1F; text-align: left; }
+.wx-sub-hd { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.wx-sub-hd img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; }
+.wx-sub-hd b { font-weight: 600; }
+.wx-sub-hd span { color: #7F7F7F; }
+.wx-sub-tt { margin-top: 18px; font-size: 20px; font-weight: 600; }
+.wx-sub-it { margin-top: 18px; padding: 16px 0; display: flex; align-items: center; gap: 12px; border-top: .5px solid rgba(0,0,0,.1); border-bottom: .5px solid rgba(0,0,0,.1); font-size: 17px; }
+.wx-sub-ck { flex: none; width: 14px; height: 8px; margin: 0 3px 4px; border-left: 2.4px solid #07C160; border-bottom: 2.4px solid #07C160; transform: rotate(-45deg); }
+.wx-sub-al { margin-top: 18px; display: flex; align-items: center; gap: 10px; font-size: 14px; color: #7F7F7F; }
+.wx-sub-box { position: relative; flex: none; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #C8C8C8; background: #FFFFFF; }
+.wx-sub-box.on { border-color: #07C160; background: #07C160; }
+.wx-sub-box.on::after { content: ""; position: absolute; left: 4.5px; top: 5px; width: 9px; height: 5px; border-left: 2px solid #FFFFFF; border-bottom: 2px solid #FFFFFF; transform: rotate(-45deg); }
+.wx-sub-bt { margin-top: 30px; display: flex; justify-content: center; gap: 16px; }
+.wx-sub-bt div { width: 120px; height: 42px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #F2F2F2; color: #07C160; font-size: 17px; font-weight: 600; }
+.wx-sub-bt .ok { background: #07C160; color: #FFFFFF; }
+/* 选头像面板（open-type="chooseAvatar"） */
+.wx-avp { width: 100%; padding-bottom: 20px; border-radius: 12px 12px 0 0; overflow: hidden; background: #F7F7F7; }
+.wx-avp > div { height: 58px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #FFFFFF; border-top: .5px solid rgba(0,0,0,.08); font-size: 17px; color: #1D1D1F; }
+.wx-avp > div:first-child { border-top: 0; }
+.wx-avp img { width: 34px; height: 34px; border-radius: 4px; }
+.wx-avp .cancel { margin-top: 8px; border-top: 0; }
+/* 微信「服务通知」里的一条消息；这不是小程序，右上角的胶囊不显示 */
+.mp:has(.wx-chat) .wx-capsule { display: none; }
+.wx-chat { min-height: var(--mp-vh); padding: 88px 12px 24px; background: #EDEDED; }
+.wx-chat-nav { position: fixed; z-index: 1500; left: 0; right: 0; top: 0; height: 88px; padding-top: 44px; background: #EDEDED; border-bottom: .5px solid rgba(0,0,0,.1); display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; color: #1D1D1F; }
+.wx-chat-nav::before { content: ""; position: absolute; left: 22px; top: 60px; width: 11px; height: 11px; border-left: 2.2px solid #1D1D1F; border-bottom: 2.2px solid #1D1D1F; transform: rotate(45deg); }
+.wx-chat-time { margin: 16px 0 12px; text-align: center; font-size: 12px; color: #9B9B9B; }
+.wx-card { padding: 14px 16px 0; border-radius: 8px; background: #FFFFFF; }
+.wx-card-hd { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #7F7F7F; }
+.wx-card-hd img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; }
+.wx-card-tt { margin: 12px 0 10px; font-size: 17px; font-weight: 600; color: #1D1D1F; }
+.wx-card-kv { display: flex; gap: 12px; padding: 3px 0; font-size: 14px; line-height: 1.5; }
+.wx-card-kv span { flex: none; width: 62px; color: #9B9B9B; }
+.wx-card-kv b { flex: 1; min-width: 0; font-weight: 400; color: #1D1D1F; }
+.wx-card-ft { margin-top: 12px; height: 44px; border-top: .5px solid rgba(0,0,0,.1); display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: #576B95; }
+.wx-card-ft i { font-style: normal; font-size: 18px; color: #B2B2B2; }
+/* 微信自带的开关 <switch>：.on 打开（颜色用 --c），.dis 不能点 */
+.wx-switch { flex: none; position: relative; display: inline-block; width: 52px; height: 32px; border-radius: 16px; border: 1px solid #DFDFDF; background: #FDFDFD; transition: background .2s, border-color .2s; }
+.wx-switch::after { content: ""; position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 15px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,.4); transition: transform .2s; }
+.wx-switch.on { background: var(--c, #04BE02); border-color: var(--c, #04BE02); }
+.wx-switch.on::after { transform: translateX(20px); }
+.wx-switch.dis { opacity: .7; }
+/* 带输入框的确认框（wx.showModal editable，示意） */
+.wx-modal .wx-modal-input { margin: 0 24px 26px; min-height: 44px; padding: 11px 12px; border-radius: 6px; background: #F7F7F7; text-align: left; font-size: 16px; line-height: 22px; color: #1D1D1F; word-break: break-all; }
+.wx-modal .wx-modal-ph { color: #B2B2B2; }
+
+/* 电脑后台那几页：电脑占一整排、放大，说明和步骤排在下面（左边说明和按钮，右边步骤） */
+.g-demo.is-wide { grid-template-columns: minmax(0, 1fr); }
+.g-demo.is-wide .g-stage { padding: 20px 12px 28px; }
+.g-demo.is-wide .g-laptop { width: 760px; max-width: none; zoom: 1.36; }
+.g-demo.is-wide .g-side { position: static; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 24px; align-items: start; }
+.g-demo.is-wide .g-now { grid-column: 1; }
+.g-demo.is-wide .g-controls { grid-column: 1; }
+.g-demo.is-wide .g-steps { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; }
+@media (max-width: 1160px) { .g-demo.is-wide .g-laptop { zoom: 1.15; } }
+@media (max-width: 1000px) { .g-demo.is-wide .g-laptop { zoom: 1; } }
+@media (max-width: 860px) { .g-demo.is-wide .g-laptop { zoom: .84; } .g-demo.is-wide .g-side { grid-template-columns: minmax(0, 1fr); } .g-demo.is-wide .g-steps { grid-column: 1; grid-row: auto; } }
+@media (max-width: 720px) { .g-demo.is-wide .g-laptop { zoom: .68; } }
+@media (max-width: 600px) { .g-demo.is-wide .g-laptop { zoom: .52; } }
+@media (max-width: 480px) { .g-demo.is-wide .g-laptop { zoom: .43; } }
 
 /* app.wxss */
 .mp {--bg: #F6F6F4;
@@ -3629,6 +3754,7 @@ a.g-eyebrow { text-decoration: none; }
       <ol class="g-steps" id="steps"></ol>
     </div>
   </section>
+
 </div>
 <script>window.GUIDE_GALLERY = true;
 (function(){/**
@@ -3845,9 +3971,9 @@ function tabbar(role, on) {
 /* 售后工程师 · 画面（一）：首页、工单大厅、刚认领的工单详情 */
 var ME = { name: '周明', surname: '周' };
 var HALL = [
-  { id: 1, name: '苏州启衡生物科技有限公司', urgent: true, time: '12 分钟前', device: '高压反应釜 HTR-500', symptom: '升温到 180℃ 左右就不再加热，面板报 E03', place: '现场维修 · 苏州市', no: 'SH-20261208-003', addr: '江苏省苏州市工业园区星湖街 218 号' },
-  { id: 2, name: '南京衡远检测中心', urgent: false, time: '1 小时前', device: '平行反应器 HTP-6', symptom: '3 号位搅拌有异响，转速上不去', place: '现场维修 · 南京市' },
-  { id: 3, name: '杭州沐禾新材料有限公司', urgent: false, time: '昨天', device: '控制柜 HTC-200', symptom: '触摸屏偶尔黑屏，重启后恢复', place: '远程支持 · 杭州市' }
+  { id: 1, name: '苏州启衡生物科技有限公司', urgent: true, time: '12 分钟前', device: '高压反应釜 HTR-500', symptom: '升温到 180℃ 左右就不再加热，面板报 E03', place: '现场 · 苏州市', no: 'SH-20261208-003', addr: '江苏省苏州市工业园区星湖街 218 号' },
+  { id: 2, name: '南京衡远检测中心', urgent: false, time: '1 小时前', device: '平行反应器 HTP-6', symptom: '3 号位搅拌有异响，转速上不去', place: '现场 · 南京市' },
+  { id: 3, name: '杭州沐禾新材料有限公司', urgent: false, time: '昨天', device: '控制柜 HTC-200', symptom: '触摸屏偶尔黑屏，重启后恢复', place: '远程 · 杭州市' }
 ];
 
 
@@ -3863,7 +3989,7 @@ GUIDE.screen('eng-home', function () {
         return '<div class="tab-i ' + (g[2] ? 'on' : '') + '">' + g[0] + '<span class="tab-n">' + g[1] + '</span></div>';
       }).join('') + '</div></div>' +
       '<div class="tools"><div class="inp">' + ico('search', '#8A8A8E', 18) + '<div class="inp-in"><span class="inp-ph">搜索客户、单号、设备</span></div></div>' +
-      '<div class="fbtn">' + ico('sliders', '#1D1D1F', 18) + '全部类型</div></div>' +
+      '<div class="fbtn">' + ico('sliders', '#1D1D1F', 18) + '筛选</div></div>' +
       '</div></div><div class="list"><div class="state-box">这一组暂时没有工单</div></div></div>' +
       '</div></div>' + tabbar('Engineer', 'home');
 });
@@ -3890,38 +4016,1012 @@ GUIDE.screen('eng-hall', function (s) {
       (s.toast === 'loading' ? WX.toast('loading', '认领中') : s.toast === 'ok' ? WX.toast('ok', '认领成功') : '');
 });
 
-  /* 工单详情（pages/order-detail）：刚认领，待启动 */
-GUIDE.screen('eng-detail', function () {
-    var o = HALL[0], ticks = '', on = Math.round(34 * 1.5 / 4);
+/*
+ * 售后工程师 · 画面（二）：上门打卡、每日工作、提交完工、工时。画面名前缀 eng2-。
+ * 沿用画面（一）里的周明和「苏州启衡生物科技有限公司」那张单（SH-20261208-003）。
+ * 时间线：12月8日 09:29 建单 → 09:41 认领（判断不收费）→ 预约今天 14:00 → 13:52 到场 → 17:20 离场（3:28）
+ *        → 12月9日 写今日工作、提交完工 → 「工时」那一段是 12月22日 回头看这个月。
+ */
+var E2 = {
+  o: HALL[0],
+  dev: '高压反应釜 HTR-500',
+  contact: '沈立', phone: '138 0000 2180',
+  creator: { name: '陈静' },
+  coords: 'N 31.30° · E 120.72°',
+  work8: '更换加热管和温控模块，升温到 220℃ 保持 1 小时正常，E03 没有再报；明天电话回访',
+  work9: '电话回访客户，设备连续运行一晚正常，E03 没有再出现',
+  cause: '加热管老化断路，温控模块输出触点烧蚀',
+  solution: '更换加热管 1 根、温控模块 1 只；升温到 220℃ 保持 1 小时正常，次日回访运行正常',
+  parts: '加热管 ×1、温控模块 ×1'
+};
+var E2_STATUS = {
+  Accepted: ['待启动', '#E6EEFD', '#2A5DB8', 'clock'],
+  InProgress: ['处理中', '#FDF0DC', '#9A5B00', 'flash'],
+  Submitted: ['待验收', '#EEEAFB', '#5B43B5', 'eye']
+};
+
+/* ---------- 这一组自己用的小工具 ---------- */
+/** <status-tag status size /> */
+function e2Tag(st, sm) {
+  var m = E2_STATUS[st];
+  return '<span class="cp-status-tag" style="display:inline-flex;flex-shrink:0"><div class="status-tag ' + (sm ? 'sm' : '') + '" style="background:' + m[1] + ';color:' + m[2] + '">' +
+    '<img class="status-ic" alt="" src="' + mpIcon(m[3], m[2]) + '"><span>' + m[0] + '</span></div></span>';
+}
+/** 正在输入时的光标 */
+function e2Caret(s, key) { return s.focus === key ? '<i class="mp-caret"></i>' : ''; }
+/** 输入框里的字：有字显示字，没字显示占位字 */
+function e2Val(s, key, placeholder, phClass) {
+  var v = s[key] || '';
+  if (!v && s.focus !== key) return '<span class="' + (phClass || 'placeholder') + '">' + placeholder + '</span>';
+  return h(v) + e2Caret(s, key);
+}
+/** s.toast 写成 'loading:拍照中' / 'ok:已保存' / 'none:到场打卡成功' */
+function e2Toast(t) {
+  if (!t) return '';
+  var i = t.indexOf(':');
+  return WX.toast(t.slice(0, i), t.slice(i + 1));
+}
+/** 照片占位块（用户拍的照片不放真图） */
+function e2Photo(cls, label, bg) {
+  return '<div class="' + cls + '" style="background:' + (bg || '#CFD6E4') + ';display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;line-height:13px;color:#4A5672">' + label + '</div>';
+}
+/** 微信自带的滚轮选择（示意）：cols = [{ items: [...], i: 选中的下标 }] */
+function e2Picker(cols) {
+  return '<div class="wx-mask bottom"><div class="wx-picker"><div class="wx-picker-h"><span data-t="pk-cancel">取消</span><span class="ok" data-t="pk-ok">确定</span></div>' +
+    '<div class="wx-picker-b"><div class="wx-picker-hl"></div>' + cols.map(function (c) {
+      var rows = '';
+      for (var k = c.i - 2; k <= c.i + 2; k++) rows += '<div class="' + (k === c.i ? 'on' : '') + '">' + (c.items[k] || '') + '</div>';
+      return '<div class="wx-picker-c">' + rows + '</div>';
+    }).join('') + '</div></div></div>';
+}
+/** 首页状态卡里那一排细竖条（30 根） */
+function e2HomeTicks(pct) {
+  var on = Math.round(30 * pct / 100), t = '';
+  for (var i = 0; i < 30; i++) t += '<div class="tk-i ' + (i < on ? 'on' : '') + '"></div>';
+  return t;
+}
+/** 详情页「总进度」那一排细竖条（34 根，做到哪深到哪） */
+function e2Ticks(ratio) {
+  var on = Math.round(34 * ratio), t = '';
+  for (var i = 0; i < 34; i++) {
+    if (i === on) t += '<div class="eo-th"></div>';
+    t += '<div class="eo-ti ' + (i < on ? 'is-on' : '') + '" style="opacity:' + (i < on ? (1 - (i / Math.max(on, 1)) * 0.55).toFixed(2) : 1) + '"></div>';
+  }
+  return t;
+}
+
+/* =====================================================================
+ * 首页（pages/home + components/home-engineer）
+ * s.ph：next0 刚认领还没预约 / next1 约了今天 14:00 / onsite 在客户现场 / left 已离场（12月8日）
+ *       d2 第二天（12月9日）/ idle22 12月22日手上没有单
+ * s.open：进度那一行点开了；s.dur：在现场多久
+ * ===================================================================== */
+GUIDE.screen('eng2-home', function (s) {
+  var o = E2.o, ph = s.ph || 'next0';
+  var day8 = '12月8日 周二';
+  var V = {
+    next0: { sub: day8, mode: 'next', title: '下一单 · 还没预约', st: 'Accepted', k3: ['预约', '待预约'] },
+    next1: { sub: day8, mode: 'next', title: '下一单 · 今天 14:00', st: 'Accepted', k3: ['预约', '今天 14:00'] },
+    onsite: { sub: day8 + ' · 出差第 1 天', mode: 'working', on: true, title: '你正在客户现场', csub: o.name + ' · 已 ' + (s.dur || '0 分'), st: 'InProgress', k3: ['现场', '今天 13:52 到场'] },
+    left: { sub: day8 + ' · 出差第 1 天', mode: 'working', title: '已离场 · 工单处理中', csub: o.name + ' · ' + E2.dev, st: 'InProgress', k3: ['服务方式', '现场', 1], at: '13:52' },
+    d2: { sub: '12月9日 周三', mode: 'working', title: '已离场 · 工单处理中', csub: o.name + ' · ' + E2.dev, st: 'InProgress', k3: ['服务方式', '现场', 1], at: '12月8日' },
+    idle22: { sub: '12月22日 周二', mode: 'idle' }
+  }[ph];
+  var arrived = V.mode === 'working', pct = arrived ? 68 : 25;
+  var steps = arrived
+    ? [['ok', '已完成：', '认领工单'], ['ok', '已完成：', '到场打卡 ' + (V.at || '13:52')], ['act', '进行中：', '现场处理'], ['nx', '下一步：', '提交完工']]
+    : [['ok', '已完成：', '认领工单'], ['act', '现在要做：', '到场打卡'], ['nx', '下一步：', '现场处理'], ['nx', '之后：', '提交完工']];
+  var card;
+  if (V.mode === 'idle') {
+    card = '<div class="ban"><div class="ht"><div class="ht-t ellipsis">现在没有进行中的工单</div><div class="ht-s">工单大厅有 2 张待认领，可以去认领</div></div>' +
+      '<div class="acts"><div class="btn pri">去认领</div><div class="btn">新建工单</div></div></div>';
+  } else {
+    card = '<div class="ban"><div class="ht" data-t="card"><div class="ht-t ellipsis">' + V.title + '</div><div class="ht-s ellipsis">' + (V.csub || (o.name + ' · ' + o.addr)) + '</div></div>' +
+      '<div class="prow" data-t="prow"><div class="tk">' + e2HomeTicks(pct) + '</div><span class="pct">' + pct + '%</span>' + ico(s.open ? 'up' : 'down', '#6E6E73', 18) + '</div>' +
+      (s.open
+        ? '<div class="stepbox">' + steps.map(function (x, i) {
+          return '<div class="sl ' + x[0] + '">' + (x[0] === 'ok' ? '<div class="sl-ck">' + ico('check', '#FFFFFF', 11) + '</div>' : '<div class="sl-no">' + (i + 1) + '</div>') +
+            '<span class="sl-p">' + x[1] + '</span><span>' + x[2] + '</span></div>';
+        }).join('') + '</div>'
+        : '<div class="curstep">' + (arrived ? '第 3 步 · 现场处理' : '第 2 步 · 现在要做：到场打卡') + '</div>') +
+      '<div class="acts">' + (V.mode === 'next'
+        ? '<div class="btn pri" data-t="checkin">' + ico('camera', '#FFFFFF', 18) + '到场打卡</div><div class="btn">' + ico('location', '#1D1D1F', 17) + '导航</div><div class="btn">' + ico('phone', '#1D1D1F', 17) + '电话</div>'
+        : V.on
+          ? '<div class="btn pri" data-t="checkin">' + ico('camera', '#FFFFFF', 18) + '离场打卡</div><div class="btn" data-t="to-detail">工单详情</div>'
+          : '<div class="btn pri" data-t="checkin">' + ico('camera', '#FFFFFF', 18) + '到场打卡</div><div class="btn" data-t="to-complete">提交完工</div><div class="btn ico" data-t="to-detail">' + ico('more', '#1D1D1F', 18) + '</div>') +
+      '</div></div>' +
+      '<div class="hall-card"><img class="hall-badge" alt="" src="' + ASSET['ui/claim.svg'] + '"><div class="hall-main"><div class="hall-title">大厅有<span class="hall-num">2</span>张单等人认领</div></div>' + ico('right', '#EC772F', 16) + '</div>';
+  }
+  var groups = V.mode === 'idle' ? [['进行中', 0, 1], ['待验收', 1], ['已闭环', 3], ['已退出', 0], ['全部', 4]] : [['进行中', 1, 1], ['待验收', 0], ['已闭环', 0], ['已退出', 0], ['全部', 1]];
+  var list = V.mode === 'idle' ? '<div class="state-box">这一组暂时没有工单</div>'
+    : '<div class="it" data-t="row"><div class="ih"><span class="idc">' + o.no + '</span><span class="ic1 ellipsis">' + o.name + '</span></div>' +
+      '<div class="kv"><span class="kv-k">状态</span>' + e2Tag(V.st) + '</div>' +
+      '<div class="kv"><span class="kv-k">设备</span><span class="kv-v ellipsis">' + E2.dev + ' · ' + o.symptom + '</span></div>' +
+      '<div class="kv"><span class="kv-k">' + V.k3[0] + '</span><span class="' + (V.k3[2] ? 'pchip' : 'kv-v ellipsis') + '">' + V.k3[1] + '</span></div></div>';
+  return '<div class="pg-home"><div class="page tabbar-space">' +
+    '<div class="home-pin"><div style="height:44px"></div><div class="head" style="height:44px;padding-right:97px"><div class="head-user">' +
+    '<div class="head-avatar">' + avatar(ME, 36) + '</div><div class="head-text"><div class="head-name ellipsis">' + ME.name + '</div><div class="head-sub ellipsis">' + V.sub + '</div></div></div></div></div>' +
+    '<div class="cp-home-engineer"><div class="he-pin" style="top:88px"><div class="sheet-top">' + card +
+    '<div class="tabs-scroll"><div class="tabs">' + groups.map(function (g) {
+      return '<div class="tab-i ' + (g[2] ? 'on' : '') + '">' + g[0] + '<span class="tab-n">' + g[1] + '</span></div>';
+    }).join('') + '</div></div>' +
+    '<div class="tools"><div class="inp">' + ico('search', '#8A8A8E', 18) + '<div class="inp-in"><span class="inp-ph">搜索客户、单号、设备</span></div></div>' +
+    '<div class="fbtn">' + ico('sliders', '#1D1D1F', 18) + '筛选</div></div>' +
+    '</div></div><div class="list">' + list + '</div></div>' +
+    '</div></div>' + tabbar('Engineer', 'home');
+});
+
+/* =====================================================================
+ * 工单详情（pages/order-detail，工程师视角）
+ * s.ph：acc0 待启动没预约 / acc1 待启动已预约 / left 处理中已离场（12月8日看）/ d2 处理中（12月9日看）/ sub 待验收（12月9日）
+ * s.tab：info（默认）| punch
+ * s.appt 设置预约面板；s.date / s.time；s.pick = 'date' | 'time'（微信滚轮），s.pv 滚到第几个
+ * s.ws 写今日工作面板；s.wl 今天写的字；s.saved 今天的已经保存；s.open8 把 12月8日 那天点开
+ * ===================================================================== */
+GUIDE.screen('eng2-detail', function (s) {
+  var o = E2.o, ph = s.ph || 'acc0', tab = s.tab || 'info';
+  var acc = ph === 'acc0' || ph === 'acc1', sub = ph === 'sub', day2 = ph === 'd2' || sub;
+  var st = acc ? 'Accepted' : sub ? 'Submitted' : 'InProgress';
+  var d8 = day2 ? '12月8日 ' : '今天 ';
+  var apptText = ph === 'acc0' ? '' : d8 + '14:00';
+
+  /* 顶部：总进度 + 步骤 */
+  var head = { Accepted: ['bl', 'clock', '待启动'], InProgress: ['or', 'flash', '处理中'], Submitted: ['vi', 'eye', '待验收'] }[st];
+  var who = '周明 · 12月8日 09:41 认领';
+  var steps, line, count, ratio;
+  if (acc) {
+    steps = [['done', 'gn', 'orders', '认领', who], ['cur', 'or', 'location', '到场', apptText ? '预约 ' + apptText : '等工程师上门，到场打卡'],
+      ['no', 'gy', 'edit', '处理', '现场维修，离场打卡计工时'], ['no', 'gy', 'check', '完工', '上传照片和签字件，主管验收']];
+    line = apptText ? '预约 ' + apptText : '等工程师上门'; count = '1 / 4'; ratio = 1.5 / 4;
+  } else if (!sub) {
+    steps = [['done', 'gn', 'orders', '认领', who], ['done', 'tl', 'location', '到场', '12月8日 13:52 首次到场'],
+      ['cur', 'or', 'edit', '处理', '现场 3:28 · 当前不在现场'], ['no', 'gy', 'check', '完工', '上传照片和签字件，主管验收']];
+    line = '累计现场 3:28'; count = '2 / 4'; ratio = 2.5 / 4;
+  } else {
+    steps = [['done', 'gn', 'orders', '认领', who], ['done', 'tl', 'location', '到场', '12月8日 13:52 首次到场'],
+      ['done', 'gn', 'edit', '处理', '现场共 3:28'], ['cur', 'or', 'check', '完工', '已提交完工，等主管验收']];
+    line = '已提交完工，等主管验收'; count = '3 / 4'; ratio = 3.5 / 4;
+  }
+  var top = '<div class="eh"><div class="eh-nm">' + o.name + '</div><div class="eh-tg">' + urgency('Urgent', true) +
+    '<span class="eh-chip is-bl">现场</span><span class="eh-chip">' + E2.dev + '</span></div>' +
+    '<div class="eh-ad">' + ico('location', '#8A8A8E', 15) + '<span class="flex1">' + o.addr + '</span></div></div>' +
+    '<div class="eo" data-t="prog"><div class="eo-h"><div class="eo-ck is-' + head[0] + '">' + ico(head[1], '#FFFFFF', 15) + '</div>' +
+    '<span class="eo-t">总进度 · <span class="eo-tb">' + head[2] + '</span></span><div class="eo-go">' + ico('up', '#3A3A3C', 16) + '</div></div>' +
+    '<div class="eo-tk">' + e2Ticks(ratio) + '</div><div class="eo-ft"><span class="flex1 ellipsis">' + line + '</span><span class="eo-n">' + count + '</span></div></div>' +
+    '<div class="es-sec">处理步骤</div>' + steps.map(function (x, i) {
+      return '<div class="es is-' + x[0] + '"><div class="es-l"><div class="es-c">' +
+        (x[0] === 'done' ? '<div class="es-u">' + ico('check', '#FFFFFF', 11) + '</div>' : x[0] === 'cur' ? ico('flash', '#FFFFFF', 14) : '<div class="es-u"></div>') +
+        '</div>' + (i < 3 ? '<div class="es-ln"></div>' : '') + '</div>' +
+        '<div class="es-cd"><div class="es-rg is-' + x[1] + '"><div class="es-rg-in">' + ico(x[2], '#FFFFFF', 14) + '</div></div>' +
+        '<div class="es-g"><div class="es-a">' + x[3] + '</div><div class="es-b">' + x[4] + '</div></div></div></div>';
+    }).join('') +
+    '<div class="od-head od-head-slim"><div class="od-grid">' +
+    '<div class="od-cell"><div class="od-cell-label">维修类型</div><div class="od-cell-text">现场</div></div>' +
+    '<div class="od-cell"><div class="od-cell-label">产品阶段</div><div class="od-cell-text">老产品</div></div>' +
+    '<div class="od-cell"><div class="od-cell-label">销售</div><div class="row od-creator">' + avatar(E2.creator, 22) + '<span class="od-creator-name ellipsis">陈静</span></div></div>' +
+    '</div></div>' +
+    /* 收费确认：认领后已经判断过「不收费」 */
+    '<div class="od-charge "><div class="row-between"><span class="od-charge-title">收费确认</span><span class="od-charge-pill gray">不收费</span></div>' +
+    '<div class="od-charge-steps"><div class="od-charge-step"><div class="od-cmk done">' + ico('check', '#FFFFFF', 12) + '</div><div class="flex1">' +
+    '<div class="od-charge-step-title">定为不收费</div><div class="od-charge-step-sub ">周明 · ' + d8 + '09:42 · 保修期内</div></div></div></div>' +
+    (sub ? '' : '<div class="od-charge-btn minor ">改为收费</div>') + '</div>' +
+    '<div class="od-tabs">' + [['info', '信息'], ['punch', '打卡记录'], ['files', '附件资料']].map(function (t) {
+      return '<div class="od-tab ' + (tab === t[0] ? 'on' : '') + '" data-t="tab-' + t[0] + '">' + t[1] + '</div>';
+    }).join('') + '</div>';
+
+  /* 每日工作（工程师在「信息」里） */
+  var days = [];
+  if (day2 && (s.saved || sub)) days.push(['12月9日 周三', s.wl || E2.work9]);
+  if (!acc) days.push(['12月8日 周二', E2.work8]);
+  var myToday = ph === 'left' || (ph === 'd2' && s.saved);
+  var work = '<div class="od-card od-work" data-t="work"><div class="row-between"><span class="od-h3">每日工作</span>' +
+    (sub ? '' : '<span class="od-link" data-t="work-link">' + (myToday ? '修改今日工作' : '写今日工作') + '</span>') + '</div>' +
+    (days.length ? '' : '<div class="od-work-empty">还没有记录。上门的在打离场卡时写，其他情况点右上角写。</div>') +
+    days.map(function (d, i) {
+      var open = i === 0 || (s.open8 && d[0].indexOf('8日') > 0);
+      return '<div class="wkd ' + (i === 0 ? 'is-first' : '') + '" data-t="wkd-' + i + '"><div class="wkd-h"><span class="wkd-date">' + d[0] + '</span>' +
+        (i === 0 ? '<span class="wkd-new">最新</span>' : '') + '<span class="wkd-who">周明</span><div class="wkd-arrow">' + ico(open ? 'up' : 'down', '#AEAEB2', 16) + '</div></div>' +
+        (open ? '<div class="wkd-p">' + h(d[1]) + '</div>' : '<div class="wkd-pre">' + h(d[1]) + '</div>') + '</div>';
+    }).join('') + '</div>';
+
+  var kv = function (rows) {
+    return rows.map(function (r, i) {
+      return '<div class="od-kv ' + (i === 0 ? 'first' : '') + '"><span class="od-kv-label">' + r[0] + '</span><span class="od-kv-value"' + (r[2] ? ' style="color: ' + r[2] + '; font-weight: 600;"' : '') + '>' + r[1] + '</span></div>';
+    }).join('');
+  };
+  var main = '';
+  if (tab === 'info') {
+    main = work +
+      '<div class="od-card"><div class="od-h3">故障情况</div><div class="od-quote">“' + o.symptom + '”</div>' +
+      '<div class="od-kv"><span class="od-kv-label">发生时间</span><span class="od-kv-value">12月7日下午</span></div>' +
+      '<div class="od-kv"><span class="od-kv-label">客户已尝试</span><span class="od-kv-value">断电重启两次，故障依旧</span></div></div>' +
+      '<div class="od-card mt-card"><div class="od-h3">客户</div><div class="od-contact row"><div class="flex1"><div class="od-contact-name">' + E2.contact + '</div>' +
+      '<div class="od-contact-phone num-font">' + E2.phone + '</div></div><div class="od-circle">' + ico('phone', '#1D1D1F', 20) + '</div></div>' +
+      '<div class="od-addr row"><div class="flex1 od-addr-text">' + o.addr + '</div><div class="od-circle">' + ico('location', '#1D1D1F', 20) + '</div></div></div>' +
+      '<div class="od-card mt-card"><div class="row-between od-h3"><span>设备资料</span><span class="od-link">修改 SAT</span></div>' +
+      '<div class="od-kv first"><span class="od-kv-label">项目编号</span><span class="od-kv-value">HT-2025-0312</span></div>' +
+      '<div class="od-dev-title">设备 1</div>' +
+      '<div class="od-kv od-dev-kv "><span class="od-kv-label">名称</span><span class="od-kv-value">高压反应釜</span></div>' +
+      '<div class="od-kv od-dev-kv "><span class="od-kv-label">编号</span><span class="od-kv-value">HTR500-250318</span></div>' +
+      '<div class="od-kv od-dev-kv last"><span class="od-kv-label">型号</span><span class="od-kv-value">HTR-500</span></div>' +
+      '<div class="od-kv"><span class="od-kv-label">是否已完成 SAT</span><span class="od-kv-value">已完成</span></div>' +
+      '<div class="od-kv"><span class="od-kv-label">SAT 完成时间</span><span class="od-kv-value num-font">2025-06-20</span></div></div>' +
+      '<div class="od-card mt-card"><div class="row-between od-h3"><span>处理人员</span>' + (sub ? '' : '<span class="od-link">申请协助人</span>') + '</div>' +
+      '<div class="od-person first">' + avatar(ME, 32) + '<div class="flex1 row od-person-main"><span class="od-person-name ellipsis">周明</span><span class="tag tag-sm od-role lead">负责人</span></div>' +
+      '<span class="od-person-hours num-font">' + (acc ? '0:00' : '3:28') + '</span></div></div>' +
+      (sub ? '<div class="od-card mt-card" data-t="done-card"><div class="od-h3">完工信息</div>' +
+        kv([['故障原因', E2.cause], ['解决措施', E2.solution], ['更换备件', E2.parts], ['运行状况', '正常', '#2F7A4B'], ['提交时间', '今天 10:26']]) + '</div>' : '') +
+      '<div class="od-card mt-card"><div class="od-h3">工单信息</div>' +
+      kv([['工单来源', '销售转报'], ['问题类型', '设备故障'], ['维修类型', '现场'], ['紧急程度', '紧急']].concat(apptText ? [['预约时间', apptText]] : []).concat([['建单时间', d8 + '09:29 · 陈静']])) + '</div>';
+  } else {
+    /* 打卡记录：登记表提醒卡 + 现在 / 累计 / 次数 + 每天一张卡 */
+    main = '<div class="fo warn"><div class="fo-row"><div class="fo-mk warn">!</div><span class="fo-t">现场维修登记表（签字版）</span><span class="fo-r">未上传</span></div>' +
+      '<div class="fo-tip">客户签字后拍照上传；提交完工前必须有</div><div class="fo-btn">' + ico('camera', '#3D56C4', 17) + '上传登记表</div></div>' +
+      '<div class="od-card od-psum" data-t="psum"><div class="od-kv first"><span class="od-kv-label">现在</span><div class="od-psum-now">' + e2Tag(st, true) + '<span>' + (acc ? '还没到场' : '不在现场') + '</span></div></div>' +
+      '<div class="od-kv"><span class="od-kv-label">累计现场工时</span><span class="od-kv-value">' + (acc ? '0 分' : '3 小时 28 分') + '</span></div>' +
+      '<div class="od-kv"><span class="od-kv-label">到场次数</span><span class="od-kv-value">' + (acc ? '0 次' : '1 次') + '</span></div></div>' +
+      (acc
+        ? '<div><div class="cp-empty"><div class="empty "><div class="empty-text">暂无打卡记录</div><div class="empty-desc">到达客户现场后点「打卡」拍照打卡</div><div class="empty-slot"></div></div></div></div>'
+        : '<div class="od-card od-day mt-card" data-t="day"><div class="od-day-head"><div class="flex1"><div class="od-day-title">12月8日 周二</div>' +
+          '<div class="od-day-sub num-font ">到场 13:52 · 离场 17:20</div></div><span class="od-day-dur num-font">3:28</span>' +
+          '<div class="od-day-arrow open">' + ico('down', '#AEAEB2', 16) + '</div></div><div class="od-day-body">' +
+          '<div class="od-entry"><div class="od-rail"><div class="od-entry-dot "></div><div class="od-entry-line"></div></div>' +
+          '<div class="od-entry-body"><div class="od-entry-kind">到场 <span class="od-entry-time num-font ">13:52</span></div><div class="od-entry-note ">距客户 86 m · 在范围内</div></div>' +
+          '<div class="od-entry-side">' + e2Photo('od-thumb', '到场<br>照片') + '</div></div>' +
+          '<div class="od-entry"><div class="od-rail"><div class="od-entry-dot "></div></div>' +
+          '<div class="od-entry-body"><div class="od-entry-kind">离场 <span class="od-entry-time num-font ">17:20</span></div><div class="od-entry-note ">距客户 92 m · 在范围内</div></div>' +
+          '<div class="od-entry-side"><span class="od-entry-dur num-font ">3:28</span>' + e2Photo('od-thumb', '离场<br>照片') + '</div></div>' +
+          '</div></div>');
+  }
+
+  /* 底部操作：最多 3 个，多出来的收进「更多」 */
+  var btns = acc ? [['more', '更多', 'secondary', ''], ['appoint', '设置预约', 'secondary', ''], ['checkin', '打卡', 'primary', 'wide']]
+    : sub ? [] : [['more', '更多', 'secondary', ''], ['checkin', '打卡', 'secondary', ''], ['complete', '提交完工', 'primary', 'wide']];
+  var foot = btns.length ? '<div class="footer-bar od-footer">' + btns.map(function (b) {
+    return '<div class="od-btn ' + b[2] + ' ' + b[3] + ' " data-t="btn-' + b[0] + '"><span>' + b[1] + '</span></div>';
+  }).join('') + '</div>' : '';
+
+  /* 设置预约 */
+  var appt = '';
+  if (s.appt) {
+    appt = '<div class="mask"></div><div class="sheet od-appt"><div class="sheet-handle"></div>' +
+      '<div class="row-between od-appt-head"><span class="od-appt-title">设置预约</span><span class="muted od-appt-cancel">取消</span></div>' +
+      '<div class="od-appt-sub muted">与客户约定的上门 / 处理时间</div>' +
+      '<div><div class="form-item" data-t="appt-date"><span class="form-label">日期</span><span class="form-input num-font">' + (s.date || '请选择') + '</span>' + ico('right', '#AEAEB2', 18) + '</div></div>' +
+      '<div><div class="form-item" data-t="appt-time"><span class="form-label">时间</span><span class="form-input num-font">' + (s.time || '请选择') + '</span>' + ico('right', '#AEAEB2', 18) + '</div></div>' +
+      '<div class="btn-primary od-appt-btn " data-t="appt-ok">确定</div></div>';
+    if (s.pick === 'date') {
+      appt += e2Picker([{ items: ['2026年', '2027年'], i: 0 }, { items: ['12月'], i: 0 }, { items: ['8日', '9日', '10日', '11日', '12日'], i: s.pv ? 0 : 1 }]);
+    } else if (s.pick === 'time') {
+      var hh = []; for (var k = 0; k < 24; k++) hh.push((k < 10 ? '0' : '') + k);
+      appt += e2Picker([{ items: hh, i: s.pv ? 14 : 10 }, { items: ['00', '01', '02', '03'], i: 0 }]);
+    }
+  }
+  /* 写今日工作 */
+  var ws = s.ws ? '<div class="mask"></div><div class="sheet od-appt"><div class="sheet-handle"></div>' +
+    '<div class="row-between od-appt-head"><span class="od-appt-title">今天的工作内容</span><span class="muted od-appt-cancel" data-t="ws-cancel">取消</span></div>' +
+    '<div class="od-appt-sub muted">写今天在这张单上做了什么。每个人写自己的，当天可以再改，过了当天不能改。</div>' +
+    '<div class="od-close-note od-work-input" data-t="wl">' + e2Val(s, 'wl', '如：更换加热管，测试升温正常；明天复查密封') + '</div>' +
+    '<div class="btn-primary od-appt-btn " data-t="ws-ok">保存</div></div>' : '';
+
+  return '<div class="pg-order-detail">' + navBar(o.no, true) + '<div class="page od">' + top +
+    '<div class="od-main">' + main + '</div>' + (btns.length ? '<div class="footer-space"></div>' : '<div class="safe-bottom"></div>') + '</div>' +
+    foot + appt + ws + '</div>' + e2Toast(s.toast);
+});
+
+/* =====================================================================
+ * 拍照打卡（pages/checkin）：全屏黑色，上面取景框带水印，下面白色面板
+ * s.kind：Arrive | Leave；s.work：已经写好的今天的工作；s.sheet：写工作的面板开着；s.wk：面板里正在写的字
+ * ===================================================================== */
+GUIDE.screen('eng2-checkin', function (s) {
+  var o = E2.o, leave = s.kind === 'Leave', label = leave ? '离场' : '到场', time = leave ? '17:20' : '13:52';
+  var work = s.work || '';
+  var wk = '';
+  if (leave) {
+    wk = !work
+      ? '<div class="ck-wk warn"><div class="ck-wk-row"><div class="ck-wk-mk warn">!</div><span class="ck-wk-t">今天的工作内容</span><span class="ck-wk-r">必填，还没写</span></div>' +
+        '<div class="ck-wk-tip">写完才能打离场卡。</div><div class="ck-wk-btn" data-t="write">' + ico('edit', '#3D56C4', 16) + '写今天的工作</div></div>'
+      : '<div class="ck-wk"><div class="ck-wk-row"><div class="ck-wk-mk ok">' + ico('check', '#FFFFFF', 12) + '</div><span class="ck-wk-t">今天的工作内容</span><span class="ck-wk-edit">修改</span></div>' +
+        '<div class="ck-wk-text ellipsis2">' + h(work) + '</div></div>';
+  }
+  var sheet = s.sheet ? '<div class="mask"></div><div class="sheet ck-sheet"><div class="sheet-handle"></div>' +
+    '<div class="ck-sheet-head"><span class="ck-sheet-title">今天的工作内容</span><span class="ck-sheet-cancel">取消</span></div>' +
+    '<div class="ck-sheet-sub">写今天在这张单上做了什么。每个人写自己的，当天可以再改。</div>' +
+    '<div class="ck-sheet-input" data-t="wk">' + e2Val(s, 'wk', '如：更换加热管，测试升温正常；明天复查密封') + '</div>' +
+    '<div class="btn-primary ck-sheet-btn" data-t="wk-ok">确定</div></div>' : '';
+  return '<div class="wx-status" style="color:#FFFFFF"><span>9:41</span><span></span></div>' +
+    '<div class="pg-checkin"><div class="ck">' +
+    /* <nav-bar background="#000000" color="#FFFFFF" fixed="{{false}}" /> */
+    '<div class="cp-nav-bar"><div class="nav " style="padding-top:44px;background:#000000;color:#FFFFFF"><div class="nav-bar" style="height:44px">' +
+    '<div class="nav-side nav-left" style="width:97px"><div class="nav-back" data-t="back"><img class="nav-back-icon" alt="" src="' + mpIcon('back', '#FFFFFF') + '"></div></div>' +
+    '<div class="nav-title"><span class="ellipsis">' + label + '打卡</span></div><div class="nav-side nav-right" style="width:97px"></div></div></div></div>' +
+    '<div class="ck-view">' +
+    '<div class="ck-camera" style="background:linear-gradient(160deg,#4B5563,#1F2937 70%);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.32);font-size:13px">相机画面（客户现场）</div>' +
+    '<div class="ck-grid ck-grid-v1"></div><div class="ck-grid ck-grid-v2"></div><div class="ck-grid ck-grid-h1"></div><div class="ck-grid ck-grid-h2"></div>' +
+    '<div class="ck-dist " data-t="dist"><div class="ck-dist-dot" style="background: #34C77B;"></div><span>距客户 ' + (leave ? '92' : '86') + ' m · 在范围内</span></div>' +
+    '<div class="ck-wm" data-t="wm"><div class="ck-wm-head"><span class="ck-wm-tag">' + label + '</span><span class="ck-wm-time">' + time + '</span></div>' +
+    '<div class="ck-wm-line ck-wm-date">2026.12.08 周二</div><div class="ck-wm-line">' + o.addr + '</div>' +
+    '<div class="ck-wm-sub">' + E2.coords + '</div><div class="ck-wm-sub">周明 · ' + o.no + '</div></div></div>' +
+    '<div class="ck-panel"><div class="ck-kind"><span class="ck-kind-tag">' + label + '打卡</span><span class="ck-kind-name ellipsis">' + o.name + '</span><span class="ck-kind-auto">系统自动判断</span></div>' +
+    '<div class="ck-hint ">' + (leave ? '上次 13:52 到场，本次离场后计入 3:28' : '到场后开始计时，离开现场时再打离场卡') + '</div>' + wk +
+    '<div class="ck-ctrl"><div class="ck-sq ">' + ico('flash', '#1D1D1F', 20) + '</div>' +
+    '<div class="ck-shutter ' + (leave && !work ? 'disabled' : '') + '" data-t="shutter">' + ico('camera', '#FFFFFF', 28) + '</div>' +
+    '<div class="ck-sq">' + ico('switch', '#1D1D1F', 20) + '</div></div>' +
+    '<div class="ck-foot">只能现场拍 · 时间以服务器为准</div></div>' + sheet + '</div></div>' + e2Toast(s.toast);
+});
+
+/* =====================================================================
+ * 提交完工（pages/complete，上门的单）
+ * s.fc 故障原因 / s.so 解决措施 / s.pa 更换备件；s.run：Normal | Observe | NotRecovered
+ * s.b / s.a / s.f：维修前 / 维修后 / 登记表 的照片（'' 没有，'up' 上传中，'done' 传好了）
+ * s.as 微信的「拍摄 / 从相册选择」；s.modal 确认框
+ * ===================================================================== */
+GUIDE.screen('eng2-complete', function (s) {
+  var o = E2.o;
+  var miss = [];
+  if (!s.fc) miss.push('故障原因');
+  if (!s.so) miss.push('解决措施');
+  if (!s.run) miss.push('设备运行状况');
+  if (!s.b) miss.push('维修前照片');
+  if (!s.a) miss.push('维修后照片');
+  if (!s.f) miss.push('现场维修登记表');
+  var ready = !miss.length;
+  var grid = function (key, label, form) {
+    var v = s[key];
+    return '<div class="cp-grid">' + (v ? '<div class="cp-thumb">' + e2Photo('cp-thumb-img', label) +
+      (v === 'up' ? '<div class="cp-thumb-mask">上传中</div>' : '<div class="cp-thumb-ok">' + ico('check', '#FFFFFF', 11) + '</div>') +
+      '<div class="cp-thumb-del">' + ico('close', '#FFFFFF', 10) + '</div></div>' : '') +
+      '<div class="cp-add ' + (form ? 'w' : '') + '" data-t="add-' + key + '">' + ico('camera', '#1D1D1F', 22) + '<span>添加照片</span></div></div>';
+  };
+  var sec = function (key, title, tip, label) {
+    return '<div class="cp-l"><div>' + title + '<span class="cp-req">*</span></div><span class="cp-l-r">' + (s[key] ? '1 张' : tip) + '</span></div><div class="">' + grid(key, label) + '</div>';
+  };
+  var runs = [['Normal', '正常', '设备恢复运行'], ['Observe', '待观察', '已处理，要客户再运行几天确认'], ['NotRecovered', '未恢复', '这次没修好，要再安排']];
+  return '<div class="pg-complete">' + navBar('提交完工', true) + '<div class="page cp">' +
+    '<div class="cp-head"><div class="cp-tile">' + ico('orders', '#1D1D1F', 19) + '</div><div class="flex1 cp-head-main"><div class="cp-head-t ellipsis">' + o.name + '</div>' +
+    '<div class="cp-head-s ellipsis">' + o.no + '<span> · ' + E2.dev + '</span></div></div><span class="cp-kind">上门</span></div>' +
+    '<div class="cp-l"><div>现场确认的故障原因<span class="cp-req">*</span></div></div>' +
+    '<div class="cp-ta" data-t="fc">' + e2Val(s, 'fc', '如：加热棒接线端子氧化，接触不良', 'cp-ph') + '</div>' +
+    '<div class="cp-l"><div>解决措施<span class="cp-req">*</span></div></div>' +
+    '<div class="cp-ta" data-t="so">' + e2Val(s, 'so', '处理过程与验证结果', 'cp-ph') + '</div>' +
+    '<div class="cp-l"><div>更换备件</div><span class="cp-l-r">选填</span></div>' +
+    '<div class="cp-i" data-t="pa" style="display:flex;align-items:center">' + e2Val(s, 'pa', '没有可不填，如：接线端子 ×2', 'cp-ph') + '</div>' +
+    '<div class="cp-l"><div>设备运行状况<span class="cp-req">*</span></div></div><div>' + runs.map(function (r) {
+      var on = s.run === r[0] ? 'on' : '';
+      return '<div class="cp-rc ' + on + '" data-t="run-' + r[0] + '"><div class="cp-ro ' + on + '"></div><div class="flex1"><div class="cp-rc-t">' + r[1] + '</div><div class="cp-rc-s">' + r[2] + '</div></div></div>';
+    }).join('') + '</div>' +
+    sec('b', '维修前照片', '动手前先拍设备原始状态', '维修前') +
+    sec('a', '维修后照片', '处理完成后的状态', '维修后') +
+    '<div class="cp-fo ' + (s.f ? 'ok' : 'warn') + '" data-t="form"><div class="cp-fo-row">' +
+    (s.f ? '<div class="cp-fo-mk ok">' + ico('check', '#FFFFFF', 12) + '</div>' : '<div class="cp-fo-mk warn">!</div>') +
+    '<span class="cp-fo-t">现场维修登记表（客户签字版）</span><span class="cp-fo-r">' + (s.f ? '1 张' : '未上传') + '</span></div>' +
+    '<div class="cp-fo-tip">拍下客户签字的登记表</div>' + grid('f', '登记表<br>签字页', true) + '</div>' +
+    '<div class="cp-space"></div>' +
+    '<div class="cp-foot"><div class="cp-hint" data-t="hint">' + (ready ? '提交后工单进入「待验收」，售后主管确认后闭环。' : '还差：' + miss.join('、')) + '</div>' +
+    '<div class="cp-btn ' + (ready ? '' : 'off') + '" data-t="submit">提交完工</div></div>' +
+    '</div></div>' +
+    (s.as ? WX.actionSheet(['拍摄', '从相册选择']) : '') +
+    (s.modal ? WX.modal('确认提交完工？', '提交后工单进入「待验收」，主管确认后闭环', '提交') : '') + e2Toast(s.toast);
+});
+
+/* =====================================================================
+ * 工时（pages/hours，工程师）：12月22日 回头看这个月
+ * s.m：12（默认）| 11；s.sel：选中的日期（默认今天 2026-12-22；11 月没有记录，不选）
+ * ===================================================================== */
+var E2_HOURS = {
+  '2026-12-08': { min: 208, rows: [['SH-20261208-003', '苏州启衡生物科技有限公司', '13:52 – 17:20', '3 小时 28 分']] },
+  '2026-12-10': { min: 445, rows: [['SH-20261210-002', '南京衡远检测中心', '09:10 – 12:00', '2 小时 50 分'], ['SH-20261210-002', '南京衡远检测中心', '13:10 – 17:45', '4 小时 35 分']] },
+  '2026-12-11': { min: 380, dot: 1, rows: [['SH-20261210-002', '南京衡远检测中心', '08:50 – 15:10', '6 小时 20 分', '离场时间由主管补录 · 原因：手机没电，电话确认 15:10 离场', 'amber']] },
+  '2026-12-15': { min: 0, miss: 1, rows: [['SH-20261214-001', '无锡瑞柏化工有限公司', '09:05 – 缺卡', '—', '没有离场卡，这一段不计工时，请联系主管补录', 'red']] },
+  '2026-12-16': { min: 285, rows: [['SH-20261214-001', '无锡瑞柏化工有限公司', '09:20 – 14:05', '4 小时 45 分']] },
+  '2026-12-18': { min: 150, rows: [['SH-20261217-004', '常州铭川新能源有限公司', '13:30 – 16:00', '2 小时 30 分', '', '', 1]] }
+};
+GUIDE.screen('eng2-hours', function (s) {
+  var nov = String(s.m) === '11', today = '2026-12-22';
+  var prefix = nov ? '2026-11-' : '2026-12-', n = nov ? 30 : 31, lead = nov ? 6 : 1; // 11月1日 周日，12月1日 周二（周一是第一列）
+  var sel = nov ? '' : (s.sel || today);
+  var dur = function (m) { return (Math.floor(m / 60) ? Math.floor(m / 60) + ' 小时 ' : '') + (m % 60) + ' 分'; };
+  var cells = '';
+  for (var b = 0; b < lead; b++) cells += '<div class="cal-o"></div>';
+  for (var d = 1; d <= n; d++) {
+    var ds = prefix + (d < 10 ? '0' : '') + d, x = E2_HOURS[ds] || {}, m = x.min || 0;
+    cells += '<div class="cal-o"><div class="cal-c ' + (m <= 0 ? '' : m < 240 ? 'l1' : m < 360 ? 'l2' : 'l3') + ' ' + (ds > today ? 'f' : '') + ' ' + (sel === ds ? 'sel' : '') + '" data-t="d-' + d + '">' +
+      '<span class="cal-d">' + d + '</span><span class="cal-h">' + (m > 0 ? Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + (m % 60) : '') + '</span>' +
+      (x.miss ? '<div class="cal-dot red-dot"></div>' : x.dot ? '<div class="cal-dot"></div>' : '') + '</div></div>';
+  }
+  var detail = '';
+  if (sel) {
+    var day = E2_HOURS[sel], dd = Number(sel.slice(8)), wk = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'][(dd - 1 + lead) % 7];
+    detail = '<div class="list" data-t="detail"><div class="dh"><span>12 月 ' + dd + ' 日 ' + wk + '</span><span>' + (day ? dur(day.min) : '') + '</span></div>' +
+      (day ? '' : '<div class="d-empty">' + (sel > today ? '这一天还没到' : '这一天没有到场记录') + '</div>') +
+      (day ? day.rows.map(function (r) {
+        return '<div class="dr"><div class="kv"><span class="kv-k">工单</span><div class="kv-r"><span class="idc">' + r[0] + '</span><span class="kv-v ellipsis">' + r[1] + '</span>' + (r[6] ? '<span class="pchip">协助</span>' : '') + '</div></div>' +
+          '<div class="kv"><span class="kv-k">到场 – 离场</span><span class="kv-v">' + r[2] + '</span></div>' +
+          '<div class="kv"><span class="kv-k">工时</span><span class="kv-v">' + r[3] + '</span></div>' +
+          (r[4] ? '<div class="d-note ' + r[5] + '">' + r[4] + '</div>' : '') + '</div>';
+      }).join('') : '') +
+      '<div class="tip">漏打卡或打卡有误，请联系主管在后台补录，补录的日子有一个橙色小点。页面显示到分钟；导出时按小时保留 1 位小数。</div></div>';
+  }
+  return '<div class="pg-hours"><div class="page hours tabbar-space"><div style="height:44px"></div>' +
+    '<div class="head" style="height:44px"><div><div class="head-title">工时</div><div class="head-sub">只算到场到离场之间的时间</div></div></div>' +
+    '<div class="sheet-body"><div class="mh"><div class="flex1"><div class="mh-l">本月现场工时</div>' +
+    '<div class="num" data-t="total"><span>' + (nov ? 0 : 24) + '</span><span class="num-u">小时</span><span>' + (nov ? 0 : 28) + '</span><span class="num-u">分</span></div></div>' +
+    '<div class="nav"><div class="nav-b" data-t="prev">' + ico('back', '#1D1D1F', 16) + '</div><span class="nav-t">2026 年 ' + (nov ? 11 : 12) + ' 月</span>' +
+    '<div class="nav-b" data-t="next">' + ico('right', nov ? '#1D1D1F' : '#B4B4B9', 16) + '</div></div></div>' +
+    '<div class="cal-w">' + ['一', '二', '三', '四', '五', '六', '日'].map(function (w) { return '<span class="cal-wd">' + w + '</span>'; }).join('') + '</div>' +
+    '<div class="cal-g">' + cells + '</div>' +
+    '<div class="legend" data-t="legend"><span>出差 ' + (nov ? 0 : 6) + ' 天 · ' + (nov ? 0 : 4) + ' 张工单</span>' +
+    '<div class="legend-r"><span>工时少</span><div class="lg l1"></div><div class="lg l2"></div><div class="lg l3"></div><span>多</span></div></div></div>' +
+    detail + '</div></div>' + tabbar('Engineer', 'hours');
+});
+
+/* 售后工程师 · 画面（三）：自己新建工单、申请协助人 / 暂停 / 转交、收费确认、返厂维修。画面名前缀 eng3-。
+ * 全部包在一个函数里，免得和别的 screens 文件里的名字撞。演示里的人名、客户、单号都是编的。 */
+(function () {
+  var ME3 = { name: '周明' };
+  var SALES = [{ id: 1, name: '林晓', pos: '销售' }, { id: 2, name: '何川', pos: '销售' }, { id: 3, name: '孟洁', pos: '销售主管' }];
+  var ENGS = [
+    { id: 1, name: '周明', load: '处理中 1 单 · 常州市' },
+    { id: 2, name: '吴航', load: '待启动 1 单 · 今日未出差' },
+    { id: 3, name: '郑凯', load: '处理中 1 单、待验收 1 单 · 苏州市' },
+    { id: 4, name: '孙立', load: '今日空闲 · 今日未出差' }
+  ];
+
+  /* ---------- 小工具 ---------- */
+  function caret(s, key) {
+    return s.focus === key ? '<span style="display:inline-block;width:2px;height:1.15em;margin-left:1px;background:#5B77F0;vertical-align:-3px"></span>' : '';
+  }
+  /** <input>：单行，文字竖直居中 */
+  function inp(cls, key, s, ph, phCls, extra) {
+    var v = s[key];
+    return '<div class="' + cls + '" data-t="' + key + '" style="display:flex;align-items:center;white-space:nowrap;overflow:hidden;' + (extra || '') + '">' +
+      (v ? '<span>' + h(v) + '</span>' : (s.focus === key ? '' : '<span class="' + phCls + '">' + ph + '</span>')) + caret(s, key) + '</div>';
+  }
+  /** <textarea> */
+  function area(cls, key, s, ph, phCls) {
+    var v = s[key];
+    return '<div class="' + cls + '" data-t="' + key + '">' + (v ? h(v) : (s.focus === key ? '' : '<span class="' + phCls + '">' + ph + '</span>')) + caret(s, key) + '</div>';
+  }
+  /** s.toast = 'loading:提交中' | 'ok:已提交申请' | 'none:一行字' */
+  function toast(s) {
+    if (!s.toast) return '';
+    var i = s.toast.indexOf(':');
+    return WX.toast(s.toast.slice(0, i), s.toast.slice(i + 1));
+  }
+  /** 照片占位（不用真照片） */
+  function photo(cls, text) {
+    return '<div class="' + cls + '" style="background:#C9CED6;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;line-height:15px;color:#4A4F57">' + text + '</div>';
+  }
+
+  /* =====================================================================
+   * 一、新建工单（pages/order-new）
+   * ===================================================================== */
+  function opts(name, labels, on) {
+    return '<div class="on-opts" style="grid-template-columns: repeat(' + labels.length + ', minmax(0, 1fr));">' + labels.map(function (t, i) {
+      return '<div class="on-o ' + (on === i ? 'on' : '') + '" data-t="' + name + '-' + i + '"><span>' + t + '</span>' +
+        (on === i ? '<div class="on-ck">' + ico('check', '#FFFFFF', 10) + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  function grp(label, req, right, body, id) {
+    return '<div class="on-g"' + (id ? ' data-t="g-' + id + '"' : '') + '><div class="on-l"><div>' + label + (req ? '<span class="on-req">*</span>' : '') + '</div>' +
+      (right ? '<span class="on-l-r">' + right + '</span>' : '') + '</div>' + body + '</div>';
+  }
+  function sec(t, id) { return '<div class="on-sec"' + (id ? ' data-t="' + id + '"' : '') + '><div class="on-bar"></div>' + t + '</div>'; }
+
+  /** 选一位销售的底部面板（components/sales-sheet） */
+  function salesSheet(current) {
+    return '<div class="cp-sales-sheet"><div class="mask"></div><div class="sheet ssh"><div class="sheet-handle"></div>' +
+      '<div class="ssh-h"><div class="flex1"><div class="ssh-t">分享给哪位销售</div><div class="ssh-s">分享后，这位销售能看到这张工单的详情和进度</div></div>' +
+      '<div class="ssh-x" data-t="sales-close">' + ico('close', '#8A8A8E', 18) + '</div></div>' +
+      '<div class="ssh-list" style="overflow-y:auto">' + SALES.map(function (u) {
+        var on = current === u.id;
+        return '<div class="ssh-r ' + (on ? 'is-on' : '') + '" data-t="sales-' + u.id + '">' + avatar(u, 38) +
+          '<div class="flex1"><div class="ssh-n">' + u.name + '</div><div class="ssh-p">' + u.pos + '</div></div>' +
+          (on ? '<div class="ssh-ck">' + ico('check', '#FFFFFF', 12) + '</div>' : '<div class="ssh-ring"></div>') + '</div>';
+      }).join('') + '</div>' +
+      (current ? '<div class="ssh-clear">不分享</div>' : '') + '</div></div>';
+  }
+
+  var MEDIA_HINT = '文件需从微信聊天中选择：先把文件发到「文件传输助手」，再点「+」选「从微信聊天选择文件」。支持 Word / Excel / PPT / PDF / TXT / CSV，单个不超过 100MB；照片按原图上传。';
+
+  GUIDE.screen('eng3-new', function (s) {
+    var install = s.kind === 'Install';
+    var urg = s.urg === undefined ? 1 : s.urg;
+    var sat = s.sat;   // 'yes' | 'no' | 没选
+    // 底部「还差：…」，和页面 calcHint 一个算法
+    var miss = [];
+    if (!s.customerName) miss.push('客户单位');
+    if (!s.contactName) miss.push('联系人');
+    if (!s.contactPhone) miss.push('联系电话');
+    if (!s.addr) miss.push('客户地址');
+    if (!s.projectNo) miss.push('项目编号');
+    if (!sat) miss.push('是否已完成 SAT');
+    if (!install) {
+      if (!(s.faultDate && s.period)) miss.push('发生时间');
+      if (!s.symptom) miss.push('故障现象');
+      if (!s.customerTried) miss.push('客户已尝试的操作');
+      if (!s.siteEnvironment) miss.push('现场环境条件');
+    }
+    var hint = miss.length ? '还差：' + miss.slice(0, 3).join('、') + (miss.length > 3 ? ' 等 ' + miss.length + ' 项' : '') : '';
+    var satLabel = sat === 'yes' ? 'SAT 完成时间' : sat === 'no' ? '发货时间' : 'SAT 完成时间 / 发货时间';
+
+    var page = '<div class="on-kind"><div class="on-kind-i ' + (install ? '' : 'on') + '" data-t="kind-Repair">维修工单</div>' +
+      '<div class="on-kind-i ' + (install ? 'on' : '') + '" data-t="kind-Install">安装调试</div></div>' +
+      (install
+        ? '<div class="on-intro" data-t="intro">客户现场安装调试，不收费。带 <span class="on-req">*</span> 为必填。建好后直接由你负责，不进接单大厅。</div>'
+        : '<div class="on-intro" data-t="intro">按售后 SOP 的记录要素填写，带 <span class="on-req">*</span> 为必填。提交后发布到工单大厅。</div>');
+
+    if (!install) {
+      page += sec('类型') +
+        grp('工单来源', 1, '', opts('src', ['销售转报', '客户直联', '现场巡检', '退货物流'], 1)) +
+        grp('问题类型', 1, '', opts('prob', ['设备故障', '客诉投诉', '退回返修', '咨询指导'], 0)) +
+        grp('紧急程度', 1, '', opts('urg', ['紧急', '一般', '咨询'], urg)) +
+        grp('维修类型', 1, '', opts('svc', ['现场', '远程', '返厂'], 0) + '<div class="on-hint">只有现场工单需要拍照打卡</div>');
+    }
+
+    page += sec('客户', 'sec-customer') +
+      grp('客户单位', 1, '', inp('on-i', 'customerName', s, '客户全称', 'on-ph')) +
+      grp('联系人', 1, '', inp('on-i', 'contactName', s, '报修人姓名', 'on-ph')) +
+      grp('联系电话', 1, '', inp('on-i num-font', 'contactPhone', s, '手机或座机', 'on-ph')) +
+      grp('客户地址', 1, '', '<div class="on-addr" data-t="addr">' + ico('location', '#5B77F0', 20) + '<div class="flex1">' +
+        (s.addr
+          ? '<div class="on-addr-t">瑞岑化工研发楼</div><div class="on-addr-s">江苏省无锡市新吴区长江路 86 号</div>' +
+            '<div class="on-addr-tag">' + ico('check', '#1F7A44', 11) + '已在地图上选点</div>'
+          : '<span class="on-ph">在地图上选点</span>') +
+        '</div>' + ico('right', '#8A8A8E', 16) + '</div>');
+
+    page += sec('销售', 'sec-sales') +
+      grp('分享给销售', 0, '选填', (s.sales
+        ? '<div class="on-sal" data-t="sales-picked">' + avatar(SALES[0], 36) + '<div class="flex1"><div class="on-sal-n">' + SALES[0].name + '</div>' +
+          '<div class="on-sal-s">提交后他能看到这张工单</div></div><div class="on-sal-b">换一位</div><div class="on-sal-x">' + ico('close', '#8A8A8E', 16) + '</div></div>'
+        : '<div class="on-box" data-t="sales-open">' + ico('share-forward', '#5B77F0', 20) + '<div class="on-box-v flex1 on-ph">选一位销售</div>' + ico('right', '#8A8A8E', 16) + '</div>') +
+        '<div class="on-hint">这张单是哪位销售的客户，就分享给他；不选也可以，之后在工单里再分享。</div>');
+
+    page += sec('设备资料', 'sec-device') +
+      grp('项目编号', 1, '', inp('on-i', 'projectNo', s, '必填', 'on-ph')) +
+      grp('设备', 0, '选填，可以加多台',
+        '<div class="on-dev"><div class="on-dev-h"><span>设备 1</span><div class="on-dev-del">删除</div></div>' +
+        '<div class="on-dev-r"><span class="on-dev-l">设备名称</span>' + inp('on-dev-i', 'devName', s, '如 高压反应釜', 'on-ph') + '</div>' +
+        '<div class="on-dev-r"><span class="on-dev-l">设备编号</span>' + inp('on-dev-i num-font', 'devSn', s, '铭牌上的序列号', 'on-ph') + '</div>' +
+        '<div class="on-dev-r"><span class="on-dev-l">设备型号</span>' + inp('on-dev-i', 'devModel', s, '如 HTR-500', 'on-ph') + '</div></div>' +
+        '<div class="on-dev-add">' + ico('plus', '#3D56C4', 16) + '添加设备</div>' +
+        '<div class="on-hint">一个项目多台设备同时维修时，逐台添加；整行不填的会被忽略。</div>') +
+      grp('是否已完成 SAT', 1, '', '<div class="on-opts" style="grid-template-columns: repeat(2, minmax(0, 1fr));">' +
+        '<div class="on-o ' + (sat === 'yes' ? 'on' : '') + '" data-t="sat-1"><span>已完成</span>' + (sat === 'yes' ? '<div class="on-ck">' + ico('check', '#FFFFFF', 10) + '</div>' : '') + '</div>' +
+        '<div class="on-o ' + (sat === 'no' ? 'on' : '') + '" data-t="sat-0"><span>未完成</span>' + (sat === 'no' ? '<div class="on-ck">' + ico('check', '#FFFFFF', 10) + '</div>' : '') + '</div></div>') +
+      grp(satLabel, 0, '选填', '<div class="on-box"><div class="flex1"><div class="on-box-v num-font on-ph">选择日期</div></div>' + ico('down', '#8A8A8E', 16) + '</div>');
+
+    if (install) {
+      page += sec('安装调试', 'sec-install') +
+        grp('安装说明', 0, '选填', area('on-ta', 'installNote', s, '如：2 台设备，客户已备好水电气', 'on-ph'));
+    } else {
+      page += sec('故障', 'sec-fault') +
+        grp('发生时间', 1, '', '<div class="on-two">' +
+          '<div class="flex1"><div class="on-box" data-t="faultDate"><div class="on-box-v flex1 ' + (s.faultDate ? '' : 'on-ph') + '">' + (s.faultDate || '选择日期') + '</div>' + ico('down', '#8A8A8E', 16) + '</div></div>' +
+          '<div class="flex1"><div class="on-box" data-t="period"><div class="on-box-v flex1 ' + (s.period ? '' : 'on-ph') + '">' + (s.period || '时段') + '</div>' + ico('down', '#8A8A8E', 16) + '</div></div></div>') +
+        grp('故障现象 / 报错', 1, '按客户原话记录', area('on-ta', 'symptom', s, '如：升温到 180℃ 左右就不再加热，面板报 E03', 'on-ph')) +
+        grp('客户已尝试的操作', 1, '', inp('on-i', 'customerTried', s, '如：断电重启、检查电源线', 'on-ph')) +
+        grp('现场环境条件', 1, '', inp('on-i', 'siteEnvironment', s, '如：通风橱内，220V 单相电', 'on-ph')) +
+        grp('客户诉求与限制', 0, '选填', inp('on-i', 'customerRequest', s, '如：需提前一天预约入场', 'on-ph'));
+    }
+
+    var groups = install ? [['DeliveryNote', '送货单'], ['Other', '设备照片、沟通记录及其他附件']] : [['Sat', 'SAT 验收单（签字版）'], ['Other', '设备照片、沟通记录及其他附件']];
+    page += '<div class="on-sec" data-t="sec-media"><div class="on-bar"></div><span class="">附件</span></div>' +
+      '<div class="on-hint on-hint-top">照片、视频、文件都可以，选填，合计最多 50 个。</div>' +
+      groups.map(function (g) {
+        var item = '';
+        if (g[0] === 'Other' && s.media) {
+          item = '<div class="media-item">' + photo('media-img', '设备照片') +
+            (s.media === 'up' ? '<div class="media-mask num-font">60%</div>' : '<div class="media-ok">' + ico('check', '#FFFFFF', 11) + '</div>') +
+            '<div class="media-del">' + ico('close', '#FFFFFF', 10) + '</div></div>';
+        }
+        return '<div class="media-sub">' + g[1] + '</div><div class="media-grid">' + item +
+          '<div class="media-add" data-t="add-' + g[0] + '">' + ico('camera', '#1D1D1F', 22) + '<span>添加</span></div></div>';
+      }).join('') +
+      '<div class="on-hint media-hint">' + MEDIA_HINT + '</div><div class="on-space"></div>';
+
+    return '<div class="pg-order-new">' + navBar('新建工单', true) + '<div class="on-page">' + page + '</div>' +
+      (s.salesOpen ? salesSheet(s.sales ? 1 : 0) : '') +
+      '<div class="on-foot">' + (hint ? '<div class="on-foot-hint">' + hint + '</div>' : '') +
+      '<div class="on-btn ' + (hint || s.submitting ? 'off' : '') + '" data-t="submit">' + (s.submitting ? '提交中…' : (install ? '创建安装调试工单' : '提交到工单大厅')) + '</div></div></div>' +
+      (s.pick ? WX.actionSheet(['拍照或从相册选择', '从微信聊天选择文件']) : '') + toast(s);
+  });
+
+  /* 微信自带的地图选点（wx.chooseLocation）：示意，不是小程序自己的页面 */
+  GUIDE.screen('eng3-map', function (s) {
+    var pois = [['瑞岑化工研发楼', '江苏省无锡市新吴区长江路 86 号'], ['瑞岑化工（东门）', '江苏省无锡市新吴区长江路 86-2 号'], ['长江路科技园 B 座', '江苏省无锡市新吴区长江路 90 号']];
+    return '<div style="min-height:780px;background:#fff;font-size:15px;color:#1D1D1F">' +
+      '<div style="height:88px;padding:50px 14px 0;display:flex;justify-content:space-between;align-items:flex-start">' +
+      '<span style="line-height:32px">取消</span><span data-t="map-ok" style="height:32px;line-height:32px;padding:0 16px;border-radius:6px;color:#fff;background:' + (s.sel === undefined ? '#B7E3C6' : '#07C160') + '">确定</span></div>' +
+      '<div style="height:300px;background:#DDE3EA;position:relative;display:flex;align-items:center;justify-content:center;color:#6E7682;font-size:14px">地图（示意）' +
+      '<span style="position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-30px 0 0 -9px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#E5484D"></span></div>' +
+      '<div style="margin:10px 14px;height:36px;border-radius:8px;background:#F2F2F2;display:flex;align-items:center;padding:0 12px;color:#8A8A8E">搜索地点</div>' +
+      pois.map(function (p, i) {
+        return '<div data-t="poi-' + i + '" style="display:flex;align-items:center;padding:12px 14px;border-top:.5px solid #ECECEC"><div style="flex:1;min-width:0">' +
+          '<div style="font-size:16px">' + p[0] + '</div><div style="margin-top:2px;font-size:13px;color:#8A8A8E">' + p[1] + '</div></div>' +
+          (s.sel === i ? '<span style="color:#07C160;font-size:18px;font-weight:700">✓</span>' : '') + '</div>';
+      }).join('') + '</div>';
+  }, { where: '微信 · 地图选点（示意）' });
+
+  /* =====================================================================
+   * 二、工单详情（pages/order-detail）的各个部分
+   * ===================================================================== */
+  /** 顶部「总进度」卡片 + 处理步骤。steps: [[状态 done|cur|no, 图标, 名称, 一句话]] */
+  function prog(p) {
+    var n = p.steps.length, doneN = 0, hasCur = false;
+    p.steps.forEach(function (x) { if (x[0] === 'done') doneN++; if (x[0] === 'cur') hasCur = true; });
+    var ratio = doneN === 0 ? 0 : (doneN + (hasCur ? 0.5 : 0)) / n;
+    var on = Math.max(0, Math.min(34, Math.round(34 * ratio))), ticks = '';
     for (var i = 0; i < 34; i++) {
       if (i === on) ticks += '<div class="eo-th"></div>';
-      ticks += '<div class="eo-ti ' + (i < on ? 'is-on' : '') + '" style="opacity:' + (i < on ? (1 - (i / on) * 0.55).toFixed(2) : 1) + '"></div>';
+      ticks += '<div class="eo-ti ' + (i < on ? 'is-on' : '') + '" style="opacity: ' + (i < on ? (1 - (i / Math.max(on, 1)) * 0.55).toFixed(2) : '1') + ';"></div>';
     }
-    var steps = [
-      ['done', 'gn', 'orders', '认领', '周明 · 负责人'],
-      ['cur', 'or', 'location', '到场', '等工程师上门，到场打卡'],
-      ['no', 'gy', 'edit', '处理', '现场维修，离场打卡计工时'],
-      ['no', 'gy', 'check', '完工', '上传照片和签字件，主管验收']
-    ];
-    return '<div class="pg-order-detail">' + navBar(o.no, true) + '<div class="page od">' +
-      '<div class="eh"><div class="eh-nm">' + o.name + '</div><div class="eh-tg">' + urgency('Urgent', true) +
-      '<span class="eh-chip is-bl">现场维修</span><span class="eh-chip">' + o.device + '</span></div>' +
-      '<div class="eh-ad">' + ico('location', '#8A8A8E', 15) + '<span class="flex1">' + o.addr + '</span></div></div>' +
-      '<div class="eo" data-t="prog"><div class="eo-h"><div class="eo-ck is-bl">' + ico('clock', '#FFFFFF', 15) + '</div>' +
-      '<span class="eo-t">总进度 · <span class="eo-tb">待启动</span></span><div class="eo-go">' + ico('up', '#3A3A3C', 16) + '</div></div>' +
-      '<div class="eo-tk">' + ticks + '</div><div class="eo-ft"><span class="flex1 ellipsis">等工程师上门</span><span class="eo-n">1 / 4</span></div></div>' +
-      '<div class="es-sec">处理步骤</div>' + steps.map(function (x, i) {
+    return '<div class="eo" data-t="prog"><div class="eo-h"><div class="eo-ck is-' + p.tone + '">' + ico(p.icon, '#FFFFFF', 15) + '</div>' +
+      '<span class="eo-t">总进度 · <span class="eo-tb">' + p.title + '</span></span><div class="eo-go">' + ico('up', '#3A3A3C', 16) + '</div></div>' +
+      '<div class="eo-tk">' + ticks + '</div><div class="eo-ft"><span class="flex1 ellipsis">' + p.line + '</span><span class="eo-n">' + doneN + ' / ' + n + '</span></div></div>' +
+      '<div class="es-sec">处理步骤</div>' + p.steps.map(function (x, i) {
+        var ring = x[0] === 'done' ? (i % 2 ? 'tl' : 'gn') : (x[0] === 'cur' ? 'or' : 'gy');
         return '<div class="es is-' + x[0] + '"><div class="es-l"><div class="es-c">' +
           (x[0] === 'done' ? '<div class="es-u">' + ico('check', '#FFFFFF', 11) + '</div>' : x[0] === 'cur' ? ico('flash', '#FFFFFF', 14) : '<div class="es-u"></div>') +
-          '</div>' + (i < 3 ? '<div class="es-ln"></div>' : '') + '</div>' +
-          '<div class="es-cd"><div class="es-rg is-' + x[1] + '"><div class="es-rg-in">' + ico(x[2], '#FFFFFF', 14) + '</div></div>' +
-          '<div class="es-g"><div class="es-a">' + x[3] + '</div><div class="es-b">' + x[4] + '</div></div></div></div>';
-      }).join('') +
-      '<div class="od-head od-head-slim"><div class="od-grid">' +
-      '<div class="od-cell"><div class="od-cell-label">维修类型</div><div class="od-cell-text">现场维修</div></div>' +
-      '<div class="od-cell"><div class="od-cell-label">销售</div><div class="row od-creator">' + avatar({ name: '陈静' }, 22) + '<span class="od-creator-name ellipsis">陈静</span></div></div>' +
-      '</div></div></div></div>';
-});
+          '</div>' + (i < n - 1 ? '<div class="es-ln"></div>' : '') + '</div>' +
+          '<div class="es-cd"><div class="es-rg is-' + ring + '"><div class="es-rg-in">' + ico(x[1], '#FFFFFF', 14) + '</div></div>' +
+          '<div class="es-g"><div class="es-a">' + x[2] + '</div><div class="es-b">' + x[3] + '</div></div></div></div>';
+      }).join('');
+  }
+  /** 客户名那一块 */
+  function head(o) {
+    return '<div class="eh"><div class="eh-nm">' + o.name + '</div><div class="eh-tg">' + urgency(o.urgency, true) +
+      '<span class="eh-chip is-bl">' + o.type + '</span><span class="eh-chip">' + o.device + '</span></div>' +
+      (o.addr ? '<div class="eh-ad">' + ico('location', '#8A8A8E', 15) + '<span class="flex1">' + o.addr + '</span></div>' : '') + '</div>';
+  }
+  /** 维修类型 / 产品阶段 / 建单人 /（销售）那几行 */
+  function grid(o) {
+    return '<div class="od-head od-head-slim"><div class="od-grid">' +
+      '<div class="od-cell"><div class="od-cell-label">维修类型</div><div class="od-cell-text">' + o.type + '</div></div>' +
+      '<div class="od-cell"><div class="od-cell-label">产品阶段</div><div class="od-cell-text">' + o.stage + '</div></div>' +
+      '<div class="od-cell"><div class="od-cell-label">' + o.creatorLabel + '</div><div class="row od-creator">' + avatar({ name: o.creator }, 22) +
+      '<span class="od-creator-name ellipsis">' + o.creator + '</span></div></div>' +
+      (o.sales ? '<div class="od-cell"><div class="od-cell-label">销售<span class="od-sal-tag">售后分享</span></div><div class="row od-creator">' + avatar({ name: o.sales }, 22) +
+        '<span class="od-creator-name ellipsis">' + o.sales + '</span><span class="od-sal-link">换一位</span></div></div>' : '') +
+      '</div></div>';
+  }
+  /** 站内通知卡片里的一行。act: 'wait'（等待主管审批 + 撤回）| 'cancel-transfer' */
+  function nbRow(icon, title, time, texts, act) {
+    return '<div class="nb-row"><div class="nb-main"><div class="nb-ic todo">' + ico(icon, '#8A5A07', 20) + '</div><div class="nb-body">' +
+      '<div class="nb-head"><span class="nb-title">' + title + '</span><span class="nb-time num-font">' + time + '</span></div>' +
+      texts.map(function (t) { return '<div class="nb-text">' + t + '</div>'; }).join('') + '</div></div>' +
+      (act === 'wait' ? '<div class="nb-act"><span class="nb-wait">等待主管审批</span><div class="nb-btn ghost">撤回</div></div>'
+        : '<div class="nb-act"><div class="nb-btn ghost" data-t="cancel-transfer">撤回转交</div></div>') + '</div>';
+  }
+  /** 收费确认卡片（工程师看不到金额） */
+  var CHARGE_REASON = '设备已过保，需更换加热管和温控模块';
+  function chargeCard(key, noAction) {
+    var c = {
+      none: { todo: 1, tone: 'gray', text: '待判断', intro: '认领后先判断这张单要不要收费。要收费的交给销售报价，审核通过后再回到你手上。', action: '去判断' },
+      free: { tone: 'gray', text: '不收费', steps: [['done', '定为不收费', '周明 · 12月7日 09:45 · 保修期内']], action: '改为收费', minor: 1 },
+      quoting: { tone: 'amber', text: '等销售报价', facts: [['报价人', '林晓']], blocked: 1,
+        steps: [['done', '工程师发起收费', '周明 · 今天 09:20 · ' + CHARGE_REASON], ['cur', '销售报价', '等待 林晓 处理'], ['', '销售总监审核', ''], ['', '售后主管确认', '']] },
+      review: { tone: 'amber', text: '等销售总监审核', facts: [['报价人', '林晓']], blocked: 1,
+        steps: [['done', '工程师发起收费', '周明 · 今天 09:20 · ' + CHARGE_REASON], ['done', '销售报价', '林晓 · 今天 10:05 · 已报价'], ['cur', '销售总监审核', '等待 销售总监 处理'], ['', '售后主管确认', '']] },
+      confirm: { tone: 'amber', text: '等售后主管确认', facts: [['付款情况', '未付款，先服务'], ['报价人', '林晓']], blocked: 1,
+        steps: [['done', '工程师发起收费', '周明 · 今天 09:20 · ' + CHARGE_REASON], ['done', '销售报价', '林晓 · 今天 10:05 · 已报价'],
+          ['done', '销售总监审核', '孟洁 · 今天 10:40 · 同意 · 未付款，先服务'], ['cur', '售后主管确认', '等待 售后主管 处理']] },
+      done: { tone: 'green', text: '已确认，可以继续', facts: [['付款情况', '未付款，先服务'], ['报价人', '林晓']],
+        steps: [['done', '工程师发起收费', '周明 · 今天 09:20 · ' + CHARGE_REASON], ['done', '销售报价', '林晓 · 今天 10:05 · 已报价'],
+          ['done', '销售总监审核', '孟洁 · 今天 10:40 · 同意 · 未付款，先服务'], ['done', '售后主管确认', '高远 · 今天 11:15 · 已确认']] }
+    }[key];
+    if (!c) return '';
+    return '<div class="od-charge ' + (c.todo ? 'todo' : '') + '" data-t="charge"><div class="row-between"><span class="od-charge-title">收费确认</span>' +
+      '<span class="od-charge-pill ' + c.tone + '">' + c.text + '</span></div>' +
+      (c.intro ? '<div class="od-charge-intro">' + c.intro + '</div>' : '') +
+      (c.facts ? '<div class="od-charge-facts">' + c.facts.map(function (f) {
+        return '<div class="od-charge-fact"><div class="od-charge-fact-label">' + f[0] + '</div><div class="od-charge-fact-value ">' + f[1] + '</div></div>';
+      }).join('') + '</div>' : '') +
+      (c.steps ? '<div class="od-charge-steps">' + c.steps.map(function (x, i) {
+        return '<div class="od-charge-step">' + (x[0] === 'done' ? '<div class="od-cmk done">' + ico('check', '#FFFFFF', 12) + '</div>' : '<div class="od-cmk ' + x[0] + '">' + (i + 1) + '</div>') +
+          '<div class="flex1"><div class="od-charge-step-title">' + x[1] + '</div>' +
+          (x[2] ? '<div class="od-charge-step-sub ' + (x[0] === 'cur' ? 'wait' : '') + '">' + x[2] + '</div>' : '') + '</div></div>';
+      }).join('') + '</div>' : '') +
+      (c.blocked ? '<div class="od-charge-hint">确认之前暂时不能到场打卡、开始处理和提交完工。</div>' : '') +
+      (c.action && !noAction ? '<div class="od-charge-btn ' + (c.minor ? 'minor' : '') + '" data-t="charge-btn">' + (c.minor ? '' : ico('money', '#3D56C4', 17)) + c.action + '</div>' : '') + '</div>';
+  }
+  function tabs(list, on) {
+    return '<div class="od-tabs">' + list.map(function (t) { return '<div class="od-tab ' + (t === on ? 'on' : '') + '">' + t + '</div>'; }).join('') + '</div>';
+  }
+  function kv(label, value, cls, vcls) {
+    return '<div class="od-kv ' + (cls || '') + '"><span class="od-kv-label">' + label + '</span><span class="od-kv-value ' + (vcls || '') + '">' + value + '</span></div>';
+  }
+  /** 「每日工作」卡片 */
+  function workCard(day) {
+    return '<div class="od-card od-work"><div class="row-between"><span class="od-h3">每日工作</span><span class="od-link">写今日工作</span></div>' +
+      (day ? '<div class="wkd is-first"><div class="wkd-h"><span class="wkd-date">' + day[0] + '</span><span class="wkd-new">最新</span><span class="wkd-who">周明</span>' +
+        '<div class="wkd-arrow">' + ico('up', '#AEAEB2', 16) + '</div></div><div class="wkd-p">' + day[1] + '</div></div>'
+        : '<div class="od-work-empty">还没有记录。上门的在打离场卡时写，其他情况点右上角写。</div>') + '</div>';
+  }
+  /** 暂停提示条 */
+  function holdBar(text, sub) {
+    return '<div class="nb-card od-holdbar" data-t="holdbar"><div class="nb-row"><div class="nb-main"><div class="nb-ic hold">' + ico('pause', '#5E5E63', 20) + '</div>' +
+      '<div class="nb-body"><div class="nb-title">' + text + '</div><div class="nb-text num-font">' + sub + '</div></div></div></div></div>';
+  }
+  /** 「信息」页签：故障情况 / 客户 / 设备资料 / 处理人员 / 工单信息 */
+  function infoTab(o, people, peopleLink) {
+    return '<div class="od-card"><div class="od-h3">故障情况</div><div class="od-quote">“' + o.symptom + '”</div>' +
+      o.info.map(function (r) { return kv(r[0], r[1]); }).join('') + '</div>' +
+      '<div class="od-card mt-card"><div class="od-h3">客户</div><div class="od-contact row"><div class="flex1"><div class="od-contact-name">' + o.contact + '</div>' +
+      '<div class="od-contact-phone num-font">' + o.phone + '</div></div><div class="od-circle">' + ico('phone', '#1D1D1F', 20) + '</div></div>' +
+      '<div class="od-addr row"><div class="flex1 od-addr-text">' + (o.addr || '—') + '</div>' + (o.addr ? '<div class="od-circle">' + ico('location', '#1D1D1F', 20) + '</div>' : '') + '</div></div>' +
+      '<div class="od-card mt-card"><div class="row-between od-h3"><span>设备资料</span><span class="od-link">修改 SAT</span></div>' +
+      kv('项目编号', o.projectNo, 'first') + '<div class="od-dev-title">设备 1</div>' +
+      kv('名称', o.dev[0], 'od-dev-kv') + kv('编号', o.dev[1], 'od-dev-kv') + kv('型号', o.dev[2], 'od-dev-kv last') +
+      kv('是否已完成 SAT', '已完成') + kv('SAT 完成时间', o.satDate || '未填写', '', o.satDate ? 'num-font' : 'muted') + '</div>' +
+      (people && people.length ? '<div class="od-card mt-card" data-t="people"><div class="row-between od-h3"><span>处理人员</span>' +
+        (peopleLink ? '<span class="od-link" data-t="req-assistant">申请协助人</span>' : '') + '</div>' +
+        people.map(function (p, i) {
+          return '<div class="od-person ' + (i === 0 ? 'first' : '') + '">' + avatar({ name: p[0] }, 32) + '<div class="flex1 row od-person-main">' +
+            '<span class="od-person-name ellipsis">' + p[0] + '</span><span class="tag tag-sm od-role ' + (p[1] === '负责人' ? 'lead' : '') + '">' + p[1] + '</span></div>' +
+            '<span class="od-person-hours num-font">' + p[2] + '</span></div>';
+        }).join('') + '</div>' : '') +
+      '<div class="od-card mt-card"><div class="od-h3">工单信息</div>' + o.rows.map(function (r, i) { return kv(r[0], r[1], i === 0 ? 'first' : ''); }).join('') + '</div>';
+  }
+  /**
+   * 底部按钮，和页面 buildButtons 一个算法：最多 3 个，多出来的（顺序靠前的）收进「更多」，最后一个是主按钮。
+   * acts: [[key, 文案]]，已经按 ENGINEER_ORDER 排好。返回 { html, more: [文案] }
+   */
+  function footer(acts) {
+    var list = acts.map(function (a) { return { key: a[0], label: a[1], kind: 'secondary' }; }), more = [];
+    if (list.length > 3) {
+      more = list.slice(0, list.length - 2);
+      list = [{ key: 'more', label: '更多', kind: 'secondary' }].concat(list.slice(list.length - 2));
+    }
+    for (var i = list.length - 1; i >= 0; i--) { if (list[i].key !== 'more') { list[i].kind = 'primary'; break; } }
+    var wide = list.length > 1;
+    return {
+      more: more.map(function (m) { return m.label; }),
+      html: '<div class="footer-bar od-footer">' + list.map(function (b) {
+        return '<div class="od-btn ' + b.kind + ' ' + (wide && b.kind !== 'secondary' ? 'wide' : '') + ' ' + (b.key === 'claim' ? 'is-claim' : '') + '" data-t="btn-' + b.key + '">' +
+          (b.key === 'claim' ? '<img class="od-claim-img" alt="认领" src="' + ASSET['ui/claim-text.svg'] + '">' : '<span>' + b.label + '</span>') + '</div>';
+      }).join('') + '</div>'
+    };
+  }
+  /** 整页拼起来。o.notices / o.charge / o.main 是已经拼好的那几块 */
+  function detail(o, over) {
+    return '<div class="pg-order-detail">' + navBar(o.no, true) + '<div class="page od">' + head(o) + prog(o.prog) + grid(o) +
+      (o.notices ? '<div class="nb-card od-notices" data-t="notices">' + o.notices + '</div>' : '') + (o.charge || '') +
+      tabs(o.tabs, o.tab) + '<div class="od-main">' + o.main + '</div><div class="footer-space"></div></div>' + o.foot.html + (over || '') + '</div>';
+  }
+
+  /* ---------- 底部弹层 ---------- */
+  /** components/assign-sheet：kind = request（申请协助人）| transfer（转交） */
+  function assignSheet(kind, o, s, assistIds) {
+    var pick = s.pick || 0, pickName = pick ? ENGS[pick - 1].name : '';
+    var label = kind === 'request' ? (pick ? '申请添加 ' + pickName + ' 为协助人' : '请选择工程师') : (pick ? '转交给 ' + pickName : '请选择接手工程师');
+    return '<div class="cp-assign-sheet"><div class="as-root"><div class="as-mask"></div><div class="as-sheet"><div class="as-handle"></div>' +
+      '<div class="as-head"><span class="as-title">' + (kind === 'request' ? '申请协助人' : '转交工单') + '</span><div class="as-cancel">取消</div></div>' +
+      '<div class="as-sub">' + o.name + ' · ' + o.device + '</div>' +
+      '<div class="as-list short" style="overflow-y:auto">' + ENGS.map(function (e) {
+        var lead = e.id === 1, ast = assistIds.indexOf(e.id) >= 0;
+        var tag = lead ? '负责人' : (ast ? (kind === 'request' ? '已是协助人' : '协助人') : '');
+        var off = lead || (kind === 'request' && ast), on = pick === e.id;
+        return '<div class="as-item ' + (off ? 'off' : '') + ' ' + (on ? 'is-sel' : '') + '" data-t="eng-' + e.id + '">' + avatar(e, 34) +
+          '<div class="as-item-main"><div class="as-name"><span class="ellipsis">' + e.name + '</span>' + (tag ? '<span class="as-current">' + tag + '</span>' : '') + '</div>' +
+          '<div class="as-load ellipsis">' + e.load + '</div></div>' +
+          (off ? '' : '<div class="as-radio ' + (on ? 'on' : '') + '"><div class="as-radio-dot"></div></div>') + '</div>';
+      }).join('') + '</div>' +
+      inp('as-note-input', 'asNote', s, kind === 'request' ? '说明（选填），如：需要两人抬设备' : '转交原因（必填），如：电气问题需要更熟悉的同事处理', 'as-ph') +
+      '<div class="as-note">' + (kind === 'request' ? '提交后由主管审批，同意后对方成为本单协助人，可查看工单并在现场打卡。'
+        : '对方确认接手后成为本单负责人，你将退出本单（只能查看），已有的打卡和工时保留；对方确认前工单仍由你负责，可随时撤回。') + '</div>' +
+      '<div class="as-confirm ' + (pick ? '' : 'disabled') + '" data-t="as-confirm">' + label + '</div></div></div></div>';
+  }
+  /** 申请暂停 */
+  function holdSheet(s) {
+    return '<div class="mask"></div><div class="sheet od-appt"><div class="sheet-handle"></div>' +
+      '<div class="row-between od-appt-head"><span class="od-appt-title">申请暂停</span><span class="muted od-appt-cancel">取消</span></div>' +
+      '<div class="od-appt-sub muted">提交后由主管审批，同意后工单进入「暂停搁置」</div><div class="od-sheet-label">暂停原因</div>' +
+      '<div class="od-reasons">' + [['WaitCustomer', '等客户'], ['WaitParts', '等备件'], ['WaitThirdParty', '等第三方'], ['Other', '其他']].map(function (r) {
+        return '<div class="chip od-reason ' + (s.holdReason === r[0] ? 'active' : '') + '" data-t="hold-' + r[0] + '">' + r[1] + '</div>';
+      }).join('') + '</div>' +
+      '<div class="od-sheet-label">说明<span class="od-sheet-opt">' + (s.holdReason === 'Other' ? '（必填）' : '（选填）') + '</span></div>' +
+      inp('od-sheet-input', 'holdNote', s, '如：客户下周一才能安排停机', 'placeholder') +
+      '<div class="btn-primary od-appt-btn" data-t="hold-ok">确定</div></div>';
+  }
+  /** 收费确认 · 工程师判断 */
+  function chargeSheet(s) {
+    var yes = s.charge !== 'no';
+    return '<div class="mask"></div><div class="sheet od-appt"><div class="sheet-handle"></div>' +
+      '<div class="row-between od-appt-head"><span class="od-appt-title">这张单要不要收费</span><span class="muted od-appt-cancel">稍后再说</span></div>' +
+      '<div class="od-appt-sub muted">认领后先判断是否收费。要收费的，交给销售报价，审核通过后再回到你手上。</div><div>' +
+      '<div class="od-rc ' + (yes ? '' : 'on') + '" data-t="charge-no"><div class="od-ro ' + (yes ? '' : 'on') + '"></div><div class="flex1"><div class="od-rc-t">不收费</div><div class="od-rc-s">保修期内，或者免费处理</div></div></div>' +
+      '<div class="od-rc ' + (yes ? 'on' : '') + '" data-t="charge-yes"><div class="od-ro ' + (yes ? 'on' : '') + '"></div><div class="flex1"><div class="od-rc-t">需要收费</div><div class="od-rc-s">交给销售报价，销售总监和售后主管确认</div></div></div></div>' +
+      (yes ? '<div class="od-sheet-label">交给哪位销售</div><div class="od-sheet-input od-esc-addr" data-t="charge-sales"><span class="flex1">林晓<span class="od-sheet-opt">（这张单是 TA 提的）</span></span></div>' : '') +
+      '<div class="od-sheet-label">' + (yes ? '收费原因' : '说明') + '<span class="od-sheet-opt">（' + (yes ? '必填' : '选填') + '）</span></div>' +
+      area('od-close-note', 'reason', s, yes ? '如：设备已过保，需更换加热管和温控模块' : '如：保修期内', 'placeholder') +
+      '<div class="od-charge-two"><div class="od-charge-back">取消</div><div class="od-charge-go" data-t="charge-go">' + (yes ? ico('send-fill', '#FFFFFF', 16) + '交给销售报价' : '确定不收费') + '</div></div></div>';
+  }
+
+  /* =====================================================================
+   * 三、新建之后的工单详情：待认领，已经在大厅里（建单人 = 自己，已分享给销售）
+   * ===================================================================== */
+  var NEWO = {
+    no: 'SH-20261208-006', name: '无锡瑞岑化工有限公司', urgency: 'Urgent', type: '现场', device: '高压反应釜 HTR-500',
+    addr: '江苏省无锡市新吴区长江路 86 号 瑞岑化工研发楼', stage: '老产品', creatorLabel: '建单人', creator: '周明', sales: '林晓',
+    symptom: '搅拌电机启动后跳闸，面板报 E11', info: [['发生时间', '12月7日 下午'], ['客户已尝试', '断电重启两次'], ['现场环境', '通风橱内，380V 三相电']],
+    contact: '顾工', phone: '138 0000 2417', projectNo: 'HT-2025-0318', dev: ['高压反应釜', 'HTR500-25031807', 'HTR-500'],
+    rows: [['工单来源', '客户直联'], ['问题类型', '设备故障'], ['维修类型', '现场'], ['紧急程度', '紧急'], ['建单时间', '今天 09:36 · 周明']]
+  };
+  GUIDE.screen('eng3-new-done', function (s) {
+    var o = Object.assign({}, NEWO, {
+      prog: { tone: 'gy', icon: 'orders', title: '待认领', line: '等待认领或主管指派', steps: [
+        ['cur', 'orders', '认领', '还没有人接，等待认领或主管指派'], ['no', 'location', '到场', '工程师上门，到场打卡'],
+        ['no', 'edit', '处理', '现场维修，离场打卡计工时'], ['no', 'check', '完工', '上传照片和签字件，主管验收']] },
+      tabs: ['信息', '打卡记录', '附件资料'], tab: '信息', foot: footer([['claim', '认领']])
+    });
+    o.main = infoTab(o, null);
+    return detail(o, toast(s));
+  });
+
+  /* =====================================================================
+   * 四、申请协助人 / 申请暂停 / 转交：一张处理中的现场工单
+   * s.req = ['assist'] / ['hold']（待审批的申请）；s.assist 协助人已加上；s.hold 已暂停搁置；s.transfer 转交待确认
+   * s.sheet = 'request' | 'hold' | 'transfer'；s.more 「更多」菜单
+   * ===================================================================== */
+  var HELP = {
+    no: 'SH-20261205-003', name: '常州昱衡新材料有限公司', urgency: 'Normal', type: '现场', device: '高压反应釜 HTR-500',
+    addr: '江苏省常州市新北区黄河西路 168 号', stage: '老产品', creatorLabel: '销售', creator: '林晓',
+    symptom: '釜盖密封处轻微泄压，保压 30 分钟掉 0.4 MPa', info: [['发生时间', '12月5日 上午'], ['客户已尝试', '更换过一次密封圈'], ['现场环境', '车间二层，380V 三相电'], ['客户诉求', '周五前恢复生产']],
+    contact: '邵工', phone: '138 0000 5521', projectNo: 'HT-2024-1127', dev: ['高压反应釜', 'HTR500-24112703', 'HTR-500'], satDate: '2025-01-16',
+    rows: [['工单来源', '销售转报'], ['问题类型', '设备故障'], ['维修类型', '现场'], ['紧急程度', '一般'], ['建单时间', '12月5日 16:20 · 林晓']]
+  };
+  var HOLD_TEXT = '等备件：温控模块缺货，预计周四到';
+  GUIDE.screen('eng3-help', function (s) {
+    var req = s.req || [], o = Object.assign({}, HELP);
+    o.prog = s.hold
+      ? { tone: 'gy', icon: 'pause', title: '暂停搁置', line: HOLD_TEXT }
+      : { tone: 'or', icon: 'flash', title: '处理中', line: '累计现场 3:20' };
+    o.prog.steps = [['done', 'orders', '认领', '周明 · 12月7日 09:40 认领'], ['done', 'location', '到场', '12月7日 13:35 首次到场'],
+      ['cur', 'edit', '处理', '现场 3:20 · 当前不在现场'], ['no', 'check', '完工', '上传照片和签字件，主管验收']];
+    o.notices = (s.transfer ? nbRow('transfer', '转交待确认', '今天 15:10', ['已发起转交，等待 郑凯 确认', '原因：' + h(s.asNote || '明天起出差，后续由郑凯跟进')], 'cancel-transfer') : '') +
+      (req.indexOf('hold') >= 0 ? nbRow('pause', '暂停申请', '今天 10:26', ['周明：' + HOLD_TEXT], 'wait') : '') +
+      (req.indexOf('assist') >= 0 ? nbRow('team', '协助人申请', '今天 09:05', ['周明：添加协助人 吴航：需要两人抬设备'], 'wait') : '');
+    o.charge = chargeCard('free', !!s.hold);   // 暂停搁置时不能再改判，卡片上没有「改为收费」
+    o.tabs = ['信息', '打卡记录', '附件资料']; o.tab = '信息';
+    var people = [['周明', '负责人', '3:20']];
+    if (s.assist) people.push(['吴航', '协助', '0:00']);
+    o.main = workCard(['12月7日 周一', '拆检釜盖密封面，发现密封槽有划痕；已报备件，等到货后更换。']) +
+      (s.hold ? holdBar('暂停搁置 · ' + HOLD_TEXT, '高远 今天 10:32 暂停，恢复后回到「处理中」') : '') +
+      infoTab(o, people, !s.hold);
+    // 底部按钮：照 ENGINEER_ORDER 的顺序
+    o.foot = footer(s.hold ? [['transfer', '转交']]
+      : s.transfer ? [['requestHold', '申请暂停'], ['appoint', '设置预约'], ['checkin', '打卡']]
+        : [['transfer', '转交'], ['requestEscalate', '升级服务方式']].concat(req.indexOf('hold') >= 0 ? [] : [['requestHold', '申请暂停']], [['appoint', '设置预约'], ['checkin', '打卡'], ['complete', '提交完工']]));
+    var over = s.sheet === 'request' ? assignSheet('request', o, s, s.assist ? [2] : [])
+      : s.sheet === 'transfer' ? assignSheet('transfer', o, s, s.assist ? [2] : [])
+        : s.sheet === 'hold' ? holdSheet(s) : '';
+    return detail(o, over + (s.more ? WX.actionSheet(o.foot.more) : '') + toast(s));
+  });
+
+  /* =====================================================================
+   * 五、收费确认：一张刚认领的现场工单（销售提的单，所以固定交给他报价）
+   * s.stage = none | quoting | review | confirm | done；s.sheet 判断面板开着；s.charge = 'no' 选了不收费
+   * ===================================================================== */
+  var CHG = {
+    no: 'SH-20261208-002', name: '南通栎川药业有限公司', urgency: 'Normal', type: '现场', device: '平行反应器 HTP-6',
+    addr: '江苏省南通市崇川区通富北路 55 号', stage: '老产品', creatorLabel: '销售', creator: '林晓',
+    symptom: '4 号位加热到 120℃ 后温度上不去，其余位正常', info: [['发生时间', '12月7日 上午'], ['客户已尝试', '互换过加热套，问题仍在 4 号位'], ['现场环境', '实验室通风橱内，220V 单相电']],
+    contact: '钱工', phone: '138 0000 7306', projectNo: 'HT-2022-0614', dev: ['平行反应器', 'HTP6-22061402', 'HTP-6'], satDate: '2022-08-03',
+    rows: [['工单来源', '销售转报'], ['问题类型', '设备故障'], ['维修类型', '现场'], ['紧急程度', '一般'], ['建单时间', '今天 08:50 · 林晓']]
+  };
+  GUIDE.screen('eng3-charge', function (s) {
+    var o = Object.assign({}, CHG);
+    o.prog = { tone: 'bl', icon: 'clock', title: '待启动', line: '等工程师上门', steps: [
+      ['done', 'orders', '认领', '周明 · 12月8日 09:12 认领'], ['cur', 'location', '到场', '等工程师上门，到场打卡'],
+      ['no', 'edit', '处理', '现场维修，离场打卡计工时'], ['no', 'check', '完工', '上传照片和签字件，主管验收']] };
+    o.charge = chargeCard(s.stage || 'none');
+    o.tabs = ['信息', '打卡记录', '附件资料']; o.tab = '信息';
+    o.main = workCard(null) + infoTab(o, [['周明', '负责人', '0:00']], true);
+    o.foot = footer([['transfer', '转交'], ['requestEscalate', '升级服务方式'], ['requestHold', '申请暂停'], ['appoint', '设置预约'], ['checkin', '打卡']]);
+    return detail(o, (s.sheet ? chargeSheet(s) : '') + toast(s));
+  });
+
+  /* =====================================================================
+   * 六、返厂维修：工单详情的「返厂流程」页签 + 记录节点的页面（pages/factory-node）
+   * s.stage：0 还没寄 → 1 客户已寄出 → 2 工厂已收货（检测/维修中）→ 3 已寄回 → 4 客户已签收
+   * ===================================================================== */
+  var FAC = { no: 'SH-20261203-004', name: '宁波泓屿精细化工有限公司', urgency: 'Normal', type: '返厂', device: '控制柜 HTC-200', stage: '老产品', creatorLabel: '销售', creator: '林晓' };
+  var TRACK1 = 'SF1432086675120', TRACK2 = 'SF1432091157302';
+  var FHINT = { CustomerShipped: '客户把设备寄出后，在这里记下快递单号。', FactoryReceived: '设备到厂后确认收货，拍一张收货照片。',
+    ShippedBack: '修好寄出后，填快递单号、拍一张寄出的照片。', CustomerSigned: '客户收到设备后，在这里记录签收。' };
+  var FACT = { CustomerShipped: '记录客户寄出', FactoryReceived: '确认工厂收货', ShippedBack: '寄回客户', CustomerSigned: '记录客户签收' };
+  /** 一张步骤卡。r: { node, no, label, cls, right, copy, open, sub, subCls, hint, btn } */
+  function fcCard(r) {
+    if (r.cls === 'done') {
+      return '<div class="fc done"><div class="fc-row" data-t="fc-' + r.node + '"><div class="fc-mk done">' + ico('check', '#FFFFFF', 12) + '</div><span class="fc-t">' + r.label + '</span>' +
+        '<span class="fc-sum ellipsis">' + (r.right || '') + '</span>' + (r.copy ? '<span class="fc-copy">复制</span>' : ico('right', '#8A8A8E', 16)) + '</div></div>';
+    }
+    var body = (r.sub ? '<div class="fc-sub ' + (r.subCls || '') + '">' + r.sub + '</div>' : '') + (r.hint ? '<div class="fc-sub">' + r.hint + '</div>' : '') +
+      (r.btn ? '<div class="fc-btn" data-t="fc-btn">' + (r.node === 'ShippedBack' || r.node === 'CustomerShipped' ? ico('send', '#3D56C4', 17) : '') + FACT[r.node] + '</div>' : '');
+    return '<div class="fc ' + r.cls + '" data-t="fc-' + r.node + '"><div class="fc-row"><div class="fc-mk ' + r.cls + '">' + r.no + '</div><span class="fc-t">' + r.label + '</span>' +
+      '<div class="flex1"></div>' + (r.right ? '<span class="fc-r">' + r.right + '</span>' : '') + '</div>' + (body ? '<div class="fc-body">' + body + '</div>' : '') + '</div>';
+  }
+  function fcList(st) {
+    var rows = [
+      st >= 1 ? { cls: 'done', right: '12月3日 · 顺丰 ' + TRACK1, copy: 1 } : { cls: 'cu', right: '进行中', hint: 1, btn: 1 },
+      st >= 2 ? { cls: 'done', right: '12月5日 · 1 张照片' } : st === 1 ? { cls: 'cu', right: '进行中', hint: 1, btn: 1 } : { cls: 'td' },
+      st >= 3 ? { cls: 'done', right: '' } : st === 2 ? { cls: 'cu', right: '进行中 · 到厂第 1 天', sub: '工厂正在检测和维修，这一步不用你操作。' } : { cls: 'td' },
+      st >= 3 ? { cls: 'done', right: '12月8日 · 顺丰 ' + TRACK2 + ' · 1 张照片', copy: 1 } : st === 2 ? { cls: 'nx', right: '下一步', hint: 1, btn: 1 } : { cls: 'td' },
+      st >= 4 ? { cls: 'done', right: '12月10日' } : st === 3 ? { cls: 'cu', right: '进行中', sub: '尚未记录客户签收', subCls: 'amber', hint: 1, btn: 1 } : { cls: 'td' }
+    ];
+    var nodes = ['CustomerShipped', 'FactoryReceived', 'Repairing', 'ShippedBack', 'CustomerSigned'], labels = ['客户寄出', '工厂收货', '检测/维修', '寄回客户', '客户签收'];
+    return rows.map(function (r, i) {
+      r.node = nodes[i]; r.label = labels[i]; r.no = i + 1;
+      if (r.hint) r.hint = FHINT[r.node];
+      return fcCard(r);
+    }).join('');
+  }
+  GUIDE.screen('eng3-factory', function (s) {
+    var st = s.stage || 0, o = Object.assign({}, FAC);
+    var cur = ['客户寄出', '工厂收货', '检测/维修', '客户签收', ''][st];
+    o.prog = st < 2
+      ? { tone: 'bl', icon: 'clock', title: '待启动', line: '等设备寄到工厂' }
+      : { tone: 'or', icon: 'flash', title: '处理中', line: cur || '返厂处理中' };
+    o.prog.steps = [
+      ['done', 'orders', '认领', '周明 · 12月3日 10:05 认领'],
+      st >= 2 ? ['done', 'home', '到厂', '工厂已收货'] : ['cur', 'home', '到厂', cur],
+      st >= 3 ? ['done', 'edit', '维修', '已修好'] : st === 2 ? ['cur', 'edit', '维修', cur] : ['no', 'edit', '维修', '检测、维修'],
+      st >= 3 ? ['done', 'transfer', '寄回', '已寄回客户'] : ['no', 'transfer', '寄回', '修好后寄回客户'],
+      // 页面的算法：前四步都做完后，「完工」这一步就显示成正在做
+      st >= 3 ? ['cur', 'check', '完工', '已提交完工，等主管验收'] : ['no', 'check', '完工', '寄回后提交完工，主管验收']
+    ];
+    o.charge = chargeCard('free');
+    o.tabs = ['返厂流程', '信息', '附件资料']; o.tab = '返厂流程';
+    o.main = '<div class="fo warn" data-t="form"><div class="fo-row"><div class="fo-mk warn">!</div><span class="fo-t">返厂维修登记表（签字版）</span><span class="fo-r">未上传</span></div>' +
+      '<div class="fo-tip">维修完成后上传；提交完工前必须有</div><div class="fo-btn">' + ico('camera', '#3D56C4', 17) + '上传登记表</div></div>' +
+      fcList(st) + '<div class="od-note">返厂工单无需打卡。工厂收货后自动进入「处理中」，寄回客户后才能提交完工；点击快递单号可复制。</div>';
+    var base = [['transfer', '转交'], ['requestHold', '申请暂停'], ['appoint', '设置预约']];
+    var next = ['CustomerShipped', 'FactoryReceived', 'ShippedBack', 'CustomerSigned'][st];
+    o.foot = footer(base.concat(next ? [['factory', FACT[next]]] : [], st >= 3 ? [['complete', '提交完工']] : []));
+    return detail(o, toast(s));
+  });
+
+  /* 记录返厂节点（pages/factory-node）。s.node 哪一步；s.courier / trackingNo / note；s.photo = 'up' | 'done' */
+  var FN = {
+    CustomerShipped: { label: '客户寄出', step: 1, notice: '记录客户寄出设备的快递信息，负责工程师会收到提醒。', ph: '选填，如：含电源线 1 根、原包装', after: '保存后负责工程师会收到提醒。', courier: 1 },
+    FactoryReceived: { label: '工厂收货', step: 2, notice: '确认设备已到厂。保存后工单自动进入「处理中」，建单人会收到提醒。', photo: 'required', photoLabel: '收货照片', photoTip: '至少 1 张，拍外观和随机配件',
+      ph: '选填，如：外箱破损、缺电源线', after: '确认后工单自动进入「处理中」。' },
+    ShippedBack: { label: '寄回客户', step: 4, notice: '拍一张寄回的快递单照片就行，快递公司和单号可以不填。寄回后才能提交完工，建单人会收到提醒。', courier: 1, courierOpt: 1,
+      photo: 'required', photoLabel: '快递单照片', photoTip: '至少 1 张，拍清楚快递单', ph: '选填，如：含电源线 1 根', after: '保存后等客户签收；寄回之后就可以提交完工。' },
+    CustomerSigned: { label: '客户签收', step: 5, notice: '记录客户已签收设备。可上传签收凭证（选填）。', photo: 'optional', photoLabel: '签收凭证', photoTip: '选填，如签收截图',
+      ph: '选填，如：客户王工电话确认已收到', after: '保存后返厂流程走完。' }
+  };
+  var COURIERS = [['顺丰', 'sf'], ['京东', 'jd'], ['德邦', 'db'], ['中通', 'zto'], ['圆通', 'yto'], ['韵达', 'yd'], ['EMS', 'ems'], ['跨越', 'ky']];
+  GUIDE.screen('eng3-fnode', function (s) {
+    var node = s.node || 'CustomerShipped', d = FN[node], miss = [];
+    if (d.courier && !d.courierOpt) { if (!s.courier) miss.push('快递公司'); if (!s.trackingNo) miss.push('快递单号'); }
+    if (d.photo === 'required' && s.photo !== 'done') miss.push(d.photoLabel);
+    var hint = miss.length ? '还差：' + miss.join('、') : d.after;
+    var page = '<div class="fn-head"><div class="fn-tile">' + ico('orders', '#1D1D1F', 19) + '</div><div class="flex1 fn-head-main">' +
+      '<div class="fn-head-t ellipsis">' + FAC.name + '</div><div class="fn-head-s ellipsis">' + FAC.no + '<span> · ' + FAC.device + '</span></div></div>' +
+      '<span class="fn-step">第 ' + d.step + ' 步</span></div><div class="fn-notice">' + d.notice + '</div>';
+    if (d.courier) {
+      var req = d.courierOpt ? '' : '<span class="fn-req">*</span>', opt = d.courierOpt ? '<span class="fn-l-r">选填</span>' : '';
+      page += '<div class="fn-l"><div>快递公司' + req + '</div>' + opt + '</div><div class="fn-cg">' + COURIERS.map(function (c) {
+        return '<div class="fn-c ' + (s.courier === c[0] ? 'on' : '') + '" data-t="courier-' + c[1] + '"><img class="fn-c-logo" alt="" src="' + ASSET['couriers/' + c[1] + '.svg'] + '"><span>' + c[0] + '</span></div>';
+      }).join('') + '</div><div class="fn-other">没有你要的？<span class="fn-link">手动填写</span></div>' +
+        '<div class="fn-l"><div>快递单号' + req + '</div>' + opt + '</div><div class="fn-r">' + inp('fn-i flex1', 'trackingNo', s, '输入，或者点右边扫码', 'fn-ph') +
+        '<div class="fn-scan">' + ico('scan', '#3D56C4', 17) + '<span>扫码</span></div></div>';
+    }
+    if (d.photo) {
+      page += '<div class="fn-l"><div>' + d.photoLabel + (d.photo === 'required' ? '<span class="fn-req">*</span>' : '') + '</div><span class="fn-l-r">' + (s.photo ? '1 张' : d.photoTip) + '</span></div>' +
+        '<div class="fn-grid">' + (s.photo ? '<div class="fn-thumb">' + photo('fn-thumb-img', d.photoLabel) +
+          (s.photo === 'up' ? '<div class="fn-thumb-mask">上传中</div>' : '<div class="fn-thumb-ok">' + ico('check', '#FFFFFF', 11) + '</div>') +
+          '<div class="fn-thumb-del">' + ico('close', '#FFFFFF', 10) + '</div></div>' : '') +
+        '<div class="fn-add" data-t="add-photo">' + ico('camera', '#1D1D1F', 22) + '<span>添加照片</span></div></div>';
+    }
+    page += '<div class="fn-l"><div>备注</div><span class="fn-l-r">选填</span></div>' + area('fn-ta', 'note', s, d.ph, 'fn-ph') + '<div class="fn-space"></div>' +
+      '<div class="fn-foot"><div class="fn-hint">' + hint + '</div><div class="fn-btn ' + (miss.length || s.submitting ? 'off' : '') + '" data-t="save">' +
+      (node === 'ShippedBack' || node === 'CustomerShipped' ? ico('send-fill', '#FFFFFF', 17) : '') + (s.submitting ? '保存中…' : FACT[node]) + '</div></div>';
+    return '<div class="pg-factory-node">' + navBar(d.label, true) + '<div class="page fn">' + page + '</div></div>' + toast(s);
+  });
+})();
 
 GUIDE.flow('claim', '接单', '在大厅认领工单', [
       { title: '打开小程序，点底部的「大厅」', who: '你', desc: '首页最上面的卡片会告诉你现在手上有没有单。没有进行中的工单时，点底部的「大厅」，或者卡片上的「去认领」，去看有哪些单等人接。',
@@ -3930,9 +5030,190 @@ GUIDE.flow('claim', '接单', '在大厅认领工单', [
         ops: [S('eng-hall'), W(900), P('f-urgent'), X({ filter: 'urgent' }), W(1300), P('f-all'), X({ filter: 'all' }), W(700)] },
       { title: '点右边的「认领」，再点确认', who: '你', desc: '点卡片右边的「认领」，弹出确认框后点「认领」。认领后这张单就由你负责，一直跟到闭环；别人就接不了了。',
         ops: [S('eng-hall'), W(500), P('claim-1'), X({ modal: true }), W(1000), P('modal-ok'), X({ modal: false, toast: 'loading' }), W(700), X({ toast: 'ok' }), W(1000)] },
-      { title: '自动进入工单详情', who: '你', desc: '认领成功后会直接打开这张工单。上面是客户和地址，中间的「总进度」写着现在到哪一步：已认领，下一步是上门后做到场打卡。',
-        ops: [S('eng-detail'), W(2200)] }
+      { title: '自动进入工单详情', who: '你', desc: '认领成功后会直接打开这张工单。上面是客户和地址，中间的「总进度」写着现在到哪一步：已认领，下一步是上门后做到场打卡。第一次打开时会问你这张单要不要收费，照实际情况选就行（「收费确认」那一段有讲）。',
+        ops: [S('eng2-detail', { ph: 'acc0' }), W(2200)] }
     ]);
+
+/* 售后工程师 · 教程（二）：上门打卡、写每日工作、提交完工、看我的工时 */
+GUIDE.flow('punch', '上门打卡', '预约、到场、离场', [
+  { title: '认领后，首页最上面就是这张单', who: '你', desc: '认领完回到首页，最上面的卡片写着「下一单」和客户地址。点中间那排小竖条可以展开四步：认领、到场打卡、现场处理、提交完工。点卡片上的客户名进入工单详情。',
+    ops: [S('eng2-home', { ph: 'next0' }), W(1300), P('prow'), X({ open: true }), W(1700), P('card'), S('eng2-detail', { ph: 'acc0' }), W(700)] },
+  { title: '和客户约好时间，点「设置预约」', who: '你', desc: '在工单详情最下面点「设置预约」，选日期和时间（会弹出微信的滚轮），再点「确定」。约的时间不能早于现在。设好以后，首页和工单进度里都会显示「预约 今天 14:00」，销售和主管也看得到。',
+    ops: [S('eng2-detail', { ph: 'acc0' }), W(700), P('btn-appoint'), X({ appt: true, date: '2026-12-09', time: '10:00' }), W(900),
+      P('appt-date'), X({ pick: 'date', pv: 0 }), W(700), X({ pv: 1 }), W(700), P('pk-ok'), X({ pick: '', date: '2026-12-08' }), W(500),
+      P('appt-time'), X({ pick: 'time', pv: 0 }), W(700), X({ pv: 1 }), W(700), P('pk-ok'), X({ pick: '', time: '14:00' }), W(600),
+      P('appt-ok'), X({ toast: 'loading:提交中' }), W(600), X({ appt: false, ph: 'acc1', toast: 'ok:预约已设置' }), W(1100), X({ toast: '' }), W(600)] },
+  { title: '到了客户现场，点「到场打卡」', who: '你', desc: '人到了客户那里，在首页卡片上点蓝色的「到场打卡」（工单详情底部的「打卡」也一样）。旁边的「导航」可以直接打开地图，「电话」可以直接打给客户。',
+    ops: [S('eng2-home', { ph: 'next1' }), W(1500), P('checkin'), S('eng2-checkin', { kind: 'Arrive' }), W(900)] },
+  { title: '对着现场按中间的拍照键', who: '你', desc: '画面左上角会告诉你离客户多远、在不在范围内（1 公里以内算在范围内，超出也能打，但会标成距离异常，主管会看照片）。照片上自动带时间、地址和你的名字。按一下中间的蓝色圆键，拍照、定位、提交一次完成。只能现场拍，不能从相册选。',
+    ops: [S('eng2-checkin', { kind: 'Arrive' }), W(1800), P('shutter'), X({ toast: 'loading:拍照中' }), W(500), X({ toast: 'loading:定位中' }), W(500),
+      X({ toast: 'loading:上传照片' }), W(500), X({ toast: 'loading:提交打卡' }), W(500), X({ toast: 'none:到场打卡成功' }), W(1500),
+      S('eng2-home', { ph: 'onsite', dur: '0 分' }), W(900)] },
+  { title: '干完活要走了，点「离场打卡」，先写今天的工作', who: '你', desc: '到场以后首页会显示「你正在客户现场」，并且一直在计时。离开现场时点「离场打卡」。离场必须先写今天在这张单上做了什么：点「写今天的工作」，写完点「确定」。中途离开（比如去吃饭、去买配件）也要打离场卡，回来再打到场卡。',
+    ops: [S('eng2-home', { ph: 'onsite', dur: '3 小时 26 分' }), W(1300), P('checkin'), S('eng2-checkin', { kind: 'Leave' }), W(1300),
+      P('write'), X({ sheet: true }), W(600), T('wk', E2.work8), W(500), P('wk-ok'), X({ sheet: false, work: E2.work8 }), W(900)] },
+  { title: '再按拍照键，离场打卡完成', who: '你', desc: '工作内容写好以后，拍照键才会变蓝。按下去，提示「离场打卡成功 · 计入 3:28」，这一段到场到离场的时间就算进工时了。如果忘了打离场卡，当天不计工时，只能请主管补录。',
+    ops: [S('eng2-checkin', { kind: 'Leave', work: E2.work8 }), W(1100), P('shutter'), X({ toast: 'loading:拍照中' }), W(500), X({ toast: 'loading:定位中' }), W(500),
+      X({ toast: 'loading:上传照片' }), W(500), X({ toast: 'loading:提交打卡' }), W(500), X({ toast: 'none:离场打卡成功 · 计入 3:28' }), W(1600),
+      S('eng2-home', { ph: 'left' }), W(900)] },
+  { title: '在工单的「打卡记录」里看工时', who: '你', desc: '点首页的卡片进入工单，再点「打卡记录」。上面写着现在在不在现场、累计现场工时、到过几次；下面每天一张卡，列出每次到场、离场的时间、离客户多远和打卡照片。',
+    ops: [S('eng2-home', { ph: 'left' }), W(1100), P('card'), S('eng2-detail', { ph: 'left' }), W(900), P('tab-punch'), X({ tab: 'punch' }), W(700), R('day'), W(1800)] }
+]);
+
+GUIDE.flow('worklog', '写每日工作', '在工单详情里写、看', [
+  { title: '从首页点进这张工单', who: '你', desc: '上门的那天，工作内容是在打离场卡时写的。没上门的日子（比如电话回访、远程处理、等配件），在工单详情里写。先在首页点这张工单。',
+    ops: [S('eng2-home', { ph: 'd2' }), W(1400), P('row'), S('eng2-detail', { ph: 'd2' }), W(900)] },
+  { title: '在「信息」里找到「每日工作」', who: '你', desc: '工单详情默认停在「信息」这一页，往下一点就是「每日工作」。昨天离场打卡时写的那条已经在里面了，标着「最新」。',
+    ops: [S('eng2-detail', { ph: 'd2' }), W(700), R('work'), W(2200)] },
+  { title: '点右上角「写今日工作」，写完点「保存」', who: '你', desc: '点「每日工作」右边的「写今日工作」，写今天在这张单上做了什么，点「保存」。每个人写自己的，一天一条。',
+    ops: [S('eng2-detail', { ph: 'd2' }), R('work'), W(600), P('work-link'), X({ ws: true }), W(700), T('wl', E2.work9), W(500),
+      P('ws-ok'), X({ toast: 'loading:保存中' }), W(600), X({ ws: false, saved: true, toast: 'ok:已保存' }), W(1100), X({ toast: '' }), W(500)] },
+  { title: '保存后按天排好，点一下可以展开', who: '你', desc: '今天的排在最上面并且全部显示，之前的每天只留一行，点一下那一行就展开。销售和主管在工单的「进度」里也能看到这些内容。',
+    ops: [S('eng2-detail', { ph: 'd2', saved: true, wl: E2.work9 }), R('work'), W(1500), P('wkd-1'), X({ open8: true }), W(1800)] },
+  { title: '当天还可以改，过了当天就不能改了', who: '你', desc: '今天写过以后，右上角变成「修改今日工作」，点进去可以接着改。只能改当天的，昨天的就改不了了，所以当天写清楚。',
+    ops: [S('eng2-detail', { ph: 'd2', saved: true, wl: E2.work9, open8: true }), R('work'), W(900), P('work-link'), X({ ws: true }), W(2200), P('ws-cancel'), X({ ws: false }), W(700)] }
+]);
+
+GUIDE.flow('complete', '提交完工', '填完工信息、传照片和登记表', [
+  { title: '活干完了，在工单详情底部点「提交完工」', who: '你', desc: '只有「处理中」的工单能提交完工，而且要先打完离场卡。点工单详情最下面的「提交完工」（首页卡片上也有）。进去以后，按钮上面那行小字会告诉你还差哪几样没填。',
+    ops: [S('eng2-detail', { ph: 'd2', saved: true, wl: E2.work9 }), W(1200), P('btn-complete'), S('eng2-complete', {}), W(1800)] },
+  { title: '填故障原因、解决措施和更换的备件', who: '你', desc: '「现场确认的故障原因」和「解决措施」必填，写清楚是哪里坏了、怎么修的、怎么验证的。「更换备件」没有可以不填。',
+    ops: [S('eng2-complete', {}), W(600), T('fc', E2.cause), W(300), T('so', E2.solution), W(300), T('pa', E2.parts), W(700)] },
+  { title: '选设备现在的运行状况', who: '你', desc: '三选一：「正常」是设备恢复运行；「待观察」是已处理、要客户再运行几天确认；「未恢复」是这次没修好、要再安排。照实选。',
+    ops: [S('eng2-complete', { fc: E2.cause, so: E2.solution, pa: E2.parts }), R('run-NotRecovered'), W(900), P('run-Normal'), X({ run: 'Normal' }), W(1300)] },
+  { title: '上传维修前、维修后的照片', who: '你', desc: '维修前、维修后各至少 1 张。点「添加照片」，可以现拍，也可以从相册选之前拍好的。照片右下角出现蓝色对勾就是传好了。',
+    ops: [S('eng2-complete', { fc: E2.cause, so: E2.solution, pa: E2.parts, run: 'Normal' }), R('add-a'), W(600),
+      P('add-b'), X({ as: true }), W(700), P('as-1'), X({ as: false, b: 'up' }), W(800), X({ b: 'done' }), W(600),
+      P('add-a'), X({ as: true }), W(700), P('as-1'), X({ as: false, a: 'up' }), W(800), X({ a: 'done' }), W(900)] },
+  { title: '拍下客户签字的现场维修登记表', who: '你', desc: '上门的单必须有客户签字的《现场维修登记表》。黄色的提醒卡就是它，点里面的「添加照片」拍下签字那一页。传好后卡片变成绿色对勾，下面的小字变成「提交后工单进入待验收」。',
+    ops: [S('eng2-complete', { fc: E2.cause, so: E2.solution, pa: E2.parts, run: 'Normal', b: 'done', a: 'done' }), R('form'), W(900),
+      P('add-f'), X({ as: true }), W(700), P('as-0'), X({ as: false, f: 'up' }), W(800), X({ f: 'done' }), W(1300)] },
+  { title: '点「提交完工」，再点「提交」', who: '你', desc: '必填的都齐了，底部按钮变成蓝色。点「提交完工」，确认框里点「提交」。提交后工单进入「待验收」，由售后主管确认后闭环。',
+    ops: [S('eng2-complete', { fc: E2.cause, so: E2.solution, pa: E2.parts, run: 'Normal', b: 'done', a: 'done', f: 'done' }), R('form'), W(800),
+      P('submit'), X({ modal: true }), W(1100), P('modal-ok'), X({ modal: false, toast: 'loading:提交中' }), W(700), X({ toast: 'none:已提交，等待主管验收' }), W(1500),
+      S('eng2-detail', { ph: 'sub' }), W(900)] },
+  { title: '回到工单，状态变成「待验收」', who: '你', desc: '总进度变成「待验收」，第四步写着「已提交完工，等主管验收」。「信息」里多了一张「完工信息」，是你刚才填的内容。主管要是觉得资料不够会退回，退回后工单回到「处理中」，补好再提交一次。',
+    ops: [S('eng2-detail', { ph: 'sub' }), W(1800), R('done-card'), W(2000)] }
+]);
+
+GUIDE.flow('hours', '看我的工时', '按月看、每天的明细', [
+  { title: '点底部的「工时」', who: '你', desc: '工时只算到场打卡到离场打卡之间的时间，路上的时间不算。点底部的「工时」打开。',
+    ops: [S('eng2-home', { ph: 'idle22' }), W(1300), P('tab-hours'), S('eng2-hours', {}), W(900)] },
+  { title: '最上面是这个月的合计，下面是月历', who: '你', desc: '左上角的大数字是本月现场工时。月历每一格是一天，格子里的数字是当天的工时（3:28 就是 3 小时 28 分），颜色越深工时越多。月历下面写着这个月出差几天、做了几张工单。',
+    ops: [S('eng2-hours', {}), W(1500), R('legend'), W(2200)] },
+  { title: '点哪一天，下面就显示哪一天的明细', who: '你', desc: '比如点 8 日：下面列出那天在哪张工单、几点到场几点离场、算了多少工时。点这一行可以直接打开那张工单。',
+    ops: [S('eng2-hours', {}), W(700), P('d-8'), X({ sel: '2026-12-08' }), W(700), R('detail'), W(1900)] },
+  { title: '一天到场好几次，会一段一段分开列', who: '你', desc: '比如 10 日中午离开过一次：上午一段、下午一段，各算各的，右上角是当天合计。',
+    ops: [S('eng2-hours', { sel: '2026-12-08' }), W(600), P('d-10'), X({ sel: '2026-12-10' }), W(700), R('detail'), W(2000)] },
+  { title: '右上角有红点的那天是缺卡', who: '你', desc: '15 日到场以后忘了打离场卡，格子右上角有个红点，点开写着「缺卡」，这一段不计工时。发现缺卡要尽快联系主管补录。',
+    ops: [S('eng2-hours', { sel: '2026-12-10' }), W(600), P('d-15'), X({ sel: '2026-12-15' }), W(700), R('detail'), W(2200)] },
+  { title: '橙色小点是主管补录过的日子', who: '你', desc: '11 日的离场时间是主管补录的，格子右上角是橙色小点，明细里写着补录的原因。补录以后工时就正常计算了。',
+    ops: [S('eng2-hours', { sel: '2026-12-15' }), W(600), P('d-11'), X({ sel: '2026-12-11' }), W(700), R('detail'), W(2200)] },
+  { title: '点右上角的箭头换月份', who: '你', desc: '月份左边的箭头看上个月，右边的箭头回到下个月（当前月份之后的不能点）。没有到场记录的月份就是一张空月历。',
+    ops: [S('eng2-hours', { sel: '2026-12-11' }), W(700), P('prev'), X({ m: 11, sel: '' }), W(2000), P('next'), X({ m: 12, sel: '' }), W(1300)] }
+]);
+
+/* 售后工程师 · 教程（三）：自己新建工单、申请协助人 / 暂停 / 转交、收费确认、返厂维修。画面在 screens-3-more.js。 */
+(function () {
+  /* ---------- 自己新建工单：每一步开始时表单里已经填了什么 ---------- */
+  var N2 = { urg: 0 };
+  var N3 = Object.assign({}, N2, { customerName: '无锡瑞岑化工有限公司', contactName: '顾工', contactPhone: '13800002417', addr: true });
+  var N4 = Object.assign({}, N3, { sales: true });
+  var N5 = Object.assign({}, N4, { projectNo: 'HT-2025-0318', devName: '高压反应釜', devSn: 'HTR500-25031807', devModel: 'HTR-500', sat: 'yes' });
+  var N6 = Object.assign({}, N5, { faultDate: '12月7日', period: '下午', symptom: '搅拌电机启动后跳闸，面板报 E11', customerTried: '断电重启两次', siteEnvironment: '通风橱内，380V 三相电' });
+
+  GUIDE.flow('new', '自己新建工单', '客户直接找到你时', [
+    { title: '点底部中间的「新建」', desc: '客户直接打电话找到你、或者你在现场发现了新问题，可以自己建一张工单。点底部中间黑色的「新建」。',
+      ops: [S('eng-home'), W(1200), P('tab-create'), S('eng3-new', {}), W(900)] },
+    { title: '先选类型：来源、问题、紧急程度、维修类型', desc: '最上面四排方格，点哪个选哪个。你建的单「工单来源」默认是「客户直联」。着急的选「紧急」。维修类型选「现场」的才需要上门拍照打卡。',
+      ops: [S('eng3-new', {}), W(900), P('urg-0'), X({ urg: 0 }), W(700), R('svc-0'), W(900)] },
+    { title: '填客户：单位、联系人、电话，再在地图上选地址', desc: '客户单位写全称。客户地址不是手打的：点「在地图上选点」，会打开微信的地图，搜到客户的位置点「确定」。现场工单必须选点，之后到场打卡要靠它算距离。',
+      ops: [S('eng3-new', N2), T('customerName', N3.customerName), T('contactName', N3.contactName), T('contactPhone', N3.contactPhone), P('addr'),
+        S('eng3-map', {}), W(1000), P('poi-0'), X({ sel: 0 }), W(600), P('map-ok'),
+        S('eng3-new', Object.assign({}, N3)), R('addr'), W(900)] },
+    { title: '「销售」一栏：选一位销售分享给他', desc: '这张单是哪位销售的客户，就点「选一位销售」，在弹出的名单里点他的名字。提交后他就能看到这张工单的详情和进度。选填，不选也能提交，以后在工单里还可以再分享。',
+      ops: [S('eng3-new', N3), R('sales-open'), W(500), P('sales-open'), X({ salesOpen: true }), W(1100), P('sales-1'), X({ salesOpen: false, sales: true }), W(1000)] },
+    { title: '填设备资料：项目编号、设备、是否已完成 SAT', desc: '项目编号必填。设备名称、编号（铭牌上的序列号）、型号照实填，一个项目有多台就点「添加设备」。「是否已完成 SAT」必须选一个。',
+      ops: [S('eng3-new', N4), T('projectNo', N5.projectNo), T('devName', N5.devName), T('devSn', N5.devSn), T('devModel', N5.devModel), P('sat-1'), X({ sat: 'yes' }), W(900)] },
+    { title: '填故障：什么时候坏的、什么现象、客户试过什么', desc: '发生时间选日期和时段。故障现象按客户的原话记，报了什么代码也写上。「客户已尝试的操作」和「现场环境条件」也是必填。页面最下面那行小字会一直告诉你还差哪几项。',
+      ops: [S('eng3-new', N5), P('faultDate'), X({ faultDate: N6.faultDate }), W(500), P('period'), X({ period: N6.period }), W(500),
+        T('symptom', N6.symptom), T('customerTried', N6.customerTried), T('siteEnvironment', N6.siteEnvironment), W(700)] },
+    { title: '加附件，点「提交到工单大厅」', desc: '有设备照片、聊天截图就点「添加」传上来，没有可以不传。必填的都填好后，底部按钮变蓝，点「提交到工单大厅」。提交后这张单是「待认领」，放在大厅里：你想自己做就点「认领」，别的工程师也可以认领，主管也可以指派。',
+      ops: [S('eng3-new', N6), R('add-Other'), W(500), P('add-Other'), X({ pick: true }), W(900), P('as-0'), X({ pick: false, media: 'up' }), W(900), X({ media: 'done' }), W(700),
+        P('submit'), X({ toast: 'loading:提交中', submitting: true }), W(800), X({ toast: 'none:已发布到工单大厅' }), W(1000), S('eng3-new-done', {}), W(1500)] },
+    { title: '安装调试的单：切到「安装调试」页签', desc: '去客户现场装新设备，在最上面切到「安装调试」。它不用填类型和故障，多了一栏「安装说明」，附件里多了「送货单」。最大的不同：点「创建安装调试工单」后直接归你负责、进入「待启动」，不进大厅，也不收费。',
+      ops: [S('eng3-new', {}), W(700), P('kind-Install'), X({ kind: 'Install' }), W(1500), R('installNote'), W(1500), R('submit'), W(800)] }
+  ]);
+
+  /* ---------- 申请协助人、暂停、转交 ---------- */
+  var HOLD_NOTE = '温控模块缺货，预计周四到', TR_NOTE = '明天起出差，后续由郑凯跟进';
+  GUIDE.flow('help', '协助 · 暂停 · 转交', '一个人搞不定、要等、要换人', [
+    { title: '要人帮忙：在「处理人员」里点「申请协助人」', desc: '打开你负责的工单，在「信息」页签往下滑到「处理人员」，点右上角的「申请协助人」。',
+      ops: [S('eng3-help', {}), W(1000), R('people'), W(700), P('req-assistant'), X({ sheet: 'request' }), W(900)] },
+    { title: '选一位同事，写一句说明，提交', desc: '在名单里点要请的同事（名字下面写着他手上有几张单），说明选填。点最下面的蓝色按钮提交。提交后要等主管审批，工单上方会多一条「协助人申请 · 等待主管审批」，没批之前可以点「撤回」。',
+      ops: [S('eng3-help', { sheet: 'request' }), W(700), P('eng-2'), X({ pick: 2 }), W(500), T('asNote', '需要两人抬设备'), P('as-confirm'),
+        X({ sheet: '', pick: 0, asNote: '', toast: 'none:已提交申请，等待主管审批', req: ['assist'] }), W(1300), X({ toast: '' }), R('notices'), W(1200)] },
+    { title: '主管同意后，同事出现在「处理人员」里', who: '售后主管', desc: '主管在他那边点「同意」。之后「处理人员」里多了这位同事，标着「协助」。他能看到这张工单，也能在现场打卡，工时算他自己的。主管驳回的话，工单上方会写明驳回的原因。',
+      ops: [S('eng3-help', { assist: true }), W(700), R('people'), W(1800)] },
+    { title: '要等备件、等客户：点「更多」→「申请暂停」', desc: '工单一时做不下去（等备件、等客户安排停机等），点左下角的「更多」，再点「申请暂停」。',
+      ops: [S('eng3-help', { assist: true }), W(800), P('btn-more'), X({ more: true }), W(1000), P('as-2'), X({ more: false, sheet: 'hold' }), W(900)] },
+    { title: '选暂停原因，写说明，点「确定」', desc: '原因四选一：等客户、等备件、等第三方、其他（选「其他」必须写说明）。点「确定」后同样要等主管审批，工单上方会出现「暂停申请 · 等待主管审批」。',
+      ops: [S('eng3-help', { assist: true, sheet: 'hold' }), W(700), P('hold-WaitParts'), X({ holdReason: 'WaitParts' }), W(500), T('holdNote', HOLD_NOTE), P('hold-ok'),
+        X({ toast: 'loading:提交中' }), W(700), X({ sheet: '', toast: 'ok:已提交申请', req: ['hold'] }), W(1200), X({ toast: '' }), R('notices'), W(1200)] },
+    { title: '主管同意后，工单变成「暂停搁置」', who: '售后主管', desc: '主管同意后，总进度写着「暂停搁置」和原因，「信息」里有一条灰色的提示。暂停期间不能打卡、不能提交完工。备件到了、可以继续时，跟主管说一声，由主管点「恢复处理」，工单回到暂停前的状态。',
+      ops: [S('eng3-help', { assist: true, hold: true }), W(1200), R('holdbar'), W(1800)] },
+    { title: '要换人：点「更多」→「转交」，选接手人、写原因', desc: '这张单你跟不下去了（出差、不是你的专业），点「更多」→「转交」。选一位接手的工程师，转交原因必填，点「转交给 ×××」。转交不用主管批，但要对方点「确认接手」才算数。',
+      ops: [S('eng3-help', { assist: true }), W(800), P('btn-more'), X({ more: true }), W(1000), P('as-0'), X({ more: false, sheet: 'transfer' }), W(1000),
+        P('eng-3'), X({ pick: 3 }), W(500), T('asNote', TR_NOTE), P('as-confirm'),
+        X({ sheet: '', pick: 0, toast: 'none:已发起转交，等待 郑凯 确认', transfer: true }), W(1400), X({ toast: '' }), W(600)] },
+    { title: '等对方确认；没确认前可以「撤回转交」', desc: '工单上方出现「转交待确认」。对方确认之前，这张单还是你负责，照常打卡；想反悔就点「撤回转交」。对方点了「确认接手」后，他成为负责人，你退出这张单、只能查看，你已经打的卡和工时都保留。对方拒绝的话，工单还在你手上。',
+      ops: [S('eng3-help', { assist: true, transfer: true, asNote: TR_NOTE }), W(800), R('notices'), W(2200)] }
+  ]);
+
+  /* ---------- 收费确认 ---------- */
+  var REASON = '设备已过保，需更换加热管和温控模块';
+  GUIDE.flow('charge', '收费确认', '这张单要不要收费', [
+    { title: '认领后，在工单里找到「收费确认」，点「去判断」', desc: '每张维修工单认领之后，都要先判断收不收费。认领成功时会自动弹出这个问题；当时点了「稍后再说」的，在工单详情里往下滑，找到蓝框的「收费确认」卡片，点「去判断」。',
+      ops: [S('eng3-charge', {}), W(1000), R('charge'), W(900), P('charge-btn'), X({ sheet: true }), W(1000)] },
+    { title: '选「不收费」还是「需要收费」，写原因', desc: '保修期内、免费处理的选「不收费」，点「确定不收费」就结束了。要收钱的选「需要收费」，收费原因必填。交给哪位销售：这张单有销售（销售提的单，或者分享过销售）就固定是他；没有销售的单，这里要你自己选一位。',
+      ops: [S('eng3-charge', { sheet: true }), W(800), P('charge-no'), X({ charge: 'no' }), W(1300), P('charge-yes'), X({ charge: 'yes' }), W(800), T('reason', REASON), W(600)] },
+    { title: '点「交给销售报价」', desc: '提交后卡片变成「等销售报价」，下面四步写着走到哪了、等谁处理。注意那行小字：收费确认走完之前，暂时不能到场打卡、开始处理和提交完工。金额由销售填，你这边全程看不到金额。',
+      ops: [S('eng3-charge', { sheet: true, charge: 'yes', reason: REASON }), W(600), P('charge-go'), X({ toast: 'loading:提交中' }), W(700),
+        X({ sheet: false, toast: 'ok:已交给销售报价', stage: 'quoting' }), W(1200), X({ toast: '' }), R('charge'), W(1500)] },
+    { title: '销售报价后：等销售总监审核', who: '销售', desc: '销售在他的小程序里填好金额提交。你这边第 2 步打上绿勾，状态变成「等销售总监审核」。如果销售觉得不该收，他也可以直接定为「不收费」，你会收到提醒，继续处理就行。',
+      ops: [S('eng3-charge', { stage: 'review' }), R('charge'), W(2200)] },
+    { title: '销售总监审核后：等售后主管确认', who: '销售总监', desc: '销售总监审核时会选客户付没付款，所以卡片上多了一格「付款情况」。接下来等售后主管确认。',
+      ops: [S('eng3-charge', { stage: 'confirm' }), R('charge'), W(2200)] },
+    { title: '售后主管确认后：回到你手上，可以继续', who: '售后主管', desc: '主管确认后，状态变成绿色的「已确认，可以继续」，那行「暂时不能…」的小字也没了。你会收到微信提醒，这时候就可以去现场打卡、处理、提交完工了。',
+      ops: [S('eng3-charge', { stage: 'done' }), R('charge'), W(2400)] }
+  ]);
+
+  /* ---------- 返厂维修 ---------- */
+  var T1 = 'SF1432086675120', T2 = 'SF1432091157302';
+  var save = function (okText, next) {
+    return [P('save'), X({ toast: 'loading:保存中', submitting: true }), W(700), X({ toast: 'none:' + okText }), W(1100), S('eng3-factory', { stage: next }), W(500)];
+  };
+  GUIDE.flow('factory', '返厂维修', '设备寄回工厂修', [
+    { title: '打开返厂工单，看「返厂流程」的五步', desc: '返厂的工单不用打卡，打开后默认停在「返厂流程」页签。从上到下五步：客户寄出 → 工厂收货 → 检测/维修 → 寄回客户 → 客户签收。蓝框的是现在该做的那一步，带着按钮。除了「检测/维修」，其余四步你作为负责工程师都可以记。',
+      ops: [S('eng3-factory', { stage: 0 }), W(1200), R('fc-CustomerShipped'), W(1200), R('fc-CustomerSigned'), W(1800)] },
+    { title: '第 1 步 客户寄出：选快递公司，填单号', desc: '客户把设备寄出来之后，点「记录客户寄出」。快递公司点一下方格，单号可以手输，也可以点「扫码」扫快递单。这一步销售（建单人）也可以记。',
+      ops: [S('eng3-factory', { stage: 0 }), R('fc-CustomerShipped'), W(500), P('fc-btn'), S('eng3-fnode', { node: 'CustomerShipped' }), W(900),
+        P('courier-sf'), X({ courier: '顺丰' }), W(500), T('trackingNo', T1), W(500)].concat(save('已记录客户寄出', 1), [R('fc-FactoryReceived'), W(1000)]) },
+    { title: '第 2 步 工厂收货：拍一张收货照片，确认', desc: '设备到厂后，点「确认工厂收货」。收货照片至少 1 张，拍外观和随机配件；外箱有破损、缺东西就写在备注里。确认后工单自动进入「处理中」。',
+      ops: [S('eng3-factory', { stage: 1 }), R('fc-FactoryReceived'), W(500), P('fc-btn'), S('eng3-fnode', { node: 'FactoryReceived' }), W(900),
+        P('add-photo'), X({ photo: 'up' }), W(900), X({ photo: 'done' }), W(500), T('note', '外箱完好，配件齐全'), W(400)].concat(save('已确认工厂收货', 2), [R('fc-Repairing'), W(1000)]) },
+    { title: '第 3 步 检测/维修：这一步不用点', desc: '工厂收货后，「检测/维修」自动变成进行中，右边写着到厂第几天。这一步不用你在小程序里操作。修好之后，记得在最上面那张黄色卡片里上传「返厂维修登记表（签字版）」，提交完工前必须有。',
+      ops: [S('eng3-factory', { stage: 2 }), W(800), R('form'), W(1400), R('fc-ShippedBack'), W(1800)] },
+    { title: '第 4 步 寄回客户：拍快递单照片', desc: '修好寄出时，点「寄回客户」。这一步快递单照片必须有，快递公司和单号可以不填（填了客户和销售查起来方便）。寄回之后，才能提交完工。',
+      ops: [S('eng3-factory', { stage: 2 }), R('fc-ShippedBack'), W(500), P('fc-btn'), S('eng3-fnode', { node: 'ShippedBack' }), W(900),
+        P('courier-sf'), X({ courier: '顺丰' }), W(400), T('trackingNo', T2), P('add-photo'), X({ photo: 'up' }), W(900), X({ photo: 'done' }), W(600)].concat(save('已记录寄回客户', 3), [R('fc-CustomerSigned'), W(1000)]) },
+    { title: '第 5 步 客户签收：客户收到后记一下', desc: '客户收到设备后，点「记录客户签收」。签收凭证（比如签收截图）选填，备注里可以写谁确认的。这一步销售也可以记。',
+      ops: [S('eng3-factory', { stage: 3 }), R('fc-CustomerSigned'), W(500), P('fc-btn'), S('eng3-fnode', { node: 'CustomerSigned' }), W(900),
+        T('note', '客户赵工电话确认已收到'), W(500)].concat(save('已记录客户签收', 4), [R('fc-CustomerSigned'), W(900)]) },
+    { title: '五步都打了绿勾，点「提交完工」', desc: '做完的步骤收成一行，点一下可以展开看明细，记错了可以「更正这一步」；快递单号右边点「复制」。寄回客户之后，底部就有「提交完工」了（不必等客户签收），提交后等主管验收。',
+      ops: [S('eng3-factory', { stage: 4 }), W(1000), R('fc-CustomerShipped'), W(2600)] }
+  ]);
+})();
 
 /* 播放引擎：一步一步自己操作；可以暂停、上一步 / 下一步、点步骤直接跳。地址后面加 ?gallery 会把每一步结束时的样子全部摆出来（核对用）。 */
 (function () {
@@ -3979,6 +5260,8 @@ GUIDE.flow('claim', '接单', '在大厅认领工单', [
   function draw() {
     var m = GUIDE.meta[view.name] || {};
     device.className = 'g-device ' + (m.device === 'laptop' ? 'g-laptop' : 'g-phone');
+    // 电脑后台的画面宽：改成上面一整排电脑、下面是说明和步骤
+    document.querySelector('.g-demo').classList.toggle('is-wide', m.device === 'laptop');
     $('where').textContent = m.where || (m.device === 'laptop' ? '电脑后台' : '小程序');
     var keep = screenEl.scrollTop, same = screenEl.dataset.name === view.name;
     screenEl.dataset.name = view.name;

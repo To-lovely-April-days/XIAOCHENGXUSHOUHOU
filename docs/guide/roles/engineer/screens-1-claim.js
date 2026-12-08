@@ -1,9 +1,9 @@
 /* 售后工程师 · 画面（一）：首页、工单大厅、刚认领的工单详情 */
 var ME = { name: '周明', surname: '周' };
 var HALL = [
-  { id: 1, name: '苏州启衡生物科技有限公司', urgent: true, time: '12 分钟前', device: '高压反应釜 HTR-500', symptom: '升温到 180℃ 左右就不再加热，面板报 E03', place: '现场维修 · 苏州市', no: 'SH-20261208-003', addr: '江苏省苏州市工业园区星湖街 218 号' },
-  { id: 2, name: '南京衡远检测中心', urgent: false, time: '1 小时前', device: '平行反应器 HTP-6', symptom: '3 号位搅拌有异响，转速上不去', place: '现场维修 · 南京市' },
-  { id: 3, name: '杭州沐禾新材料有限公司', urgent: false, time: '昨天', device: '控制柜 HTC-200', symptom: '触摸屏偶尔黑屏，重启后恢复', place: '远程支持 · 杭州市' }
+  { id: 1, name: '苏州启衡生物科技有限公司', urgent: true, time: '12 分钟前', device: '高压反应釜 HTR-500', symptom: '升温到 180℃ 左右就不再加热，面板报 E03', place: '现场 · 苏州市', no: 'SH-20261208-003', addr: '江苏省苏州市工业园区星湖街 218 号' },
+  { id: 2, name: '南京衡远检测中心', urgent: false, time: '1 小时前', device: '平行反应器 HTP-6', symptom: '3 号位搅拌有异响，转速上不去', place: '现场 · 南京市' },
+  { id: 3, name: '杭州沐禾新材料有限公司', urgent: false, time: '昨天', device: '控制柜 HTC-200', symptom: '触摸屏偶尔黑屏，重启后恢复', place: '远程 · 杭州市' }
 ];
 
 
@@ -19,7 +19,7 @@ GUIDE.screen('eng-home', function () {
         return '<div class="tab-i ' + (g[2] ? 'on' : '') + '">' + g[0] + '<span class="tab-n">' + g[1] + '</span></div>';
       }).join('') + '</div></div>' +
       '<div class="tools"><div class="inp">' + ico('search', '#8A8A8E', 18) + '<div class="inp-in"><span class="inp-ph">搜索客户、单号、设备</span></div></div>' +
-      '<div class="fbtn">' + ico('sliders', '#1D1D1F', 18) + '全部类型</div></div>' +
+      '<div class="fbtn">' + ico('sliders', '#1D1D1F', 18) + '筛选</div></div>' +
       '</div></div><div class="list"><div class="state-box">这一组暂时没有工单</div></div></div>' +
       '</div></div>' + tabbar('Engineer', 'home');
 });
@@ -44,37 +44,4 @@ GUIDE.screen('eng-hall', function (s) {
       }).join('') + '</div></div></div></div>' + tabbar('Engineer', 'orders') +
       (s.modal ? WX.modal('认领工单', '确认认领「' + HALL[0].name + '」？认领后由你负责跟进至闭环。', '认领') : '') +
       (s.toast === 'loading' ? WX.toast('loading', '认领中') : s.toast === 'ok' ? WX.toast('ok', '认领成功') : '');
-});
-
-  /* 工单详情（pages/order-detail）：刚认领，待启动 */
-GUIDE.screen('eng-detail', function () {
-    var o = HALL[0], ticks = '', on = Math.round(34 * 1.5 / 4);
-    for (var i = 0; i < 34; i++) {
-      if (i === on) ticks += '<div class="eo-th"></div>';
-      ticks += '<div class="eo-ti ' + (i < on ? 'is-on' : '') + '" style="opacity:' + (i < on ? (1 - (i / on) * 0.55).toFixed(2) : 1) + '"></div>';
-    }
-    var steps = [
-      ['done', 'gn', 'orders', '认领', '周明 · 负责人'],
-      ['cur', 'or', 'location', '到场', '等工程师上门，到场打卡'],
-      ['no', 'gy', 'edit', '处理', '现场维修，离场打卡计工时'],
-      ['no', 'gy', 'check', '完工', '上传照片和签字件，主管验收']
-    ];
-    return '<div class="pg-order-detail">' + navBar(o.no, true) + '<div class="page od">' +
-      '<div class="eh"><div class="eh-nm">' + o.name + '</div><div class="eh-tg">' + urgency('Urgent', true) +
-      '<span class="eh-chip is-bl">现场维修</span><span class="eh-chip">' + o.device + '</span></div>' +
-      '<div class="eh-ad">' + ico('location', '#8A8A8E', 15) + '<span class="flex1">' + o.addr + '</span></div></div>' +
-      '<div class="eo" data-t="prog"><div class="eo-h"><div class="eo-ck is-bl">' + ico('clock', '#FFFFFF', 15) + '</div>' +
-      '<span class="eo-t">总进度 · <span class="eo-tb">待启动</span></span><div class="eo-go">' + ico('up', '#3A3A3C', 16) + '</div></div>' +
-      '<div class="eo-tk">' + ticks + '</div><div class="eo-ft"><span class="flex1 ellipsis">等工程师上门</span><span class="eo-n">1 / 4</span></div></div>' +
-      '<div class="es-sec">处理步骤</div>' + steps.map(function (x, i) {
-        return '<div class="es is-' + x[0] + '"><div class="es-l"><div class="es-c">' +
-          (x[0] === 'done' ? '<div class="es-u">' + ico('check', '#FFFFFF', 11) + '</div>' : x[0] === 'cur' ? ico('flash', '#FFFFFF', 14) : '<div class="es-u"></div>') +
-          '</div>' + (i < 3 ? '<div class="es-ln"></div>' : '') + '</div>' +
-          '<div class="es-cd"><div class="es-rg is-' + x[1] + '"><div class="es-rg-in">' + ico(x[2], '#FFFFFF', 14) + '</div></div>' +
-          '<div class="es-g"><div class="es-a">' + x[3] + '</div><div class="es-b">' + x[4] + '</div></div></div></div>';
-      }).join('') +
-      '<div class="od-head od-head-slim"><div class="od-grid">' +
-      '<div class="od-cell"><div class="od-cell-label">维修类型</div><div class="od-cell-text">现场维修</div></div>' +
-      '<div class="od-cell"><div class="od-cell-label">销售</div><div class="row od-creator">' + avatar({ name: '陈静' }, 22) + '<span class="od-creator-name ellipsis">陈静</span></div></div>' +
-      '</div></div></div></div>';
 });
