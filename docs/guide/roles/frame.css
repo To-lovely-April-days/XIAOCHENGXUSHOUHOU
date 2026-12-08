@@ -1,7 +1,4 @@
-/* 手机外框：屏幕按小程序的 375 宽来画，再整体缩小一点放进页面 */
-.g-phone { width: 393px; height: 798px; border-radius: 52px; padding: 9px; zoom: .78; }
-.g-phone .g-screen { border-radius: 44px; }
-.g-screen { transform: translateZ(0); font-size: 14px; }
+/* 小程序画面的底子 */
 .mp { --mp-vh: 780px; position: relative; min-height: 100%; background: var(--bg, #F6F6F4); color: var(--text, #1D1D1F); font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif; line-height: 1.4; text-align: left; }
 .mp, .mp * { box-sizing: border-box; }
 .mp img { display: inline-block; vertical-align: middle; }
@@ -27,7 +24,6 @@
 .wx-toast svg { display: block; margin: 0 auto 14px; }
 .wx-toast.loading svg { animation: wxspin 1s linear infinite; }
 @keyframes wxspin { to { transform: rotate(360deg); } }
-.g-finger { z-index: 4000; }
 /* 小程序里横向滑动的 scroll-view */
 .mp .cp-home-engineer .tabs-scroll, .mp .pg-orders .oa-st-s { overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
 .mp .cp-home-engineer .tabs-scroll::-webkit-scrollbar { display: none; }

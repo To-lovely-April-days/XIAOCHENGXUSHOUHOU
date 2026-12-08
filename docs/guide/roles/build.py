@@ -12,9 +12,6 @@ import re, base64, pathlib
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 MP = ROOT / 'miniprogram'
-OLD = ROOT / 'server/src/Huotong.AfterSales.Api/wwwroot/admin/guide.html'
-
-CHROME = ['btn', 'controls', 'demo', 'device', 'eyebrow', 'finger', 'laptop', 'lede', 'now-count', 'now', 'phone', 'screen', 'scroll', 'side', 'stage', 'steps', 'step', 'tabs', 'tab', 'where', 'who', 'wrap']
 
 TAGS = {'view': 'div', 'text': 'span', 'image': 'img', 'scroll-view': 'div', 'button': 'button', 'input': 'input', 'textarea': 'textarea'}
 
@@ -80,15 +77,8 @@ def icons_js():
 
 
 def chrome_css():
-    """网页本身的版式（左边设备、右边步骤）沿用登录注册教程那一页的"""
-    s = OLD.read_text(encoding='utf-8')
-    a = s.index('<style>') + 7
-    b = s.index('/* ---------- 小程序界面')
-    c = s.index('/* ---------- 常见情况')
-    d = s.index('</style>')
-    css = s[a:b] + s[c:d]
-    # 这些类名和小程序里的 .tab / .btn / .tabs 会撞，统一加 g- 前缀
-    return re.sub(r'\.(' + '|'.join(CHROME) + r')(?![\w-])', r'.g-\1', css)
+    """网页本身的版式：和小程序一个风格（chrome.css）"""
+    return (HERE / 'chrome.css').read_text(encoding='utf-8')
 
 
 def build(name, title, lede, styles, screens_js, flows_js, tabs_html):
