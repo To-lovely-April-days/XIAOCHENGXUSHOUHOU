@@ -147,10 +147,10 @@ public partial class OrderService
 
     public async Task<ListResult<OrderListItem>> Created(CurrentUser user, string? group, string? kind = null)
     {
-        // v1.7 销售主管：看所有归销售的工单；v2.23 普通销售看归自己的（自己建的 + 分享 / 转接给自己的）
+        // v2.26 销售主管：看全部工单（售后自己建、没分享给销售的也看得到）；v2.23 普通销售看归自己的（自己建的 + 分享 / 转接给自己的）
         var isSales = user.Role == Role.Sales;
         var orders = await _view.Orders()
-            .Where(o => ((isSales ? o.SalesId == user.Id : o.CreatorId == user.Id) || (user.SalesManager && o.SalesId != null)) && o.Status != OrderStatus.Voided)
+            .Where(o => ((isSales ? o.SalesId == user.Id : o.CreatorId == user.Id) || user.SalesManager) && o.Status != OrderStatus.Voided)
             .OrderByDescending(o => o.CreatedAt).ThenByDescending(o => o.Id)
             .ToListAsync();
         orders = ByKind(orders, kind, out var kinds);

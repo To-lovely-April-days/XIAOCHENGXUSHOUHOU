@@ -4118,7 +4118,7 @@ var PC_DEPTS = ['售后部门', '销售部门', '软件部门', '总经办'];
 var PC_DEPT_OPTS = PC_DEPTS.map(function (d) { return [d, d]; });
 var PC_DEFAULT_DEPT = { Engineer: '售后部门', Supervisor: '售后部门', Sales: '销售部门', SalesManager: '销售部门', Admin: '总经办', GeneralManager: '总经办', Assistant: '总经办' };
 var PC_POS_HINT = {
-  SalesManager: '销售主管能看到所有销售建的工单和价格，不能指派和审批。',
+  SalesManager: '销售主管能看到全部工单和价格（包括售后建的），不能指派和审批。',
   Supervisor: '售后主管在小程序里指派、审批、定价、验收；要登录电脑后台还需勾选管理员权限。',
   Admin: '管理员拥有全部权限：电脑后台、账号管理，以及小程序里售后主管能做的所有操作。',
   GeneralManager: '总经理在小程序里能看全公司的工单、客户和统计（包括价格），但只看不操作；不能登录电脑后台。',

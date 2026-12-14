@@ -84,7 +84,7 @@ public sealed class V17PositionTests : V11TestBase
     }
 
     [Fact]
-    public async Task SalesManagerSeesAllSalesOrdersButSalesSeesOnlyOwn()
+    public async Task SalesManagerSeesAllOrdersButSalesSeesOnlyOwn()
     {
         var sm = await Admin.CreateEmployee(New("钱主管", "13722220001", Position.SalesManager, "销售部门"));
         var bySales = await NewPending("销售建的单");                    // 王敏（销售）建
@@ -95,12 +95,16 @@ public sealed class V17PositionTests : V11TestBase
         var seen = (await Orders.Created(manager, "all")).Items.Select(x => x.Id).ToList();
         Assert.Contains(bySales, seen);
         Assert.Contains(mine, seen);
-        Assert.DoesNotContain(bySup, seen);
+        Assert.Contains(bySup, seen);   // v2.26 售后建的、没分享给销售的单，销售主管也看得到
 
         var plainSales = (await Orders.Created(U("王敏"), "all")).Items.Select(x => x.Id).ToList();
         Assert.Contains(bySales, plainSales);
         Assert.DoesNotContain(mine, plainSales);
-        Assert.True((await Home.Me(manager)).ActiveOrderCount >= 2);
+        Assert.DoesNotContain(bySup, plainSales);   // 普通销售还是只看归自己的
+        // 首页数量 = 全部没结束的工单，包括没挂销售的
+        var open = Db.Orders.Count(o => o.Status != OrderStatus.Closed && o.Status != OrderStatus.Voided);
+        Assert.True(Db.Orders.Any(o => o.Id == bySup && o.SalesId == null));
+        Assert.Equal(open, (await Home.Me(manager)).ActiveOrderCount);
     }
 
     [Fact]
