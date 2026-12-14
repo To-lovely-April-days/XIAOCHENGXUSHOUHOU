@@ -190,6 +190,8 @@ export default {
         key: o.id,
         no: o.orderNo,
         customer: o.customerName,
+        // v2.27 分公司：总部的人看全部，每张单标一下是哪个分公司的；分公司的人只在「别的分公司的单」上标
+        branch: o.branchName && (o.otherBranch || !(store.user && store.user.branchId != null)) ? o.branchName : '',
         // v1.3：设备用服务端的汇总文字 deviceText（多台时形如「型号A 等 3 台」），不自己拼
         device: [o.projectNo, o.deviceText, o.symptom].filter(Boolean).join(' · '),
         urgent: o.urgency === 'Urgent',
@@ -525,6 +527,7 @@ export default {
             <span role="cell" style="min-width: 0">
               <span class="cell-title">
                 <span class="cell-title-text">{{ r.customer }}</span>
+                <Tag v-if="r.branch" tone="neutral" :title="r.o.otherBranch ? '这张单是别的分公司的：本分公司的工程师被派过去了，只能看不能操作' : '所属分公司'">{{ r.branch }}</Tag>
                 <Tag v-if="r.urgent" tone="urgent">紧急</Tag>
                 <IssueTag v-for="t in r.issues" :key="t" :type="t" />
                 <Tag v-if="r.pendingReq" tone="warn" :title="r.reqTitle">待审批</Tag>

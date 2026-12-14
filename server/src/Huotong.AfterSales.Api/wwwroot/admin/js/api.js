@@ -98,6 +98,7 @@ export async function request(method, path, opts = {}) {
 const get = (p, query) => request('GET', p, { query });
 const post = (p, body) => request('POST', p, { body: body === undefined ? {} : body });
 const put = (p, body) => request('PUT', p, { body: body === undefined ? {} : body });
+const del = (p) => request('DELETE', p);
 
 function filenameFromDisposition(cd) {
   if (!cd) return null;
@@ -291,7 +292,8 @@ export const orders = {
 
 export const engineers = {
   /** 指派面板 @returns {Promise<Array<{user:object,doingCount:number,acceptedCount:number,submittedCount:number,assistCount:number,onSiteNow:boolean,loadText:string}>>} */
-  list: () => get('/engineers'),
+  /** @param {boolean} [allBranches] v2.27 true = 连别的分公司的工程师一起列出来（跨分公司指派 / 协助时用） */
+  list: (allBranches) => get('/engineers', allBranches ? { allBranches: true } : undefined),
 };
 
 export const hours = {
@@ -318,7 +320,16 @@ export const admin = {
   punches: (params) => get('/admin/punches', params),
   /** 工时统计 @param {number} year @param {number} month */
   hours: (year, month) => get('/admin/hours', { year, month }),
-  /** @returns {Promise<Array<{id:number,name:string,phone:string,role:string,roleName:string,department:string,enabled:boolean,bound:boolean,avatarUrl:string|null,hasPassword:boolean}>>} */
+  // v2.27 分公司。branchOptions：下拉框用（启用的；有分公司的人只拿到自己那一个）；其余四个只有总部的管理员能用
+  /** @returns {Promise<Array<{id:number,name:string}>>} */
+  branchOptions: () => get('/admin/branches/options'),
+  /** @returns {Promise<{items:object[],headquartersPeople:number,unassigned:number}>} */
+  branches: () => get('/admin/branches'),
+  createBranch: (name) => post('/admin/branches', { name }),
+  /** @param {number} id @param {{name?:string,enabled?:boolean}} body */
+  updateBranch: (id, body) => put(`/admin/branches/${id}`, body),
+  deleteBranch: (id) => del(`/admin/branches/${id}`),
+  /** @returns {Promise<Array<{id:number,name:string,phone:string,role:string,roleName:string,department:string,enabled:boolean,bound:boolean,avatarUrl:string|null,hasPassword:boolean,branchId:?number,branchName:string}>>} */
   employees: () => get('/admin/employees'),
   /** @param {{name:string,phone:string,role:string,department:string}} body */
   createEmployee: (body) => post('/admin/employees', body),

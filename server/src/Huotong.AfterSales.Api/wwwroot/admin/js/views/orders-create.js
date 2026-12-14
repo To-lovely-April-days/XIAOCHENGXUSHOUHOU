@@ -5,6 +5,7 @@
 //   提交 projectNo / devices: [{ name, sn, model }]（过滤空行）/ satSigned / satDate，不再传 deviceModel / deviceSn；
 //   附件按三类分三个上传区，三类合计最多 50 个，提交 attachments: [{ fileId, restricted, type }]。
 import * as api from '../api.js';
+import { store } from '../store.js';
 import { confirm } from '../ui.js';
 import { ORDER_SOURCE, PROBLEM_TYPE, URGENCY, SERVICE_TYPE, ATTACHMENT_TYPE, options } from '../enums.js';
 import { toApiDate, parseTime } from '../format.js';
@@ -29,6 +30,7 @@ function emptyForm() {
     source: '', problemType: '', urgency: 'Normal', serviceType: 'Onsite',
     customerName: '', contactName: '', contactPhone: '',
     address: '', latitude: '', longitude: '',
+    branchId: '', // v2.27 只有总部的人建单要选
     projectNo: '', devices: [emptyDevice()], satSigned: null, satDate: '',
     faultDate: toApiDate(new Date()), faultPeriod: '',
     symptom: '', customerTried: '', siteEnvironment: '', customerRequest: '',
@@ -55,6 +57,7 @@ export default {
       atts: emptyAtts(), // 附件条目，按类别分三组：{ Sat: [], RepairForm: [], Other: [] }，条目结构见 attachments-upload.js
       saving: false,
       submitError: '',
+      branches: [], // v2.27 可选的分公司；总部的人有两个以上时要选一个
       opts: {
         source: options(ORDER_SOURCE),
         problemType: options(PROBLEM_TYPE),
@@ -67,8 +70,13 @@ export default {
       maxDevices: MAX_DEVICES,
     };
   },
+  created() {
+    // 分公司的人建的单固定归他自己的分公司，不用选
+    if (!(store.user && store.user.branchId != null)) api.admin.branchOptions().then(list => { this.branches = list || []; }).catch(() => {});
+  },
   computed: {
     onsite() { return this.f.serviceType === 'Onsite'; },
+    needBranch() { return !(store.user && store.user.branchId != null) && this.branches.length > 1; },
     faultTimeText() {
       const d = parseTime(this.f.faultDate);
       if (!d || !this.f.faultPeriod) return '';
@@ -152,6 +160,7 @@ export default {
       const f = this.f;
       const e = {};
       const req = (k, msg) => { if (!trim(f[k])) e[k] = msg; };
+      if (this.needBranch && f.branchId === '') e.branchId = '请选择归哪个分公司';
       if (!f.source) e.source = '请选择工单来源';
       if (!f.problemType) e.problemType = '请选择问题类型';
       if (!f.urgency) e.urgency = '请选择紧急程度';
@@ -189,6 +198,7 @@ export default {
       const lng = trim(f.longitude);
       const opt = (v) => (trim(v) ? trim(v) : null);
       return {
+        branchId: this.needBranch && f.branchId !== '' ? f.branchId : null,
         source: f.source, problemType: f.problemType, urgency: f.urgency, serviceType: f.serviceType,
         customerName: trim(f.customerName), contactName: trim(f.contactName),
         contactPhone: trim(f.contactPhone).replace(/\s+/g, ''),
@@ -248,6 +258,17 @@ export default {
         <span v-if="g[0] === 'serviceType'" class="field-hint">只有现场单需要工程师打卡</span>
         <span v-if="errors[g[0]]" class="field-error">{{ errors[g[0]] }}</span>
       </div>
+
+      <template v-if="needBranch">
+        <div class="form-section-title">归属</div>
+        <label class="field span-2"><span class="field-label">归哪个分公司<span class="req">*</span></span>
+          <select class="select" :class="{ invalid: errors.branchId }" v-model="f.branchId" @change="clearErr('branchId')">
+            <option value="" disabled>请选择</option>
+            <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.name }}</option>
+          </select>
+          <span v-if="errors.branchId" class="field-error">{{ errors.branchId }}</span>
+          <span v-else class="field-hint">这张工单只有这个分公司的人看得到，由这个分公司的主管指派和验收</span></label>
+      </template>
 
       <div class="form-section-title">客户</div>
       <label class="field span-2"><span class="field-label">客户单位<span class="req">*</span></span>

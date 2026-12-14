@@ -35,14 +35,39 @@ public class OrderViewBuilder
     public UserBrief Brief(Employee e) => new()
     {
         Id = e.Id, Name = e.Name, Surname = e.Surname, Role = e.Role,
-        AvatarUrl = e.AvatarFile == null ? null : _files.Url(e.AvatarFile)
+        AvatarUrl = e.AvatarFile == null ? null : _files.Url(e.AvatarFile),
+        BranchId = e.BranchId, BranchName = BranchName(e.BranchId)
     };
+
+    // ---------- v2.27 分公司 ----------
+    private Dictionary<int, string>? _branchNames;
+
+    /// <summary>分公司名（每次请求只查一次）。还没有任何分公司时一律返回空串，界面上就不显示分公司</summary>
+    public string BranchName(int? branchId)
+    {
+        _branchNames ??= _db.Branches.AsNoTracking().ToDictionary(b => b.Id, b => b.Name);
+        return _branchNames.Count == 0 ? "" : BranchRules.NameOf(_branchNames, branchId);
+    }
+
+    /// <summary>分公司改过之后（新建 / 改名）让下一次重新查。线上每次请求是新的对象，用不到；测试里共用一个对象才要</summary>
+    public void ForgetBranchNames() => _branchNames = null;
+
+    /// <summary>这张单对当前登录人来说是不是别的分公司的</summary>
+    public static bool IsOtherBranch(WorkOrder o, CurrentUser user) => user.BranchId != null && o.BranchId != user.BranchId;
+
+    /// <summary>
+    /// 看别的分公司的工单时按什么身份算按钮：工程师照旧（他是被派过去干活的）；
+    /// 售后主管 / 销售按「只看不操作」算（和总经理一样），真正的拦截在 AppDbContext 保存时。
+    /// </summary>
+    public static CurrentUser Viewer(WorkOrder o, CurrentUser user) =>
+        IsOtherBranch(o, user) && user.Role != Role.Engineer ? user with { Role = Role.Boss, SalesManager = false } : user;
 
     public UserDto User(Employee e, bool self = true) => new()
     {
         Id = e.Id, Name = e.Name, Surname = e.Surname, Role = e.Role,
         AvatarUrl = e.AvatarFile == null ? null : _files.Url(e.AvatarFile),
         RoleName = Positions.Name(e.DisplayPosition), Position = e.DisplayPosition, IsAdmin = e.IsAdmin, CanApprove = e.IsAdmin || e.CanApprove, Department = e.Department,
+        BranchId = e.BranchId, BranchName = BranchName(e.BranchId),
         PhoneMasked = MaskPhone(e.Phone), Phone = self ? e.Phone : null
     };
 
@@ -166,6 +191,10 @@ public class OrderViewBuilder
     {
         var today = _clock.Now.Date;
         var pairs = PunchCalculator.Pair(punches);
+        dto.BranchId = o.BranchId;
+        dto.BranchName = o.BranchId == null ? "" : BranchName(o.BranchId);
+        dto.OtherBranch = IsOtherBranch(o, user);
+        user = Viewer(o, user);
         dto.Id = o.Id;
         dto.OrderNo = o.OrderNo;
         dto.Status = o.Status;
@@ -296,6 +325,7 @@ public class OrderViewBuilder
     {
         var o = await Orders().FirstOrDefaultAsync(x => x.Id == id) ?? throw BizException.NotFound("工单不存在");
         EnsureCanView(o, user);
+        user = Viewer(o, user);
         var now = _clock.Now;
         var today = now.Date;
         var isEngineer = user.Role == Role.Engineer;

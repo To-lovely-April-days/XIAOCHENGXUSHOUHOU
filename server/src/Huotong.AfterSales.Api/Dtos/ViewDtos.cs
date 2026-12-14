@@ -184,6 +184,8 @@ public class SupervisorHomeDto
 public class EngineerLoadDto
 {
     public UserBrief User { get; set; } = new();
+    /// <summary>v2.27 不是当前登录人所在分公司的工程师（跨分公司指派 / 协助时才会列出来）</summary>
+    public bool OtherBranch { get; set; }
     public int DoingCount { get; set; }
     public int AcceptedCount { get; set; }
     public int SubmittedCount { get; set; }
@@ -212,6 +214,9 @@ public class OverviewDto
 
 public class EmployeeDto
 {
+    /// <summary>v2.27 所属分公司；null = 总部</summary>
+    public int? BranchId { get; set; }
+    public string BranchName { get; set; } = "";
     public int Id { get; set; }
     public string Name { get; set; } = "";
     public string Phone { get; set; } = "";
@@ -231,6 +236,9 @@ public class EmployeeDto
 /// <summary>v1.5 注册申请</summary>
 public class RegistrationDto
 {
+    /// <summary>v2.27 申请人选的分公司（没选为 null）</summary>
+    public int? BranchId { get; set; }
+    public string BranchName { get; set; } = "";
     public int Id { get; set; }
     public string Name { get; set; } = "";
     public string Phone { get; set; } = "";
@@ -361,6 +369,9 @@ public class SubscribeConfigDto
 
 public class StaffDto
 {
+    /// <summary>v2.27 所属分公司；null = 总部</summary>
+    public int? BranchId { get; set; }
+    public string BranchName { get; set; } = "";
     public int Id { get; set; }
     public string Name { get; set; } = "";
     /// <summary>中间四位打了星号</summary>
@@ -387,6 +398,8 @@ public class StaffPositionDto
 public class StaffListDto
 {
     public List<StaffDto> Items { get; set; } = new();
+    /// <summary>v2.27 可选的分公司（启用的）</summary>
+    public List<BranchOption> Branches { get; set; } = new();
     public List<string> Departments { get; set; } = new();
     /// <summary>助理能分给别人的岗位</summary>
     public List<StaffPositionDto> Positions { get; set; } = new();

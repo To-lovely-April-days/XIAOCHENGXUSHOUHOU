@@ -91,13 +91,13 @@ public partial class OrderService
     private Task Push(WorkOrder o, Employee actor, DateTime now, string title, string content, params Employee?[] to) =>
         Push(o, actor, now, b => b.Add(title, content, to));
 
-    /// <summary>发给全部启用且已绑定微信的主管</summary>
+    /// <summary>发给这张工单所属分公司的主管（外加总部有主管身份的人），启用且已绑定微信的</summary>
     private Task PushSupervisors(WorkOrder o, Employee actor, DateTime now, string title, string content) =>
-        Push(o, actor, now, async b => b.Add(title, content, await SubscribedSupervisors()));
+        Push(o, actor, now, async b => b.Add(title, content, await SubscribedSupervisors(o)));
 
-    private async Task<List<Employee>> SubscribedSupervisors() =>
-        await _db.Employees.AsNoTracking()
-            .Where(e => e.Role == Role.Supervisor && e.Enabled && e.OpenId != null && e.OpenId != "")
+    private async Task<List<Employee>> SubscribedSupervisors(WorkOrder o) =>
+        await _db.Employees.AsNoTracking().SupervisorsOf(o.BranchId)
+            .Where(e => e.Enabled && e.OpenId != null && e.OpenId != "")
             .OrderBy(e => e.Id).ToListAsync();
 
     private const string AssistantAddedTitle = "你被加为协助人";

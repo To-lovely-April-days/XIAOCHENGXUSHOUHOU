@@ -116,7 +116,8 @@ public class AdminReportService
         // 启用的工程师 + 当月有打卡的人（含已停用/已改角色，保证合计与工时导出一致）
         var punchedIds = await _db.Punches.Where(p => p.Time >= start && p.Time < end)
             .Select(p => p.EngineerId).Distinct().ToListAsync();
-        var people = await _db.Employees.Include(e => e.AvatarFile)
+        // v2.27 工时算在工程师自己的分公司：有分公司的管理员只看本分公司的人（他们被派到别的分公司打的卡也算在内）
+        var people = await _db.Employees.Include(e => e.AvatarFile).InScope(_db)
             .Where(e => (e.Role == Role.Engineer && e.Enabled) || punchedIds.Contains(e.Id))
             .OrderBy(e => e.Id).ToListAsync();
 

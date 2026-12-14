@@ -34,7 +34,8 @@ public class AssistantService
     {
         Id = e.Id, Name = e.Name, Phone = Mask(e.Phone), Position = e.DisplayPosition, PositionName = Positions.Name(e.DisplayPosition),
         Department = e.Department, Enabled = e.Enabled, CanApprove = e.IsAdmin || e.CanApprove, IsAdmin = e.IsAdmin,
-        AvatarUrl = e.AvatarFile == null ? null : _files.Url(e.AvatarFile), CreatedAt = e.CreatedAt, Editable = Editable(e, myId)
+        AvatarUrl = e.AvatarFile == null ? null : _files.Url(e.AvatarFile), CreatedAt = e.CreatedAt, Editable = Editable(e, myId),
+        BranchId = e.BranchId, BranchName = _admin.ToDto(e).BranchName
     };
 
     public async Task<StaffListDto> List(CurrentUser me)
@@ -43,6 +44,7 @@ public class AssistantService
         return new StaffListDto
         {
             Items = all.Select(e => ToDto(e, me.Id)).ToList(),
+            Branches = await _db.Branches.AsNoTracking().Where(b => b.Enabled).OrderBy(b => b.Id).Select(b => new BranchOption { Id = b.Id, Name = b.Name }).ToListAsync(),
             Departments = Departments.All.ToList(),
             Positions = Positions.Basic.Select(p => new StaffPositionDto { Key = p, Name = Positions.Name(p) }).ToList()
         };
@@ -57,7 +59,7 @@ public class AssistantService
         if (!Positions.Basic.Contains(position)) throw BizException.BadRequest("这个岗位要到电脑后台设置");
         await _admin.UpdateEmployee(id, new EmployeeUpdateRequest
         {
-            Name = e.Name, Phone = e.Phone, Position = position, Department = req.Department ?? e.Department,
+            Name = e.Name, Phone = e.Phone, Position = position, Department = req.Department ?? e.Department, BranchId = req.BranchId,
             IsAdmin = false, CanApprove = req.CanApprove ?? e.CanApprove, Enabled = req.Enabled ?? e.Enabled
         }, me);
         var saved = await _db.Employees.AsNoTracking().Include(x => x.AvatarFile).FirstAsync(x => x.Id == id);

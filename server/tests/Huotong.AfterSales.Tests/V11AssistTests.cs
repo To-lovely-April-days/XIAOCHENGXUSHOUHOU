@@ -406,7 +406,7 @@ public sealed class V11AssistTests : V11TestBase
     public async Task EngineersListOpenToEngineerAndCountsAssist()
     {
         // 种子：王工负责 常熟（返厂，处理中），协助 常州（暂停搁置）
-        var list = await Home.Engineers();
+        var list = await Home.Engineers(Sup);
         var wang = list.Single(e => e.User.Name == "王工");
         Assert.Equal(1, wang.AssistCount);
         Assert.Equal(1, wang.DoingCount);
@@ -421,10 +421,10 @@ public sealed class V11AssistTests : V11TestBase
         // 已闭环 / 待验收 的协助不计入
         var id = await NewAccepted("协助计数客户", "刘工", ServiceType.Remote);
         await Orders.SetAssistants(id, Set("李工"), Sup);
-        Assert.Equal(1, (await Home.Engineers()).Single(e => e.User.Name == "李工").AssistCount);
+        Assert.Equal(1, (await Home.Engineers(Sup)).Single(e => e.User.Name == "李工").AssistCount);
         await Orders.Start(id, U("刘工"));
         await Orders.Complete(id, Done(U("刘工"), signature: false), U("刘工"));
-        Assert.Equal(0, (await Home.Engineers()).Single(e => e.User.Name == "李工").AssistCount);
+        Assert.Equal(0, (await Home.Engineers(Sup)).Single(e => e.User.Name == "李工").AssistCount);
 
         // GET /api/engineers 对工程师开放
         var roles = typeof(HomeController).GetMethod(nameof(HomeController.Engineers))!.GetCustomAttribute<AuthorizeAttribute>()!.Roles!;

@@ -126,7 +126,7 @@ public sealed class V22ChargeTests : V12TestBase
         await Fails(40000, "所选销售不存在或已停用", () => Decide(id, true, salesId: Liu.Id));
         var d = await Decide(id, true, salesId: Sl.Id);
         Assert.Equal("孙磊", d.Charge.Sales!.Name);
-        Assert.Contains((await Home.Sales()), s => s.Name == "孙磊");
+        Assert.Contains((await Home.Sales(Sup)), s => s.Name == "孙磊");
         // 销售总监可以代报价
         d = await Orders.QuoteCharge(id, new ChargeQuoteRequest { Amount = 500 }, _director);
         Assert.Equal(("DirectorReview", "钱总监"), (d.Charge.Status, d.Charge.Sales!.Name));

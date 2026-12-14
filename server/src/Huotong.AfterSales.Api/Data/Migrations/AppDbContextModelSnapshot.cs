@@ -17,6 +17,31 @@ namespace Huotong.AfterSales.Api.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "8.0.11");
 
+            modelBuilder.Entity("Huotong.AfterSales.Api.Domain.Branch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Branches");
+                });
+
             modelBuilder.Entity("Huotong.AfterSales.Api.Domain.Customer", b =>
                 {
                     b.Property<int>("Id")
@@ -27,6 +52,9 @@ namespace Huotong.AfterSales.Api.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(300)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("BranchId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("ContactName")
                         .IsRequired()
@@ -85,6 +113,8 @@ namespace Huotong.AfterSales.Api.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BranchId");
+
                     b.HasIndex("OwnerId", "Name")
                         .IsUnique();
 
@@ -98,6 +128,9 @@ namespace Huotong.AfterSales.Api.Data.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<int?>("AvatarFileId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("BranchId")
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("CanApprove")
@@ -159,6 +192,8 @@ namespace Huotong.AfterSales.Api.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AvatarFileId");
+
+                    b.HasIndex("BranchId");
 
                     b.HasIndex("OpenId");
 
@@ -662,6 +697,9 @@ namespace Huotong.AfterSales.Api.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("BranchId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
@@ -873,6 +911,9 @@ namespace Huotong.AfterSales.Api.Data.Migrations
                     b.Property<int?>("AssigneeId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("BranchId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("City")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -1066,6 +1107,8 @@ namespace Huotong.AfterSales.Api.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AssigneeId");
+
+                    b.HasIndex("BranchId");
 
                     b.HasIndex("CreatedAt");
 

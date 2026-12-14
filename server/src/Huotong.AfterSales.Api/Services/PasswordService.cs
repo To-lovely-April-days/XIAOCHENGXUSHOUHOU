@@ -151,6 +151,7 @@ public class PasswordService
     {
         var e = await _db.Employees.Include(x => x.AvatarFile).FirstOrDefaultAsync(x => x.Id == employeeId)
                 ?? throw BizException.NotFound("员工不存在");
+        BranchRules.EnsureManageable(_db, e);
         PasswordPolicy.Ensure(req.Password);
         e.PasswordHash = PasswordPolicy.Hash(e, req.Password!);
         await _db.SaveChangesAsync();

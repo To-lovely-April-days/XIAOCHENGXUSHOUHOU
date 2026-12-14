@@ -24,6 +24,7 @@ public partial class OrderService
         {
             to = await _db.Employees.FirstOrDefaultAsync(e => e.Id == r.SalesId && e.Role == Role.Sales && e.Enabled)
                  ?? throw BizException.BadRequest("所选销售不存在或已停用");
+            if (to.BranchId != o.BranchId) throw BizException.BadRequest("只能分享给这张工单所属分公司的销售");
             if (to.Id == o.SalesId) throw BizException.Conflict($"已经分享给 {to.Name} 了");
         }
         else if (o.SalesId == null) throw BizException.Conflict("这张工单还没有分享给销售");

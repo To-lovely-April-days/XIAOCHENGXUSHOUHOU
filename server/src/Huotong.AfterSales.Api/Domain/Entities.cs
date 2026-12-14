@@ -2,9 +2,24 @@ namespace Huotong.AfterSales.Api.Domain;
 
 // 所有 DateTime 均为北京时间（Kind=Unspecified）
 
+/// <summary>
+/// v2.27 分公司。公司架构只有两层：总部 → 分公司。
+/// 人、工单、客户各带一个 BranchId；BranchId 为 null 的人是总部的（总经理、助理、管理员），看全部分公司。
+/// </summary>
+public class Branch
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    /// <summary>停用后不能再往里加人、建单；已有的数据照常看</summary>
+    public bool Enabled { get; set; } = true;
+    public DateTime CreatedAt { get; set; }
+}
+
 public class Employee
 {
     public int Id { get; set; }
+    /// <summary>v2.27 所属分公司；null = 总部（看全部分公司）。普通岗位（工程师 / 销售 / 销售主管 / 售后主管）有分公司时必须归到一个分公司。普通整数列，无外键</summary>
+    public int? BranchId { get; set; }
     /// <summary>v2.25 测试账号：只能看到测试数据，正式账号看不到他和他的数据</summary>
     public bool IsDemo { get; set; }
     public string Name { get; set; } = "";
@@ -48,6 +63,8 @@ public class Registration
     public string? PasswordHash { get; set; }
     /// <summary>提交申请时的微信 openid（只用于限流与排查，不作为登录凭据）</summary>
     public string? OpenId { get; set; }
+    /// <summary>v2.27 申请人想加入的分公司（小程序注册时选；null = 没选，审批时再定）</summary>
+    public int? BranchId { get; set; }
     public RegistrationStatus Status { get; set; }
     public string? RejectReason { get; set; }
     public int? ReviewedById { get; set; }
@@ -65,6 +82,8 @@ public class WorkOrder
     public int Id { get; set; }
     /// <summary>v2.25 测试工单：只有测试账号看得到（测试账号建的单自动带上）</summary>
     public bool IsDemo { get; set; }
+    /// <summary>v2.27 这张单归哪个分公司 = 建单人当时所在的分公司；建好后不随人调动而变。null = 还没有分公司时建的单（只有总部看得到）</summary>
+    public int? BranchId { get; set; }
     public string OrderNo { get; set; } = "";
     public OrderStatus Status { get; set; }
 
@@ -425,6 +444,8 @@ public class Customer
     public int Id { get; set; }
     /// <summary>v2.25 测试客户：只有测试账号看得到</summary>
     public bool IsDemo { get; set; }
+    /// <summary>v2.27 客户归哪个分公司 = 建这条客户时那位销售所在的分公司；各分公司各管各的</summary>
+    public int? BranchId { get; set; }
     public int OwnerId { get; set; }
     public string Name { get; set; } = "";
     public string ContactName { get; set; } = "";

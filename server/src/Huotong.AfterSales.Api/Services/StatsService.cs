@@ -59,7 +59,7 @@ public class StatsService
             });
         }
 
-        var engineers = await _db.Employees.AsNoTracking().Include(e => e.AvatarFile)
+        var engineers = await _db.Employees.AsNoTracking().Include(e => e.AvatarFile).InScope(_db)
             .Where(e => e.Role == Role.Engineer && e.Enabled).OrderBy(e => e.Id).ToListAsync();
         var people = new List<StatsPerson>();
         foreach (var e in engineers)
@@ -88,7 +88,7 @@ public class StatsService
         };
 
         // ---- 销售 ----
-        var salesPeople = await _db.Employees.AsNoTracking().Include(e => e.AvatarFile)
+        var salesPeople = await _db.Employees.AsNoTracking().Include(e => e.AvatarFile).InScope(_db)
             .Where(e => e.Role == Role.Sales && e.Enabled).OrderBy(e => e.Id).ToListAsync();
         var sales = salesPeople.Select(e =>
         {

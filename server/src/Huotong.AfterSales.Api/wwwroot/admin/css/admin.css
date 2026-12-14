@@ -469,6 +469,15 @@ h1, h2, h3, p { margin: 0; }
 .accounts-reloading tbody { opacity: .55; transition: opacity .12s; }
 .accounts-name { font-weight: 600; }
 .accounts-dept { display: block; }
+/* v2.27 分公司 */
+.accounts-branch { display: block; margin-top: 2px; font-size: 12px; color: var(--text-3); }
+.accounts-branch-none { color: #B45309; }
+.accounts-branch-filter { width: 190px; flex: none; }
+.branches-warn { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 10px 14px; border-radius: 8px;
+  background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 13px; }
+.branches-missing { margin-top: 2px; font-size: 12px; color: #B45309; }
+.branches-rules { align-items: flex-start; line-height: 1.8; }
+.branches-rules .icon { margin-top: 4px; }
 .accounts-off td { color: var(--faint); }
 .accounts-off .avatar { opacity: .5; }
 .accounts-off .accounts-name { font-weight: 500; }

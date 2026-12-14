@@ -9,6 +9,10 @@ public class UserBrief
     public string Surname { get; set; } = "";
     public string? AvatarUrl { get; set; }
     public Role Role { get; set; }
+    /// <summary>v2.27 所属分公司；null = 总部</summary>
+    public int? BranchId { get; set; }
+    /// <summary>v2.27 分公司名（总部的人是「总部」；还没有任何分公司时为空）</summary>
+    public string BranchName { get; set; } = "";
 }
 
 public class UserDto : UserBrief
@@ -141,6 +145,11 @@ public class FileCenterPage
 
 public class OrderListItem
 {
+    /// <summary>v2.27 这张单归哪个分公司</summary>
+    public int? BranchId { get; set; }
+    public string BranchName { get; set; } = "";
+    /// <summary>v2.27 这张单不是当前登录人所在分公司的（本分公司的人被派过去了才看得到）。售后主管 / 销售对这种单只能看不能操作</summary>
+    public bool OtherBranch { get; set; }
     public int Id { get; set; }
     public string OrderNo { get; set; } = "";
     public OrderStatus Status { get; set; }

@@ -122,7 +122,7 @@ public partial class OrderService
         await _db.SaveChangesAsync();
         await tx.CommitAsync();
         await _notifier.NotifyAsync("暂停搁置申请",
-            $"{me.Name} 申请暂停 **{o.CustomerName}**（{o.OrderNo}）：{text}，请审批。", await SupervisorPhones());
+            $"{me.Name} 申请暂停 **{o.CustomerName}**（{o.OrderNo}）：{text}，请审批。", await SupervisorPhones(o));
         await PushSupervisors(o, me, now, "有申请待审批", $"{me.Name}申请暂停：{text}");
         return await _view.BuildDetail(id, user);
     }
@@ -159,7 +159,7 @@ public partial class OrderService
         await tx.CommitAsync();
         await _notifier.NotifyAsync("协助人申请",
             $"{me.Name} 申请为 **{o.CustomerName}**（{o.OrderNo}）添加协助人 {target.Name}" + (note == null ? "" : $"：{note}") + "，请审批。",
-            await SupervisorPhones());
+            await SupervisorPhones(o));
         await PushSupervisors(o, me, now, "有申请待审批", $"{me.Name}申请添加协助人{target.Name}");
         return await _view.BuildDetail(id, user);
     }
@@ -211,7 +211,7 @@ public partial class OrderService
         await tx.CommitAsync();
         await _notifier.NotifyAsync("升级服务方式申请",
             $"{me.Name} 申请把 **{o.CustomerName}**（{o.OrderNo}）由{EnumText.Service(o.ServiceType)}升级为{EscalateRules.TargetName(target)}：{note}，请审批。",
-            await SupervisorPhones());
+            await SupervisorPhones(o));
         await PushSupervisors(o, me, now, "有申请待审批", $"{me.Name}申请升级为{EscalateRules.TargetName(target)}：{reason}");
         return await _view.BuildDetail(id, user);
     }

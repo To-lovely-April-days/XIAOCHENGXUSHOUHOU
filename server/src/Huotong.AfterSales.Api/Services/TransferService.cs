@@ -120,10 +120,10 @@ public partial class OrderService
     }
 
     /// <summary>通知 @：先列指定的人，再列全部启用的主管</summary>
-    private async Task<List<string>> WithSupervisors(params string?[] first)
+    private async Task<List<string>> WithSupervisors(WorkOrder o, params string?[] first)
     {
         var phones = first.Where(p => !string.IsNullOrEmpty(p)).Select(p => p!).ToList();
-        phones.AddRange(await SupervisorPhones());
+        phones.AddRange(await SupervisorPhones(o));
         return phones;
     }
 
@@ -164,7 +164,7 @@ public partial class OrderService
         // 正文只有姓名与用户填写的原因：不出现金额、不出现附件名
         await _notifier.NotifyAsync("工单转交",
             $"{me.Name} 想把 **{o.CustomerName}**（{o.OrderNo}）转交给 {to.Name}，原因：{reason}。\n\n请 {to.Name} 在小程序里确认接手或拒绝；确认前工单仍由 {me.Name} 负责。",
-            await WithSupervisors(to.Phone));
+            await WithSupervisors(o, to.Phone));
         await Push(o, me, now, "有工单转交给你，请确认", $"{me.Name}想把工单转交给你：{reason}", to);
         return await _view.BuildDetail(id, user);
     }
@@ -210,7 +210,7 @@ public partial class OrderService
 
         await _notifier.NotifyAsync("工单已转交",
             $"{me.Name} 已接手 **{o.CustomerName}**（{o.OrderNo}），原负责人 {from?.Name} 退出本单。\n\n{o.DeviceText} · {o.Symptom}",
-            await WithSupervisors(from?.Phone));
+            await WithSupervisors(o, from?.Phone));
         await Push(o, me, now, "转交已被接手", $"{me.Name}已接手，你已退出本单", from);
         return await _view.BuildDetail(id, user);
     }
@@ -238,7 +238,7 @@ public partial class OrderService
 
         await _notifier.NotifyAsync("转交被拒绝",
             $"{me.Name} 拒绝接手 **{o.CustomerName}**（{o.OrderNo}）" + (reply == null ? "" : $"：{reply}") + $"。工单仍由 {from?.Name} 负责。",
-            await WithSupervisors(from?.Phone));
+            await WithSupervisors(o, from?.Phone));
         await Push(o, me, now, "转交被拒绝", reply == null ? $"{me.Name}拒绝接手，工单仍由你负责" : $"{me.Name}拒绝接手：{reply}", from);
         // 不用「BuildDetail 再捕获 40300」：直接按查看权限决定返回详情还是 null
         return OrderViewBuilder.CanView(o, user) ? await _view.BuildDetail(id, user) : null;
@@ -267,7 +267,7 @@ public partial class OrderService
 
         if (byRequester)
             await _notifier.NotifyAsync("转交已撤回",
-                $"{me.Name} 撤回了 **{o.CustomerName}**（{o.OrderNo}）转交给 {to?.Name} 的请求。", await WithSupervisors(to?.Phone));
+                $"{me.Name} 撤回了 **{o.CustomerName}**（{o.OrderNo}）转交给 {to?.Name} 的请求。", await WithSupervisors(o, to?.Phone));
         else
             await _notifier.NotifyAsync("转交已撤销",
                 $"{me.Name} 撤销了 **{o.CustomerName}**（{o.OrderNo}）由 {from?.Name} 转交给 {to?.Name} 的请求，工单仍由 {from?.Name} 负责。",

@@ -56,10 +56,22 @@ public class HomeService
         return dto;
     }
 
-    /// <summary>v2.2 在职销售名单（销售总监也在内）</summary>
-    public async Task<List<UserBrief>> Sales() =>
-        (await _db.Employees.Include(e => e.AvatarFile).Where(e => e.Role == Role.Sales && e.Enabled).OrderBy(e => e.Id).ToListAsync())
-        .Select(_view.Brief).ToList();
+    /// <summary>
+    /// v2.2 在职销售名单（销售总监也在内）。v2.27 只列一个分公司的销售：带了 orderId 就是那张工单所属分公司的
+    /// （分享给销售、交给销售报价都只能找工单自己分公司的人）；没带就是当前登录人自己分公司的；总部的人没带 orderId 时看全部。
+    /// </summary>
+    public async Task<List<UserBrief>> Sales(CurrentUser user, int? orderId = null)
+    {
+        var q = _db.Employees.Include(e => e.AvatarFile).Where(e => e.Role == Role.Sales && e.Enabled);
+        if (orderId != null)
+        {
+            var branchId = await _db.Orders.Where(o => o.Id == orderId).Select(o => new { o.BranchId }).FirstOrDefaultAsync()
+                           ?? throw BizException.NotFound("工单不存在");
+            q = q.OfBranch(branchId.BranchId);
+        }
+        else q = q.VisibleTo(user);
+        return (await q.OrderBy(e => e.Id).ToListAsync()).Select(_view.Brief).ToList();
+    }
 
     // ---------- v2.2 提醒设置 ----------
 
@@ -215,7 +227,7 @@ public class HomeService
         var me = await _view.LoadEmployee(user.Id);
         var now = _clock.Now;
         var today = now.Date;
-        var engineers = await _db.Employees.Include(e => e.AvatarFile).Where(e => e.Role == Role.Engineer && e.Enabled).OrderBy(e => e.Id).ToListAsync();
+        var engineers = await _db.Employees.Include(e => e.AvatarFile).VisibleTo(user).Where(e => e.Role == Role.Engineer && e.Enabled).OrderBy(e => e.Id).ToListAsync();
         var todayPairs = PunchCalculator.Pair(await AllPunchesSince(today)).Where(p => p.Date == today).ToList();
         var orders = await _db.Orders.AsNoTracking().Include(o => o.Creator).Include(o => o.Assignee)
             .Where(o => o.Status != OrderStatus.Voided).ToListAsync();
@@ -282,7 +294,8 @@ public class HomeService
         var me = await _view.LoadEmployee(user.Id);
         var now = _clock.Now;
         var today = now.Date;
-        var engineers = await _db.Employees.Include(e => e.AvatarFile).Where(e => e.Role == Role.Engineer && e.Enabled).OrderBy(e => e.Id).ToListAsync();
+        // v2.27 首页「今日现场」只列本分公司的工程师
+        var engineers = await _db.Employees.Include(e => e.AvatarFile).VisibleTo(user).Where(e => e.Role == Role.Engineer && e.Enabled).OrderBy(e => e.Id).ToListAsync();
         var todayPunches = await AllPunchesSince(today);
         var todayPairs = PunchCalculator.Pair(todayPunches).Where(p => p.Date == today).ToList();
         var orderNames = await _db.Orders.Select(o => new { o.Id, o.CustomerName }).ToDictionaryAsync(o => o.Id, o => o.CustomerName);
@@ -389,19 +402,27 @@ public class HomeService
             .OrderBy(x => x.CreatedAt).ThenBy(x => x.Id).ToList();
     }
 
-    public async Task<List<EngineerLoadDto>> Engineers()
+    /// <summary>
+    /// 工程师名单和每人手上的活。v2.27 默认只列当前登录人自己分公司的；allBranches = true 时把别的分公司的也列出来
+    /// （跨分公司指派 / 请协助时用），本分公司的排前面。每人手上有多少活按全公司算，不然别的分公司的人看起来都是「空闲」。
+    /// </summary>
+    public async Task<List<EngineerLoadDto>> Engineers(CurrentUser user, bool allBranches = false)
     {
         var now = _clock.Now;
         var today = now.Date;
-        var engineers = await _db.Employees.Include(e => e.AvatarFile).Where(e => e.Role == Role.Engineer && e.Enabled).OrderBy(e => e.Id).ToListAsync();
-        var orders = await _db.Orders.Where(o => o.AssigneeId != null &&
+        var people = _db.Employees.Include(e => e.AvatarFile).Where(e => e.Role == Role.Engineer && e.Enabled);
+        if (!allBranches) people = people.VisibleTo(user);
+        var engineers = (await people.OrderBy(e => e.Id).ToListAsync())
+            .OrderBy(e => user.BranchId != null && e.BranchId != user.BranchId).ThenBy(e => e.BranchId).ThenBy(e => e.Id).ToList();
+        var orders = await _db.OrdersAllBranches.Where(o => o.AssigneeId != null &&
             (o.Status == OrderStatus.Accepted || o.Status == OrderStatus.InProgress || o.Status == OrderStatus.OnHold || o.Status == OrderStatus.Submitted))
             .Select(o => new { o.AssigneeId, o.Status }).ToListAsync();
-        var todayPunches = await AllPunchesSince(today);
+        var todayPunches = await _db.PunchesAllBranches.Where(p => p.Time >= today)
+            .Select(p => new PunchInfo(p.Id, p.OrderId, p.EngineerId, p.Kind, p.Time, p.OutOfRange, p.IsSupplement)).ToListAsync();
         var pairs = PunchCalculator.Pair(todayPunches);
-        var cities = await _db.Orders.Select(o => new { o.Id, o.City }).ToDictionaryAsync(o => o.Id, o => o.City);
+        var cities = await _db.OrdersAllBranches.Select(o => new { o.Id, o.City }).ToDictionaryAsync(o => o.Id, o => o.City);
         // 作为协助人参与的 待启动 / 处理中 / 暂停搁置 工单数
-        var assisting = (await _db.OrderAssistants.Where(a => a.Order!.Status == OrderStatus.Accepted
+        var assisting = (await _db.AssistantsAllBranches.Where(a => a.Order!.Status == OrderStatus.Accepted
                 || a.Order.Status == OrderStatus.InProgress || a.Order.Status == OrderStatus.OnHold)
             .Select(a => a.EngineerId).ToListAsync()).GroupBy(x => x).ToDictionary(g => g.Key, g => g.Count());
 
@@ -415,7 +436,7 @@ public class HomeService
             var assist = assisting.GetValueOrDefault(e.Id);
             return new EngineerLoadDto
             {
-                User = _view.Brief(e), DoingCount = doing, AcceptedCount = acc, SubmittedCount = sub, AssistCount = assist,
+                User = _view.Brief(e), OtherBranch = user.BranchId != null && e.BranchId != user.BranchId, DoingCount = doing, AcceptedCount = acc, SubmittedCount = sub, AssistCount = assist,
                 OnSiteNow = pairs.Any(p => p.Arrive.EngineerId == e.Id && p.IsRunning(today)),
                 LoadText = LoadText(doing, acc, sub, lastArrive == null ? null : cities.GetValueOrDefault(lastArrive.OrderId) ?? "", assist)
             };

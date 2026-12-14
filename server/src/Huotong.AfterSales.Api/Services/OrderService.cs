@@ -355,6 +355,8 @@ public partial class OrderService
         var me = await _view.LoadEmployee(user.Id);
         var now = _clock.Now;
         var (city, region) = AddressParser.Parse(address);
+        // v2.27 工单归建单人所在的分公司；总部的人建单要选一个（只有一个分公司时自动归它）
+        var branchId = await BranchRules.Resolve(_db, r.BranchId, me.BranchId, "这张工单");
         // 安装调试：工程师建的归本人；主管建的归指定的工程师。建完直接「待启动」，不进接单大厅
         Employee? lead = null;
         if (install)
@@ -364,11 +366,15 @@ public partial class OrderService
 
         Employee? shareTo = null;
         if (me.Role != Role.Sales && r.ShareSalesId != null)
+        {
             shareTo = await _db.Employees.FirstOrDefaultAsync(e => e.Id == r.ShareSalesId && e.Role == Role.Sales && e.Enabled)
                       ?? throw BizException.BadRequest("所选销售不存在或已停用");
+            if (shareTo.BranchId != branchId) throw BizException.BadRequest("只能分享给这张工单所属分公司的销售");
+        }
 
         var order = new WorkOrder
         {
+            BranchId = branchId,
             Kind = kind, AssigneeId = lead?.Id, ClaimedAt = lead == null ? null : now,
             Status = install ? OrderStatus.Accepted : OrderStatus.Pending, Source = r.Source.Value, ProblemType = r.ProblemType.Value, Urgency = r.Urgency.Value,
             ServiceType = r.ServiceType.Value, CustomerName = customer, ContactName = contact, ContactPhone = phone,
@@ -462,8 +468,8 @@ public partial class OrderService
     private void AddLog(WorkOrder o, Employee actor, string text, OrderStatus to, DateTime time, LogKind kind = LogKind.Status) =>
         _db.StatusLogs.Add(new StatusLog { Order = o, OrderId = o.Id, ActorId = actor.Id, Text = text, ToStatus = to, Time = time, Kind = kind });
 
-    private async Task<List<string>> SupervisorPhones() =>
-        await _db.Employees.Where(e => e.Role == Role.Supervisor && e.Enabled).Select(e => e.Phone).ToListAsync();
+    private async Task<List<string>> SupervisorPhones(WorkOrder o) =>
+        await _db.Employees.SupervisorsOf(o.BranchId).Where(e => e.Enabled).Select(e => e.Phone).ToListAsync();
 
     /// <summary>负责人 + 协助人的手机号（通知 @ 用）</summary>
     private static List<string> ParticipantPhones(WorkOrder o)
@@ -688,7 +694,7 @@ public partial class OrderService
         await tx.CommitAsync();
 
         await _notifier.NotifyAsync("工单待验收",
-            $"{me.Name} 提交了 **{o.CustomerName}**（{o.OrderNo}）的完工资料，请确认闭环。\n\n运行状况：{EnumText.Run(r.RunStatus!.Value)}", await SupervisorPhones());
+            $"{me.Name} 提交了 **{o.CustomerName}**（{o.OrderNo}）的完工资料，请确认闭环。\n\n运行状况：{EnumText.Run(r.RunStatus!.Value)}", await SupervisorPhones(o));
         await PushSupervisors(o, me, now, "工单待验收", $"{me.Name}提交了完工，请验收");
         return await _view.BuildDetail(id, user);
     }
@@ -994,7 +1000,7 @@ public partial class OrderService
         await _db.SaveChangesAsync();
         // 正文不得出现金额（群里有工程师）
         await _notifier.NotifyAsync("价格建议",
-            $"{me.Name} 对 **{o.CustomerName}**（{o.OrderNo}）提交了价格建议，请在工单详情中查看并定价。", await SupervisorPhones());
+            $"{me.Name} 对 **{o.CustomerName}**（{o.OrderNo}）提交了价格建议，请在工单详情中查看并定价。", await SupervisorPhones(o));
         return await _view.BuildDetail(id, user);
     }
 

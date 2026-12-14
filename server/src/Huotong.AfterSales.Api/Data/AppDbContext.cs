@@ -13,6 +13,119 @@ public class AppDbContext : DbContext
     /// </summary>
     public bool? DemoView { get; set; }
 
+    // ---------- v2.27 分公司 ----------
+    /// <summary>
+    /// 当前这次请求只能看哪个分公司；null = 不限（总部的人、启动、登录、命令行、单元测试）。
+    /// 每次请求在校验登录令牌时由 ApplyBranchScope 设置。
+    /// </summary>
+    public int? BranchScope { get; private set; }
+    /// <summary>
+    /// 别的分公司的工单里，当前用户也该看到的那几张：自己是负责人 / 协助人 / 待接手人 / 已退出的人 / 打过卡的；
+    /// 售后主管再加上「本分公司的工程师参与的」。跨分公司指派本来就少，所以是个很短的名单，每次请求算一次。
+    /// </summary>
+    public List<int> ExtraOrderIds { get; private set; } = new();
+    /// <summary>当前用户不是工程师（售后主管 / 销售 / 销售主管）：别的分公司的工单只能看不能改，保存时统一拦</summary>
+    private bool _foreignReadOnly;
+
+    public const string ForeignDenied = "这张工单属于其他分公司，只能查看，不能操作";
+
+    /// <summary>按当前登录人设置分公司范围。branchId 为 null（总部）时不限制。</summary>
+    public async Task ApplyBranchScope(int userId, Role role, int? branchId)
+    {
+        BranchScope = null;
+        ExtraOrderIds = new();
+        _foreignReadOnly = false;
+        if (branchId == null) return;
+        var b = branchId.Value;
+        var supervisor = role == Role.Supervisor;
+        // 这里要跨过分公司过滤去找，但测试 / 正式的隔离不能跨
+        var demo = DemoView;
+        var ids = await Orders.IgnoreQueryFilters()
+            .Where(o => (demo == null || o.IsDemo == demo) && o.BranchId != b)
+            .Where(o => o.AssigneeId == userId || o.PendingTransferToId == userId
+                        || o.Assistants.Any(a => a.EngineerId == userId)
+                        || o.Exits.Any(x => x.EngineerId == userId)
+                        || o.Punches.Any(p => p.EngineerId == userId)
+                        || (supervisor && (o.Assignee!.BranchId == b
+                                           || o.Assistants.Any(a => a.Engineer!.BranchId == b)
+                                           || o.Exits.Any(x => x.Engineer!.BranchId == b)
+                                           || o.Punches.Any(p => p.Engineer!.BranchId == b))))
+            .Select(o => o.Id).ToListAsync();
+        ExtraOrderIds = ids;
+        BranchScope = b;
+        _foreignReadOnly = role != Role.Engineer;
+    }
+
+    /// <summary>单元测试 / 命令行用：直接指定范围</summary>
+    public void SetBranchScope(int? branchId, IEnumerable<int>? extraOrderIds = null, bool foreignReadOnly = false)
+    {
+        BranchScope = branchId;
+        ExtraOrderIds = extraOrderIds?.ToList() ?? new();
+        _foreignReadOnly = branchId != null && foreignReadOnly;
+    }
+
+    /// <summary>
+    /// 动一张工单之前先问一句：售后主管 / 销售对别的分公司的工单只能看。
+    /// 保存时 GuardForeignOrders 还会再拦一次，这里是为了第一时间给出明白的提示（不然会先冒出别的业务提示）。
+    /// </summary>
+    public async Task EnsureCanModifyOrder(int orderId)
+    {
+        if (BranchScope == null || !_foreignReadOnly) return;
+        var scope = BranchScope;
+        if (await Orders.IgnoreQueryFilters().AnyAsync(o => o.Id == orderId && o.BranchId != scope && ExtraOrderIds.Contains(o.Id)))
+            throw BizException.Forbidden(ForeignDenied);
+    }
+
+    // 跨过分公司过滤、但不跨测试 / 正式隔离的查询：只用在「算别的分公司工程师手上有多少活」这种只出数字的地方
+    public IQueryable<WorkOrder> OrdersAllBranches => Orders.IgnoreQueryFilters().Where(o => DemoView == null || o.IsDemo == DemoView);
+    public IQueryable<Punch> PunchesAllBranches => Punches.IgnoreQueryFilters().Where(p => DemoView == null || p.Order!.IsDemo == DemoView);
+    public IQueryable<OrderAssistant> AssistantsAllBranches => OrderAssistants.IgnoreQueryFilters().Where(a => DemoView == null || a.Order!.IsDemo == DemoView);
+
+    /// <summary>有分公司的人新建的工单 / 客户自动归到他的分公司（服务层已经写了的不动）</summary>
+    private void StampBranch()
+    {
+        if (BranchScope == null) return;
+        foreach (var e in ChangeTracker.Entries())
+        {
+            if (e.State != EntityState.Added) continue;
+            if (e.Entity is WorkOrder o) o.BranchId ??= BranchScope;
+            else if (e.Entity is Customer c) c.BranchId ??= BranchScope;
+        }
+    }
+
+    /// <summary>售后主管 / 销售能看到别的分公司的单（本分公司的人被派过去了），但不能改：这一批改动里只要碰到别的分公司的工单就整批拒绝</summary>
+    private void GuardForeignOrders()
+    {
+        if (BranchScope == null || !_foreignReadOnly) return;
+        var ids = new HashSet<int>();
+        foreach (var e in ChangeTracker.Entries())
+        {
+            if (e.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted)) continue;
+            switch (e.Entity)
+            {
+                case WorkOrder o when e.State != EntityState.Added: ids.Add(o.Id); break;
+                case Punch x: ids.Add(x.OrderId); break;
+                case StatusLog x: ids.Add(x.OrderId); break;
+                case OrderAssistant x: ids.Add(x.OrderId); break;
+                case WorkLog x: ids.Add(x.OrderId); break;
+                case OrderRequest x: ids.Add(x.OrderId); break;
+                case OrderCharge x: ids.Add(x.OrderId); break;
+                case PriceSuggestion x: ids.Add(x.OrderId); break;
+                case FactoryRecord x: ids.Add(x.OrderId); break;
+                case OrderDevice x: ids.Add(x.OrderId); break;
+                case OrderTransfer x: ids.Add(x.OrderId); break;
+                case OrderExit x: ids.Add(x.OrderId); break;
+                case StoredFile x when x.OrderId != null: ids.Add(x.OrderId.Value); break;
+            }
+        }
+        ids.Remove(0); // 和新工单一起保存的子记录，外键还没生成
+        if (ids.Count == 0) return;
+        var scope = BranchScope;
+        var list = ids.ToList();
+        if (Orders.IgnoreQueryFilters().Any(o => list.Contains(o.Id) && o.BranchId != scope))
+            throw BizException.Forbidden(ForeignDenied);
+    }
+
     /// <summary>测试账号新建的工单 / 客户 / 账号自动带上测试标记</summary>
     private void StampDemo()
     {
@@ -29,15 +142,20 @@ public class AppDbContext : DbContext
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         StampDemo();
+        StampBranch();
+        GuardForeignOrders();
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         StampDemo();
+        StampBranch();
+        GuardForeignOrders();
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
 
+    public DbSet<Branch> Branches => Set<Branch>();
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<WorkOrder> Orders => Set<WorkOrder>();
     public DbSet<Punch> Punches => Set<Punch>();
@@ -58,22 +176,45 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder b)
     {
-        // v2.25 测试数据隔离：所有读取路径统一过滤（要跨过去时用 IgnoreQueryFilters）
+        // v2.25 测试数据隔离 + v2.27 分公司隔离：所有读取路径统一过滤（要跨过去时用 IgnoreQueryFilters）。
+        // 分公司这一层：员工表不过滤（跨分公司指派时要能显示对方的名字，名单由各服务自己按分公司取）；
+        // 工单 = 本分公司的 + ExtraOrderIds 里那几张；工单的子记录跟着工单走；客户只看本分公司的。
+        // 过滤条件里只用工单自己的列，不要用导航到别的带过滤的表（会循环）。
         b.Entity<Employee>().HasQueryFilter(x => DemoView == null || x.IsDemo == DemoView);
-        b.Entity<WorkOrder>().HasQueryFilter(x => DemoView == null || x.IsDemo == DemoView);
-        b.Entity<Customer>().HasQueryFilter(x => DemoView == null || x.IsDemo == DemoView);
-        b.Entity<Registration>().HasQueryFilter(x => DemoView != true);
-        b.Entity<Punch>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
-        b.Entity<StatusLog>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
-        b.Entity<OrderAssistant>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
-        b.Entity<WorkLog>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
-        b.Entity<OrderRequest>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
-        b.Entity<OrderCharge>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
-        b.Entity<PriceSuggestion>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
-        b.Entity<FactoryRecord>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
-        b.Entity<OrderDevice>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
-        b.Entity<OrderTransfer>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
-        b.Entity<OrderExit>().HasQueryFilter(x => DemoView == null || x.Order!.IsDemo == DemoView);
+        b.Entity<WorkOrder>().HasQueryFilter(x => (DemoView == null || x.IsDemo == DemoView)
+            && (BranchScope == null || x.BranchId == BranchScope || ExtraOrderIds.Contains(x.Id)));
+        b.Entity<Customer>().HasQueryFilter(x => (DemoView == null || x.IsDemo == DemoView)
+            && (BranchScope == null || x.BranchId == BranchScope));
+        b.Entity<Registration>().HasQueryFilter(x => DemoView != true
+            && (BranchScope == null || x.BranchId == null || x.BranchId == BranchScope));
+        b.Entity<Punch>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+            && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
+        b.Entity<StatusLog>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+            && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
+        b.Entity<OrderAssistant>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+            && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
+        b.Entity<WorkLog>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+            && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
+        b.Entity<OrderRequest>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+            && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
+        b.Entity<OrderCharge>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+            && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
+        b.Entity<PriceSuggestion>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+            && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
+        b.Entity<FactoryRecord>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+            && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
+        b.Entity<OrderDevice>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+            && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
+        b.Entity<OrderTransfer>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+            && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
+        b.Entity<OrderExit>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+            && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
+
+        b.Entity<Branch>(e =>
+        {
+            e.Property(x => x.Name).HasMaxLength(50);
+            e.HasIndex(x => x.Name).IsUnique();
+        });
 
         b.Entity<Employee>(e =>
         {
@@ -91,6 +232,7 @@ public class AppDbContext : DbContext
             e.HasIndex(x => x.OpenId);
             e.HasOne(x => x.AvatarFile).WithMany().HasForeignKey(x => x.AvatarFileId).OnDelete(DeleteBehavior.SetNull);
             e.Ignore(x => x.Surname);
+            e.HasIndex(x => x.BranchId);
         });
 
         b.Entity<WorkOrder>(e =>
@@ -104,6 +246,7 @@ public class AppDbContext : DbContext
             e.HasOne(x => x.Sales).WithMany().HasForeignKey(x => x.SalesId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.SalesSharedBy).WithMany().HasForeignKey(x => x.SalesSharedById).OnDelete(DeleteBehavior.Restrict);
             e.HasIndex(x => x.SalesId);
+            e.HasIndex(x => x.BranchId);
         });
         b.Entity<StoredFile>(e => e.Property(x => x.PhotoStage).HasMaxLength(10));
         b.Entity<OrderRequest>(e => e.Property(x => x.TargetServiceType).HasConversion<string>().HasMaxLength(20));
@@ -118,6 +261,7 @@ public class AppDbContext : DbContext
             e.Property(x => x.Note).HasMaxLength(500);
             e.Property(x => x.SatDate).HasMaxLength(10);
             e.HasIndex(x => new { x.OwnerId, x.Name }).IsUnique();
+            e.HasIndex(x => x.BranchId);
         });
 
         b.Entity<InboxItem>(e =>

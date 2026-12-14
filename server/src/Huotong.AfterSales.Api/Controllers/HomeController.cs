@@ -28,10 +28,10 @@ public class HomeController : ApiControllerBase
 
     /// <summary>v2.2 在职销售名单（工程师发起收费确认时选人）</summary>
     [HttpGet("api/sales")]
-    public async Task<ApiResponse<List<UserBrief>>> Sales() => Ok(await _home.Sales());
+    public async Task<ApiResponse<List<UserBrief>>> Sales([FromQuery] int? orderId = null) => Ok(await _home.Sales(Me, orderId));
 
     /// <summary>工程师负载；v1.1 起对工程师开放（负责人申请协助人时要选人）</summary>
     [HttpGet("api/engineers")]
     [Authorize(Roles = "Supervisor,Engineer")]
-    public async Task<ApiResponse<List<EngineerLoadDto>>> Engineers() => Ok(await _home.Engineers());
+    public async Task<ApiResponse<List<EngineerLoadDto>>> Engineers([FromQuery] bool allBranches = false) => Ok(await _home.Engineers(Me, allBranches));
 }

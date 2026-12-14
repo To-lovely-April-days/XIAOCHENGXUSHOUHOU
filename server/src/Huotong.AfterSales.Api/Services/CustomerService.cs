@@ -60,7 +60,8 @@ public class CustomerService
     /// <summary>把工单里出现过、客户列表里还没有的客户补进来</summary>
     private async Task Sync(int ownerId, List<WorkOrder> orders)
     {
-        var have = (await _db.Customers.Where(c => c.OwnerId == ownerId).Select(c => c.Name).ToListAsync()).ToHashSet();
+        // 同一位销售名下客户不能重名（唯一索引），所以查重要连别的分公司的一起看（调过分公司的销售才会碰到）
+        var have = (await _db.Customers.IgnoreQueryFilters().Where(c => c.OwnerId == ownerId).Select(c => c.Name).ToListAsync()).ToHashSet();
         var added = false;
         foreach (var g in orders.GroupBy(o => o.CustomerName.Trim()))
         {
@@ -71,6 +72,8 @@ public class CustomerService
                 .GroupBy(d => (d.Name, d.Sn, d.Model)).Select(x => x.First()).Take(MaxDevices).ToList();
             _db.Customers.Add(new Customer
             {
+                // v2.27 客户跟着工单的分公司走（总经理打开客户列表时也会走到这里，不能靠「当前登录人的分公司」）
+                BranchId = last.BranchId, IsDemo = last.IsDemo,
                 OwnerId = ownerId, Name = g.Key, ContactName = last.ContactName, ContactPhone = last.ContactPhone,
                 Address = last.Address, Latitude = last.Latitude, Longitude = last.Longitude,
                 ProjectNo = last.ProjectNo ?? "", SatSigned = last.SatSigned, SatDate = last.SatDate ?? "",
@@ -120,7 +123,7 @@ public class CustomerService
     /// <summary>总经理：所有销售的客户放在一起（先把每位销售工单里的客户整理进来），可以按销售筛</summary>
     private async Task<List<CustomerListItem>> ListAll(string? keyword, int? ownerId)
     {
-        var salesPeople = await _db.Employees.AsNoTracking().Where(e => e.Role == Role.Sales).ToListAsync();
+        var salesPeople = await _db.Employees.AsNoTracking().InScope(_db).Where(e => e.Role == Role.Sales).ToListAsync();
         var names = salesPeople.ToDictionary(e => e.Id, e => e.Name);
         var ordersBy = new Dictionary<int, List<WorkOrder>>();
         foreach (var e in salesPeople)
@@ -220,7 +223,7 @@ public class CustomerService
     {
         NeedSales(user);
         var name = Req(r.Name, "客户单位", 100);
-        if (await _db.Customers.AnyAsync(c => c.OwnerId == user.Id && c.Name == name)) throw BizException.Conflict("已经有这个客户了");
+        if (await _db.Customers.IgnoreQueryFilters().AnyAsync(c => c.OwnerId == user.Id && c.Name == name)) throw BizException.Conflict("已经有这个客户了");
         var now = _clock.Now;
         var c = new Customer { OwnerId = user.Id, Name = name, CreatedAt = now, UpdatedAt = now };
         Apply(c, r);

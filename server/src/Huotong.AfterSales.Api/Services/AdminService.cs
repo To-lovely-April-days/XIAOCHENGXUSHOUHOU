@@ -265,11 +265,13 @@ public partial class AdminService
     {
         Id = e.Id, Name = e.Name, Phone = e.Phone, Role = e.Role, RoleName = Positions.Name(e.DisplayPosition), Position = e.DisplayPosition, IsAdmin = e.IsAdmin, CanApprove = e.CanApprove, Department = e.Department,
         Enabled = e.Enabled, Bound = !string.IsNullOrEmpty(e.OpenId), AvatarUrl = e.AvatarFile == null ? null : _files.Url(e.AvatarFile),
-        HasPassword = !string.IsNullOrEmpty(e.PasswordHash)
+        HasPassword = !string.IsNullOrEmpty(e.PasswordHash),
+        BranchId = e.BranchId, BranchName = _view.BranchName(e.BranchId)
     };
 
+    /// <summary>v2.27 有分公司的管理员只看本分公司的账号；总部的看全部</summary>
     public async Task<List<EmployeeDto>> Employees() =>
-        (await _db.Employees.Include(e => e.AvatarFile).OrderBy(e => e.Role).ThenBy(e => e.Id).ToListAsync()).Select(ToDto).ToList();
+        (await _db.Employees.Include(e => e.AvatarFile).InScope(_db).OrderBy(e => e.Role).ThenBy(e => e.Id).ToListAsync()).Select(ToDto).ToList();
 
     /// <summary>v1.7 岗位：优先 Position，没传按 Role 推；都没传报错</summary>
     public static Position ResolvePosition(Position? position, Role? role) =>
@@ -303,8 +305,11 @@ public partial class AdminService
     {
         var v = await ValidateEmployee(r, null);
         if (!string.IsNullOrEmpty(r.Password)) PasswordPolicy.Ensure(r.Password, "初始密码");
+        var newAdmin = v.Position == Position.Admin || r.IsAdmin == true;
+        var branchId = await BranchRules.ForEmployee(_db, v.Position, newAdmin, r.BranchId, null, existing: false);
         var e = new Employee
         {
+            BranchId = branchId,
             Name = v.Name, Phone = v.Phone, Position = v.Position, Role = Positions.ToRole(v.Position),
             // v2.18 总经理只看不操作：不带管理员权限和注册审批权限
             // v2.20 总经理助理：自带注册审批权限，不带管理员权限
@@ -314,7 +319,7 @@ public partial class AdminService
         };
         if (!string.IsNullOrEmpty(r.Password)) e.PasswordHash = PasswordPolicy.Hash(e, r.Password);
         // v1.5：主管直接建了账号，同手机号还在排队 / 被驳回的注册申请就没有意义了
-        _db.Registrations.RemoveRange(await _db.Registrations.Where(x => x.Phone == v.Phone && x.Status != RegistrationStatus.Approved).ToListAsync());
+        _db.Registrations.RemoveRange(await _db.Registrations.IgnoreQueryFilters().Where(x => x.Phone == v.Phone && x.Status != RegistrationStatus.Approved).ToListAsync());
         _db.Employees.Add(e);
         await _db.SaveChangesAsync();
         return ToDto(e);
@@ -323,8 +328,11 @@ public partial class AdminService
     public async Task<EmployeeDto> UpdateEmployee(int id, EmployeeUpdateRequest r, CurrentUser user)
     {
         var e = await _db.Employees.Include(x => x.AvatarFile).FirstOrDefaultAsync(x => x.Id == id) ?? throw BizException.NotFound("员工不存在");
+        BranchRules.EnsureManageable(_db, e);
         var v = await ValidateEmployee(r, id, e.Department);
         var role = Positions.ToRole(v.Position);
+        // v2.27 调分公司：只换他以后看到什么、新建的单归哪里；他以前建的单、名下的客户留在原来的分公司
+        var branchId = await BranchRules.ForEmployee(_db, v.Position, v.Position == Position.Admin || (r.IsAdmin ?? e.IsAdmin), r.BranchId, e.BranchId, existing: true);
         // 没传 isAdmin（旧客户端）时保持原样；管理员岗位恒为管理员
         var isAdmin = v.Position != Position.GeneralManager && v.Position != Position.Assistant && (v.Position == Position.Admin || (r.IsAdmin ?? e.IsAdmin));
         // v2.21 和原来的自己比（总经理助理从电脑后台登录时也能打开自己的账号保存，只是不能改岗位、停用自己）
@@ -345,6 +353,7 @@ public partial class AdminService
         if (v.Position == Position.GeneralManager) e.CanApprove = false;
         if (v.Position == Position.Assistant) e.CanApprove = true;
         e.Department = v.Dept;
+        e.BranchId = branchId;
         if (r.Enabled != null) e.Enabled = r.Enabled.Value;
         if (wasActiveEngineer && !(e.Enabled && e.Role == Role.Engineer))
             await ExpireTransfersTo(e, user, !e.Enabled ? "接手人账号已停用" : "接手人已不是工程师");
@@ -377,6 +386,7 @@ public partial class AdminService
     public async Task<EmployeeDto> Unbind(int id)
     {
         var e = await _db.Employees.Include(x => x.AvatarFile).FirstOrDefaultAsync(x => x.Id == id) ?? throw BizException.NotFound("员工不存在");
+        BranchRules.EnsureManageable(_db, e);
         e.OpenId = null;
         e.TokenVersion++; // 解绑后旧登录令牌失效
         await _db.SaveChangesAsync();

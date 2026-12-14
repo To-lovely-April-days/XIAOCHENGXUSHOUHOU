@@ -31,6 +31,9 @@ const POS_HINT = {
   Assistant: '总经理助理可以登录电脑后台，进来后和管理员一样（工单、打卡、工时、文件、账号管理都能用）；在小程序里只有审批、人员、工时、我的四个菜单，看不到工单。',
 };
 const MOBILE_RE = /^1\d{10}$/;
+// v2.27 分公司：管理员 / 总经理 / 助理固定在总部；其余岗位要归到一个分公司（带管理员权限的可以留在总部）
+const HQ_POS = ['Admin', 'GeneralManager', 'Assistant'];
+const HQ = 0; // 提交时 branchId = 0 表示「放到总部」
 
 /** 密码强度：≥ 8 位且同时含字母和数字（与后端规则一致） */
 function passwordError(p) {
@@ -43,12 +46,14 @@ function passwordError(p) {
 
 const AccountsEditModal = {
   name: 'AccountsEditModal',
-  props: { employee: { type: Object, default: null } },
+  props: { employee: { type: Object, default: null }, branches: { type: Array, default: () => [] }, defaultBranch: { type: Number, default: null } },
   emits: ['close', 'saved'],
   data() {
     const e = this.employee;
     return {
       form: {
+        // '' = 还没选；0 = 总部；其余是分公司 id
+        branchId: e ? (e.branchId == null ? HQ : e.branchId) : (this.defaultBranch || (this.branches.length === 1 ? this.branches[0].id : '')),
         name: e ? e.name : '',
         phone: e ? e.phone : '',
         role: e ? (e.position || e.role) : 'Engineer',
@@ -77,6 +82,26 @@ const AccountsEditModal = {
     adminOn() { return this.form.role === 'Admin' || (this.form.role !== 'GeneralManager' && this.form.role !== 'Assistant' && this.form.isAdmin); },
     isEdit() { return !!this.employee; },
     isSelf() { return this.isEdit && store.user && store.user.id === this.employee.id; },
+    // ---- v2.27 分公司
+    hasBranches() { return this.branches.length > 0 || (this.isEdit && this.employee.branchId != null); },
+    /** 我自己是不是总部的（只有总部的管理员能把人调到别的分公司 / 放到总部） */
+    iAmHq() { return !(store.user && store.user.branchId != null); },
+    hqFixed() { return HQ_POS.includes(this.form.role); },
+    /** 下拉里的分公司：启用的 + 这个人现在所在的（就算已停用也留着，不强迫改） */
+    branchOptions() {
+      const list = this.branches.slice();
+      const e = this.employee;
+      if (e && e.branchId != null && !list.some(b => b.id === e.branchId)) list.push({ id: e.branchId, name: (e.branchName || '原分公司') + '（已停用）' });
+      return list;
+    },
+    branchHint() {
+      if (this.hqFixed) return '管理员、总经理、总经理助理属于总部，能看到所有分公司';
+      if (!this.iAmHq) return '你只能管理本分公司的账号；要调到别的分公司请找总部的管理员';
+      if (this.form.branchId === HQ) return '放在总部的管理员能看到、能操作所有分公司的工单';
+      if (this.isEdit && this.employee.branchId != null && this.form.branchId !== this.employee.branchId)
+        return '调过去之后他看到的是新分公司的工单；以前建的单、名下的客户留在原来的分公司，手上没干完的单还能继续干';
+      return '只看得到本分公司的工单和客户，新建的工单归这个分公司';
+    },
     phoneChanged() { return this.isEdit && this.employee.bound && this.form.phone.trim() !== this.employee.phone; },
   },
   methods: {
@@ -91,6 +116,10 @@ const AccountsEditModal = {
       else if (!MOBILE_RE.test(phone)) errors.phone = '请填写 11 位手机号';
       if (!f.role) errors.role = '请选择角色';
       if (!f.department) errors.department = '请选择部门';
+      if (this.hasBranches && !this.hqFixed) {
+        if (f.branchId === '') errors.branchId = '请选择所属分公司';
+        else if (f.branchId === HQ && !this.adminOn) errors.branchId = '只有带管理员权限的账号可以放在总部，其他人请选一个分公司';
+      }
       if (!this.isEdit && f.password) { const pe = passwordError(f.password); if (pe) errors.password = pe; }
       this.errors = errors;
       return !Object.keys(errors).length;
@@ -104,6 +133,8 @@ const AccountsEditModal = {
       if (this.saving || !this.validate()) return;
       const f = this.form;
       const body = { name: f.name.trim(), phone: f.phone.trim(), position: f.role, department: f.department, isAdmin: this.adminOn, canApprove: !!f.canApprove };
+      // 分公司的管理员不传（后端固定归到他自己的分公司）；总部岗位不传（后端固定放总部）
+      if (this.hasBranches && this.iAmHq && !this.hqFixed && f.branchId !== '') body.branchId = f.branchId;
       this.saving = true;
       this.serverError = '';
       try {
@@ -155,6 +186,17 @@ const AccountsEditModal = {
           <option v-for="d in deptOptions" :key="d" :value="d">{{ d }}</option>
         </select>
         <span v-if="errors.department" class="field-error">{{ errors.department }}</span>
+      </label>
+      <label v-if="hasBranches" class="field span-2">
+        <span class="field-label">所属分公司<span class="req">*</span></span>
+        <select v-if="hqFixed" class="select" disabled><option>总部</option></select>
+        <select v-else class="select" :class="{ invalid: errors.branchId }" v-model="form.branchId" :disabled="!iAmHq" @change="clearError('branchId')">
+          <option value="" disabled>请选择</option>
+          <option v-for="b in branchOptions" :key="b.id" :value="b.id">{{ b.name }}</option>
+          <option v-if="iAmHq && (adminOn || form.branchId === 0)" :value="0">总部</option>
+        </select>
+        <span v-if="errors.branchId" class="field-error">{{ errors.branchId }}</span>
+        <span v-else class="field-hint">{{ branchHint }}</span>
       </label>
       <div class="field span-2">
         <span class="field-label">管理员权限</span>
@@ -365,17 +407,25 @@ const AccountsHandoverModal = {
 
 const RegistrationApproveModal = {
   name: 'RegistrationApproveModal',
-  props: { item: { type: Object, required: true } },
+  props: { item: { type: Object, required: true }, branches: { type: Array, default: () => [] } },
   emits: ['close', 'done'],
   data() {
+    const want = this.item.branchId;
     return {
-      form: { name: this.item.name || '', role: '', department: '', isAdmin: false },
+      form: { name: this.item.name || '', role: '', department: '', isAdmin: false,
+        branchId: want != null && this.branches.some(b => b.id === want) ? want : (this.branches.length === 1 ? this.branches[0].id : '') },
       departments: DEPARTMENTS,
       posHint: POS_HINT,
       error: '',
       saving: false,
       roleOptions: ROLE_KEYS.map(k => ({ value: k, label: ROLE[k].label })),
     };
+  },
+  computed: {
+    iAmHq() { return !(store.user && store.user.branchId != null); },
+    hqFixed() { return HQ_POS.includes(this.form.role); },
+    /** 总部审批、选的又是普通岗位时才要选分公司；分公司的审批人批的人固定进他自己的分公司 */
+    needBranch() { return this.iAmHq && this.branches.length > 0 && !!this.form.role && !this.hqFixed; },
   },
   methods: {
     defaultDept(role) { return DEFAULT_DEPT[role] || ''; },
@@ -385,10 +435,13 @@ const RegistrationApproveModal = {
       if (!name) { this.error = '请填写姓名'; return; }
       if (!this.form.role) { this.error = '请选择角色'; return; }
       if (!this.form.department) { this.error = '请选择部门'; return; }
+      if (this.needBranch && this.form.branchId === '') { this.error = '请选择所属分公司'; return; }
       this.saving = true;
       this.error = '';
       try {
-        const dto = await api.admin.approveRegistration(this.item.id, { position: this.form.role, name, department: this.form.department, isAdmin: this.form.role === 'Admin' || this.form.isAdmin });
+        const body = { position: this.form.role, name, department: this.form.department, isAdmin: this.form.role === 'Admin' || this.form.isAdmin };
+        if (this.needBranch) body.branchId = this.form.branchId;
+        const dto = await api.admin.approveRegistration(this.item.id, body);
         toast(`已通过，「${name}」现在可以登录了`, 'success');
         this.$emit('done', dto);
       } catch (e) {
@@ -416,6 +469,15 @@ const RegistrationApproveModal = {
           <option value="" disabled>请选择</option>
           <option v-for="d in departments" :key="d" :value="d">{{ d }}</option>
         </select></label>
+      <label v-if="needBranch" class="field"><span class="field-label">所属分公司<span class="req">*</span></span>
+        <select class="select" v-model="form.branchId" @change="error = ''">
+          <option value="" disabled>请选择</option>
+          <option v-for="b in branches" :key="b.id" :value="b.id">{{ b.name }}</option>
+        </select>
+        <span class="field-hint">{{ item.branchName ? '申请人自己选的是「' + item.branchName + '」' : '申请人没有选分公司' }}</span>
+      </label>
+      <p v-else-if="branches.length && form.role && hqFixed" class="field-hint">这个岗位属于总部，能看到所有分公司。</p>
+      <p v-else-if="!iAmHq && branches.length" class="field-hint">通过后归到你所在的分公司「{{ branches[0].name }}」。</p>
       <label v-if="form.role && form.role !== 'Admin' && form.role !== 'GeneralManager' && form.role !== 'Assistant'" class="accounts-admin-check">
         <input type="checkbox" v-model="form.isAdmin"> 同时给管理员权限（可登录电脑后台、管理账号）
       </label>
@@ -483,6 +545,8 @@ export default {
       error: '',
       keyword: '',
       role: '',
+      branches: [],        // v2.27 可选的分公司（启用的；分公司的管理员只有自己那一个）
+      branch: '',          // 按分公司筛：'' 全部 / 'hq' 总部 / 'none' 还没归分公司 / 分公司 id
       editing: null,      // null = 关闭；{ employee: null } = 新增；{ employee } = 编辑
       pwdTarget: null,
       handoverTarget: null, // v2.23 销售转接
@@ -497,11 +561,33 @@ export default {
   computed: {
     kw() { return this.keyword.trim().toLowerCase(); },
     /** 按关键字过滤后的列表（tab 数量也基于此） */
+    iAmHq() { return !(store.user && store.user.branchId != null); },
+    /** 有没有分公司这回事（一个都没建时整页和以前一样） */
+    hasBranches() { return this.branches.length > 0 || this.items.some(e => e.branchId != null); },
+    /** 普通岗位、不带管理员权限，却还没归到任何分公司的人（他们现在能看到所有分公司） */
+    unassigned() { return this.hasBranches ? this.items.filter(e => this.isUnassigned(e)) : []; },
+    branchFilters() {
+      const list = [{ key: '', label: '全部分公司' }].concat(this.branches.map(b => ({ key: String(b.id), label: b.name })));
+      // 已停用的分公司里要是还有人，也给个筛选项
+      this.items.forEach(e => {
+        if (e.branchId != null && !list.some(x => x.key === String(e.branchId))) list.push({ key: String(e.branchId), label: (e.branchName || '分公司') + '（已停用）' });
+      });
+      list.push({ key: 'hq', label: '总部' });
+      if (this.unassigned.length) list.push({ key: 'none', label: '还没归分公司（' + this.unassigned.length + '）' });
+      return list;
+    },
+    inBranch() {
+      const b = this.branch;
+      if (!b || !this.hasBranches) return this.items;
+      if (b === 'none') return this.unassigned;
+      if (b === 'hq') return this.items.filter(e => e.branchId == null && !this.isUnassigned(e));
+      return this.items.filter(e => String(e.branchId) === b);
+    },
     searched() {
       const kw = this.kw;
-      if (!kw) return this.items;
+      if (!kw) return this.inBranch;
       const digits = kw.replace(/\s+/g, '');
-      return this.items.filter(e => (e.name || '').toLowerCase().includes(kw) || (e.phone || '').includes(digits));
+      return this.inBranch.filter(e => (e.name || '').toLowerCase().includes(kw) || (e.phone || '').includes(digits));
     },
     counts() {
       const c = { '': this.searched.length };
@@ -534,6 +620,7 @@ export default {
         this.role = ROLE_KEYS.includes(r) ? r : '';
         const k = (q && q.keyword) || '';
         if (k !== this.keyword.trim()) this.keyword = k;
+        this.branch = (q && q.branch) || '';
       },
       deep: true,
       immediate: true,
@@ -545,8 +632,10 @@ export default {
       this.loading = true;
       this.error = '';
       try {
-        const [list, regs] = await Promise.all([api.admin.employees(), api.admin.registrations().catch(() => null)]);
+        const [list, regs, branches] = await Promise.all([api.admin.employees(), api.admin.registrations().catch(() => null),
+          api.admin.branchOptions().catch(() => null)]);
         this.items = Array.isArray(list) ? list : [];
+        if (Array.isArray(branches)) this.branches = branches;
         if (regs) {
           this.regs = Array.isArray(regs.items) ? regs.items : [];
           store.counts.registrations = regs.pendingCount ?? this.pendingRegs.length;
@@ -568,6 +657,10 @@ export default {
       refreshCounts();
     },
     setRole(key) { updateQuery({ role: key }); },
+    setBranch(key) { updateQuery({ branch: key }); },
+    isUnassigned(e) { return e.branchId == null && !e.isAdmin && !HQ_POS.includes(e.position || e.role); },
+    /** 新增账号时默认放进当前筛着的那个分公司 */
+    defaultBranch() { const n = Number(this.branch); return Number.isInteger(n) && n > 0 && this.branches.some(b => b.id === n) ? n : null; },
     onSearch(v) { updateQuery({ keyword: (v || '').trim() }); },
     roleLabel(e) { return e.roleName || POS[e.position] || POS[e.role] || e.role; },
     isSelf(e) { return this.meId != null && e.id === this.meId; },
@@ -622,6 +715,7 @@ export default {
       try {
         const dto = await api.admin.updateEmployee(e.id, {
           name: e.name, phone: e.phone, position: e.position || e.role, isAdmin: !!e.isAdmin, canApprove: !!e.canApprove, department: e.department || '', enabled: enable,
+          // 不带 branchId = 分公司不动
         });
         if (dto && dto.id != null) this.upsert(dto);
         else e.enabled = enable;
@@ -659,7 +753,7 @@ export default {
         <thead><tr><th>姓名</th><th>手机号</th><th>提交时间</th><th class="text-right">操作</th></tr></thead>
         <tbody>
           <tr v-for="x in pendingRegs" :key="x.id">
-            <td><span class="accounts-name ellipsis">{{ x.name }}</span></td>
+            <td><span class="accounts-name ellipsis">{{ x.name }}</span><span v-if="x.branchName" class="accounts-branch">想加入 {{ x.branchName }}</span></td>
             <td class="accounts-phone">{{ x.phone }}</td>
             <td class="accounts-phone">{{ regTime(x.submittedAt) }}</td>
             <td>
@@ -692,8 +786,15 @@ export default {
       </template>
     </section>
 
+    <p v-if="loaded && unassigned.length" class="branches-warn" role="alert"><Icon name="info" :size="14" />
+      还有 {{ unassigned.length }} 个人没有归到任何分公司，他们现在能看到所有分公司的工单。
+      <button type="button" class="btn-link" @click="setBranch('none')">把他们列出来</button>，逐个点「编辑」选一个分公司。</p>
+
     <section class="card">
       <div class="toolbar">
+        <select v-if="hasBranches && iAmHq" class="select accounts-branch-filter" aria-label="按分公司筛选" :value="branch" @change="setBranch($event.target.value)">
+          <option v-for="b in branchFilters" :key="b.key" :value="b.key">{{ b.label }}</option>
+        </select>
         <div class="tabs" role="tablist" aria-label="按角色筛选">
           <button v-for="t in roleTabs" :key="t.key" type="button" class="tab" role="tab"
             :aria-selected="role === t.key ? 'true' : 'false'" @click="setRole(t.key)">
@@ -714,7 +815,7 @@ export default {
           </colgroup>
           <thead>
             <tr>
-              <th>姓名</th><th>手机号</th><th>角色</th><th>部门</th>
+              <th>姓名</th><th>手机号</th><th>角色</th><th>{{ hasBranches ? '部门 / 分公司' : '部门' }}</th>
               <th>微信绑定</th><th>登录密码</th><th>状态</th><th class="text-right">操作</th>
             </tr>
           </thead>
@@ -729,7 +830,10 @@ export default {
               </td>
               <td class="accounts-phone">{{ e.phone }}</td>
               <td>{{ roleLabel(e) }}<Tag v-if="e.isAdmin && e.position !== 'Admin'" tone="neutral" class="accounts-admin-tag">管理员</Tag><Tag v-if="e.canApprove" tone="success" class="accounts-admin-tag">审批</Tag></td>
-              <td><span class="ellipsis accounts-dept" :class="{ 'text-faint': !e.department }">{{ e.department || '—' }}</span></td>
+              <td>
+                <span class="ellipsis accounts-dept" :class="{ 'text-faint': !e.department }">{{ e.department || '—' }}</span>
+                <span v-if="hasBranches" class="accounts-branch" :class="{ 'accounts-branch-none': isUnassigned(e) }">{{ isUnassigned(e) ? '还没归分公司' : (e.branchName || '总部') }}</span>
+              </td>
               <td>
                 <Tag v-if="e.bound" tone="success">已绑定</Tag>
                 <span v-else class="text-faint">未绑定</span>
@@ -765,8 +869,8 @@ export default {
     <p class="accounts-note"><Icon name="info" :size="14" />员工用手机号 + 密码登录小程序，登录后自动绑定微信用于接收工单提醒。忘记密码时在这里「重置密码」。</p>
   </div>
 
-  <AccountsEditModal v-if="editing" :employee="editing.employee" @close="editing = null" @saved="onSaved" />
-  <RegistrationApproveModal v-if="approving" :item="approving" @close="approving = null" @done="onRegDone" />
+  <AccountsEditModal v-if="editing" :employee="editing.employee" :branches="branches" :default-branch="defaultBranch()" @close="editing = null" @saved="onSaved" />
+  <RegistrationApproveModal v-if="approving" :item="approving" :branches="branches" @close="approving = null" @done="onRegDone" />
   <RegistrationRejectModal v-if="rejecting" :item="rejecting" @close="rejecting = null" @done="onRegDone" />
   <AccountsPasswordModal v-if="pwdTarget" :employee="pwdTarget" @close="pwdTarget = null" @saved="onPasswordSaved" />
   <AccountsHandoverModal v-if="handoverTarget" :employee="handoverTarget" :self="isSelf(handoverTarget)" @close="handoverTarget = null" @done="onHandoverDone" />`,

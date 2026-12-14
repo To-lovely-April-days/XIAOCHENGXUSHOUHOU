@@ -8,6 +8,7 @@ namespace Huotong.AfterSales.Api.Controllers;
 
 [Route("api/orders")]
 [Authorize]
+[ForeignOrderGuard]
 public class OrdersController : ApiControllerBase
 {
     private readonly OrderService _orders;

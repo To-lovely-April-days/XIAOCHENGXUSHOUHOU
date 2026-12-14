@@ -10,6 +10,7 @@ import PunchesView from './views/punches.js';
 import HoursView from './views/hours.js';
 import FilesView from './views/files.js';
 import AccountsView from './views/accounts.js';
+import BranchesView from './views/branches.js';
 
 const { createApp } = window.Vue;
 
@@ -20,7 +21,11 @@ export const ROUTES = {
   '/hours': { title: '工时统计', icon: 'clock', component: HoursView },
   '/files': { title: '文件', icon: 'folder', component: FilesView },
   '/accounts': { title: '账号管理', icon: 'users', component: AccountsView },
+  // v2.27 只有总部的管理员（没有归到某个分公司的）看得到
+  '/branches': { title: '分公司', icon: 'building', component: BranchesView, hqOnly: true },
 };
+/** 这个菜单当前登录人能不能用 */
+const allowed = (path) => !ROUTES[path].hqOnly || !(store.user && store.user.branchId != null);
 const DEFAULT_PATH = '/orders';
 
 // ---------------------------------------------------------------- 修改密码
@@ -74,7 +79,7 @@ const AppShell = {
   data() { return { store, route, menuOpen: false, showPwd: false }; },
   computed: {
     nav() {
-      return Object.keys(ROUTES).map(path => ({
+      return Object.keys(ROUTES).filter(allowed).map(path => ({
         path, title: ROUTES[path].title, icon: ROUTES[path].icon,
         active: route.path === path,
         count: path === '/orders' ? store.counts.pending : (path === '/accounts' ? store.counts.registrations : null),
@@ -133,7 +138,7 @@ const AppShell = {
       </div>
       <div class="side-user" ref="userBox">
         <Avatar :user="user" :size="28" />
-        <div class="side-user-text"><div class="side-user-name">{{ user.name }}</div><div class="side-user-dept">{{ user.department || user.roleName }}</div></div>
+        <div class="side-user-text"><div class="side-user-name">{{ user.name }}</div><div class="side-user-dept">{{ user.branchName ? user.branchName + ' · ' : '' }}{{ user.department || user.roleName }}</div></div>
         <button type="button" class="icon-btn" aria-label="设置" :aria-expanded="menuOpen ? 'true' : 'false'" @click="menuOpen = !menuOpen"><Icon name="settings" /></button>
         <div v-if="menuOpen" class="menu side-menu" role="menu">
           <div class="menu-head">{{ user.name }}<span class="text-muted"> · {{ user.phoneMasked }}</span></div>
@@ -154,7 +159,7 @@ const App = {
   components: { AppShell, LoginView },
   data() { return { route, store, checking: false }; },
   computed: {
-    current() { return ROUTES[route.path] || null; },
+    current() { return ROUTES[route.path] && allowed(route.path) ? ROUTES[route.path] : null; },
     isLogin() { return route.path === '/login'; },
   },
   watch: {
@@ -184,8 +189,10 @@ async function guard() {
   if (route.path === '/login') return;
   if (!ROUTES[route.path]) { navigate(DEFAULT_PATH, null, { replace: true }); return; }
   if (!api.getToken()) { navigate('/login', { redirect: route.fullPath }, { replace: true }); return; }
+  if (store.user && !allowed(route.path)) { navigate(DEFAULT_PATH, null, { replace: true }); return; }
   if (store.user || loading) return;
   loading = loadMe()
+    .then(() => { if (!allowed(route.path)) navigate(DEFAULT_PATH, null, { replace: true }); })
     .catch(e => {
       if (e.code === 40100) return; // api.js 已跳登录
       if (e.code === 40300) {

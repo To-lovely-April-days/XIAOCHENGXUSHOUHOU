@@ -20,9 +20,13 @@ public class RegisterRequest
     public string? Phone { get; set; }
     public string? Password { get; set; }
     public string? Code { get; set; }
+    /// <summary>v2.27 想加入的分公司（选填；没选的由审批人定）</summary>
+    public int? BranchId { get; set; }
 }
 public class RegistrationApproveRequest
 {
+    /// <summary>v2.27 归到哪个分公司：分公司的审批人不用传（固定归他自己的分公司）；总部审批时没传就用申请人自己选的</summary>
+    public int? BranchId { get; set; }
     public Role? Role { get; set; }
     public Position? Position { get; set; }
     public bool? IsAdmin { get; set; }
@@ -43,6 +47,8 @@ public class AvatarRequest { public int FileId { get; set; } }
 
 public class CreateOrderRequest
 {
+    /// <summary>v2.27 归哪个分公司：只有总部的人建单时要选；有分公司的人建的单一律归他自己的分公司（传了别的会被拒绝）</summary>
+    public int? BranchId { get; set; }
     /// <summary>v2.23 售后建单时顺手分享给一位销售（选填；销售自己建单时忽略）</summary>
     public int? ShareSalesId { get; set; }
     public OrderSource? Source { get; set; }
@@ -197,6 +203,8 @@ public class SupplementRequest
 
 public class EmployeeCreateRequest
 {
+    /// <summary>v2.27 所属分公司。管理员 / 总经理 / 助理岗位固定在总部，传了也忽略；普通岗位编辑时没传 = 不动</summary>
+    public int? BranchId { get; set; }
     public string? Name { get; set; }
     public string? Phone { get; set; }
     public Role? Role { get; set; }
@@ -259,6 +267,8 @@ public class NoticeToggleRequest
 /// <summary>v2.20 总经理助理改一个人：只传要改的那几项</summary>
 public class StaffUpdateRequest
 {
+    /// <summary>v2.27 调到哪个分公司（没传 = 不动）</summary>
+    public int? BranchId { get; set; }
     public Position? Position { get; set; }
     public string? Department { get; set; }
     public bool? CanApprove { get; set; }

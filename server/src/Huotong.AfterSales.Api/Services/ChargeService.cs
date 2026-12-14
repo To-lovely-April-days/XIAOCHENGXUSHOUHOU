@@ -43,8 +43,8 @@ public partial class OrderService
             .FirstOrDefaultAsync(c => c.OrderId == orderId);
 
     /// <summary>销售总监 = 岗位是「销售主管」的在职销售</summary>
-    private async Task<List<Employee>> SalesDirectors() =>
-        (await _db.Employees.Where(e => e.Role == Role.Sales && e.Enabled).OrderBy(e => e.Id).ToListAsync())
+    private async Task<List<Employee>> SalesDirectors(WorkOrder o) =>
+        (await _db.Employees.OfBranch(o.BranchId).Where(e => e.Role == Role.Sales && e.Enabled).OrderBy(e => e.Id).ToListAsync())
         .Where(e => e.IsSalesManager).ToList();
 
     /// <summary>收费确认进行中时拦住「开始处理 / 提交完工」</summary>
@@ -107,6 +107,7 @@ public partial class OrderService
                 if (r.SalesId == null) throw BizException.BadRequest("请选择交给哪位销售报价");
                 sales = await _db.Employees.FirstOrDefaultAsync(e => e.Id == r.SalesId && e.Role == Role.Sales && e.Enabled)
                         ?? throw BizException.BadRequest("所选销售不存在或已停用");
+                if (sales.BranchId != o.BranchId) throw BizException.BadRequest("只能交给这张工单所属分公司的销售报价");
             }
         }
         if (c == null)
@@ -192,7 +193,7 @@ public partial class OrderService
         c.SalesId = me.Id;
         c.Sales = me;
         c.ReturnNote = null;
-        var directors = await SalesDirectors();
+        var directors = await SalesDirectors(o);
         // 公司没有在职的销售总监时不能卡死：直接交给售后主管
         c.Status = directors.Count > 0 ? ChargeStatus.DirectorReview : ChargeStatus.SupervisorConfirm;
         AddLog(o, me, $"{me.Name} 已报价，" + (directors.Count > 0 ? "提交销售总监审核" : "提交售后主管确认"), o.Status, now, LogKind.Info);
@@ -207,7 +208,7 @@ public partial class OrderService
         }
         else
         {
-            await _notifier.NotifyAsync("收费待确认", $"{me.Name} 已对 **{o.CustomerName}**（{o.OrderNo}）报价，请售后主管确认。", await SupervisorPhones());
+            await _notifier.NotifyAsync("收费待确认", $"{me.Name} 已对 **{o.CustomerName}**（{o.OrderNo}）报价，请售后主管确认。", await SupervisorPhones(o));
             await PushSupervisors(o, me, now, "有收费待你确认", $"{me.Name}已报价，请确认");
         }
         return await _view.BuildDetail(id, user);
@@ -252,7 +253,7 @@ public partial class OrderService
         await _db.SaveChangesAsync();
         await tx.CommitAsync();
         await _notifier.NotifyAsync("收费待确认", $"{me.Name} 已审核 **{o.CustomerName}**（{o.OrderNo}）的收费（{paid}），请售后主管确认。",
-            await SupervisorPhones());
+            await SupervisorPhones(o));
         await PushSupervisors(o, me, now, "有收费待你确认", $"{me.Name}已审核，{paid}");
         return await _view.BuildDetail(id, user);
     }
@@ -282,7 +283,7 @@ public partial class OrderService
             await tx.CommitAsync();
             if (toDirector)
             {
-                var directors = await SalesDirectors();
+                var directors = await SalesDirectors(o);
                 await Push(o, me, now, b => b.Add("收费确认被退回，请重新审核", $"退回原因：{why}", directors));
             }
             else await Push(o, me, now, "收费确认被退回，请重新报价", $"退回原因：{why}", c.Sales);

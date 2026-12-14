@@ -46,7 +46,7 @@ export default {
     },
     /** 列表里已不存在（如已停用）的当前协助人也要能看到并取消 */
     assistantChoices() {
-      const out = this.list.map(e => ({ user: e.user, onSiteNow: e.onSiteNow, loadText: e.loadText, gone: false }));
+      const out = this.list.map(e => ({ user: e.user, onSiteNow: e.onSiteNow, loadText: e.loadText, gone: false, otherBranch: e.otherBranch }));
       (this.order.assistants || []).forEach(u => {
         if (!out.some(x => x.user.id === u.id)) out.push({ user: u, onSiteNow: false, loadText: '已停用或不在工程师列表中', gone: true });
       });
@@ -81,7 +81,11 @@ export default {
       this.loading = true;
       this.error = '';
       try {
-        this.list = (await api.engineers.list()) || [];
+        // v2.27 可以派给别的分公司的工程师：全列出来，这张工单自己分公司的排前面
+        const all = (await api.engineers.list(true)) || [];
+        const mine = this.order.branchId;
+        const other = (e) => (mine != null && e.user.branchId !== mine ? 1 : 0);
+        this.list = all.map((e, i) => ({ ...e, otherBranch: !!other(e), i })).sort((a, b) => other(a) - other(b) || a.i - b.i);
       } catch (e) {
         this.error = e.message || '加载失败';
       } finally {
@@ -158,6 +162,7 @@ export default {
                 <Tag v-if="e.user.id === currentId" tone="neutral">当前负责人</Tag>
                 <Tag v-else-if="initialAssistantIds.includes(e.user.id)" tone="neutral">当前协助人</Tag>
                 <Tag v-if="e.onSiteNow && e.user.id !== currentId" tone="danger">在现场</Tag>
+                <Tag v-if="e.otherBranch" tone="neutral">{{ e.user.branchName }}</Tag>
               </span>
               <span class="orders-assign-load">{{ e.loadText }}</span>
             </span>
@@ -173,6 +178,7 @@ export default {
             <Avatar :user="x.user" :size="18" /><span>{{ x.user.name }}</span>
             <span v-if="x.isLead" class="orders-assign-chip-note">负责人</span>
             <span v-else-if="x.gone" class="orders-assign-chip-note">已停用</span>
+            <span v-else-if="x.otherBranch" class="orders-assign-chip-note">{{ x.user.branchName }}</span>
             <Icon v-if="!x.isLead && x.checked" name="check" :size="12" :stroke="2.6" />
           </button>
         </div>
@@ -187,6 +193,7 @@ export default {
               <Tag v-if="x.isLead" tone="neutral">负责人</Tag>
               <Tag v-else-if="x.gone" tone="neutral">已停用</Tag>
               <Tag v-else-if="x.onSiteNow" tone="danger">在现场</Tag>
+              <Tag v-if="x.otherBranch && !x.gone" tone="neutral">{{ x.user.branchName }}</Tag>
             </span>
             <span class="orders-assign-load">{{ x.loadText }}</span>
           </span>

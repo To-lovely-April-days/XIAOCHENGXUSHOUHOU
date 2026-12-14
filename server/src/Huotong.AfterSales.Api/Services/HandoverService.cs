@@ -52,8 +52,10 @@ public class HandoverService
             .Concat(await _db.Customers.Select(c => c.OwnerId).Distinct().ToListAsync())
             .Concat(await _db.OrderCharges.Where(c => c.SalesId != null && c.Status == ChargeStatus.Quoting).Select(c => c.SalesId!.Value).Distinct().ToListAsync())
             .ToHashSet();
+        // v2.27 本分公司在职的销售；调走 / 停用了但名下还有本分公司东西的人也列出来
+        var scope = _db.BranchScope;
         var people = await _db.Employees.Include(e => e.AvatarFile)
-            .Where(e => (e.Role == Role.Sales && e.Enabled) || holders.Contains(e.Id)).ToListAsync();
+            .Where(e => (e.Role == Role.Sales && e.Enabled && (scope == null || e.BranchId == scope)) || holders.Contains(e.Id)).ToListAsync();
         var list = new List<SalesOwnDto>();
         foreach (var e in people.OrderByDescending(e => e.Enabled && e.Role == Role.Sales).ThenByDescending(e => e.IsSalesManager).ThenBy(e => e.Id))
             list.Add(await Own(e));
@@ -73,7 +75,7 @@ public class HandoverService
     public async Task<SalesHandoverInfoDto> Info(int fromId)
     {
         var from = await LoadFrom(fromId);
-        var others = await _db.Employees.Include(e => e.AvatarFile)
+        var others = await _db.Employees.Include(e => e.AvatarFile).InScope(_db)
             .Where(e => e.Role == Role.Sales && e.Enabled && e.Id != fromId).OrderBy(e => e.Id).ToListAsync();
         var dto = new SalesHandoverInfoDto { From = await Own(from) };
         foreach (var e in others) dto.Candidates.Add(await Own(e));
@@ -91,6 +93,9 @@ public class HandoverService
         var from = await LoadFrom(fromId);
         var to = await _db.Employees.FirstOrDefaultAsync(e => e.Id == r.ToId && e.Role == Role.Sales && e.Enabled)
                  ?? throw BizException.BadRequest("接手的销售不存在或已停用");
+        // v2.27 工单和客户不跨分公司：只转「在接手人那个分公司里」的那部分
+        if (_db.BranchScope != null && to.BranchId != _db.BranchScope) throw BizException.BadRequest("只能转接给本分公司的销售");
+        var toBranch = to.BranchId;
         if (r.Disable && (from.IsAdmin || from.DisplayPosition is Position.GeneralManager or Position.Assistant))
             throw BizException.Forbidden("这个账号要到电脑后台才能停用");
         var actor = await _view.LoadEmployee(user.Id);
@@ -99,7 +104,7 @@ public class HandoverService
 
         if (r.OpenOrders || r.ClosedOrders)
         {
-            var orders = await _db.Orders.Where(o => o.SalesId == fromId).OrderByDescending(o => o.CreatedAt).ToListAsync();
+            var orders = await _db.Orders.Where(o => o.SalesId == fromId && o.BranchId == toBranch).OrderByDescending(o => o.CreatedAt).ToListAsync();
             orders = orders.Where(o => Open(o.Status) ? r.OpenOrders : r.ClosedOrders).ToList();
             foreach (var o in orders)
             {
@@ -124,7 +129,7 @@ public class HandoverService
 
         if (r.Charges)
         {
-            var charges = await _db.OrderCharges.Where(c => c.SalesId == fromId && c.Status == ChargeStatus.Quoting).ToListAsync();
+            var charges = await _db.OrderCharges.Where(c => c.SalesId == fromId && c.Status == ChargeStatus.Quoting && c.Order!.BranchId == toBranch).ToListAsync();
             foreach (var c in charges) c.SalesId = to.Id;
             result.Charges = charges.Count;
         }
@@ -132,7 +137,7 @@ public class HandoverService
         if (r.Customers)
         {
             // 对方已经有同名客户的不重复转（客户是每位销售各一份，同名的留在原来的人名下）
-            var mine = await _db.Customers.Where(c => c.OwnerId == fromId).ToListAsync();
+            var mine = await _db.Customers.Where(c => c.OwnerId == fromId && c.BranchId == toBranch).ToListAsync();
             var has = (await _db.Customers.Where(c => c.OwnerId == to.Id).Select(c => c.Name).ToListAsync()).ToHashSet();
             foreach (var c in mine.Where(c => !has.Contains(c.Name)))
             {

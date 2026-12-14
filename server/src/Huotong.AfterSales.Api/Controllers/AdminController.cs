@@ -73,6 +73,33 @@ public class AdminController : ApiControllerBase
     public async Task<ApiResponse<FileCenterPage>> Files([FromServices] FileCenterService center, [FromQuery] FileCenterQuery q) =>
         Ok(await center.Query(q, Me));
 
+    // ---------- v2.27 分公司 ----------
+    /// <summary>下拉框用（建单、账号、注册审批）：有分公司的人只拿到自己那一个</summary>
+    [HttpGet("branches/options")]
+    public async Task<ApiResponse<List<BranchOption>>> BranchOptions([FromServices] BranchService branches) => Ok(await branches.Options(Me));
+
+    [Authorize(Policy = ClaimsExtensions.AdminPolicy)]
+    [HttpGet("branches")]
+    public async Task<ApiResponse<BranchListDto>> Branches([FromServices] BranchService branches) => Ok(await branches.List(Me));
+
+    [Authorize(Policy = ClaimsExtensions.AdminPolicy)]
+    [HttpPost("branches")]
+    public async Task<ApiResponse<BranchDto>> CreateBranch([FromServices] BranchService branches, [FromBody] BranchSaveRequest req) =>
+        Ok(await branches.Create(req, Me));
+
+    [Authorize(Policy = ClaimsExtensions.AdminPolicy)]
+    [HttpPut("branches/{id:int}")]
+    public async Task<ApiResponse<BranchDto>> UpdateBranch([FromServices] BranchService branches, int id, [FromBody] BranchSaveRequest req) =>
+        Ok(await branches.Update(id, req, Me));
+
+    [Authorize(Policy = ClaimsExtensions.AdminPolicy)]
+    [HttpDelete("branches/{id:int}")]
+    public async Task<ApiResponse<object?>> DeleteBranch([FromServices] BranchService branches, int id)
+    {
+        await branches.Delete(id, Me);
+        return Ok<object?>(null);
+    }
+
     // ---------- v1.5 注册审批 ----------
     [Authorize(Policy = ClaimsExtensions.AdminPolicy)]
     [HttpGet("registrations")]

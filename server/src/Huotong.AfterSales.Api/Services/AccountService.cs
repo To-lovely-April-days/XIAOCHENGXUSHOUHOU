@@ -112,6 +112,8 @@ public class AccountService
         }
         // 被驳回后重新提交 / 原账号换了手机号后旧号码再次注册：复用这一行
         reg.Name = name;
+        // v2.27 想加入哪个分公司（选填）：只认存在且启用的
+        reg.BranchId = req.BranchId != null && await _db.Branches.AnyAsync(b => b.Id == req.BranchId && b.Enabled) ? req.BranchId : null;
         reg.PasswordHash = Hash(req.Password!);
         reg.OpenId = openId;
         reg.Status = RegistrationStatus.Pending;
@@ -139,7 +141,9 @@ public class AccountService
         try
         {
             if (_subscribe.RegisterTemplateIds.Count == 0) return;
-            var to = await _db.Employees.AsNoTracking().Where(e => e.Enabled && e.CanApprove && e.OpenId != null).ToListAsync();
+            // v2.27 只提醒总部的审批人和申请人所选分公司的审批人（没选分公司的，各分公司的审批人都提醒）
+            var to = await _db.Employees.AsNoTracking().Where(e => e.Enabled && e.CanApprove && e.OpenId != null
+                && (e.BranchId == null || reg.BranchId == null || e.BranchId == reg.BranchId)).ToListAsync();
             if (to.Count == 0) return;
             await _subscribe.NotifyRegistrationAsync(to, new SubscribeSlots(
                 Title: "新的注册申请", OrderNo: reg.Phone, Customer: reg.Name,
@@ -259,8 +263,9 @@ public class AccountService
         _ => "已驳回"
     };
 
-    private static RegistrationDto ToDto(Registration r) => new()
+    private RegistrationDto ToDto(Registration r) => new()
     {
+        BranchId = r.BranchId, BranchName = r.BranchId == null ? "" : _view.BranchName(r.BranchId),
         Id = r.Id, Name = r.Name, Phone = r.Phone, Status = r.Status, StatusText = StatusText(r.Status), RejectReason = r.RejectReason,
         SubmittedAt = r.SubmittedAt, ReviewedAt = r.ReviewedAt, ReviewedByName = r.ReviewedBy?.Name, EmployeeId = r.EmployeeId
     };
@@ -300,11 +305,15 @@ public class AccountService
 
         await using var tx = await _db.Database.BeginTransactionAsync();
         var r = await LoadPending(id);
+        // v2.27 归到哪个分公司：分公司的审批人批的人固定进他自己的分公司；总部审批时用选的，没选就用申请人自己填的
+        var branchId = await BranchRules.ForEmployee(_db, position, position == Position.Admin || req.IsAdmin == true,
+            _db.BranchScope != null ? null : req.BranchId ?? r.BranchId, null, existing: false);
         if (await _db.Employees.IgnoreQueryFilters().AnyAsync(e => e.Phone == r.Phone))
             throw BizException.Conflict("该手机号已有账号，无需再审批，可直接驳回这条申请");
         var now = _clock.Now;
         var emp = new Employee
         {
+            BranchId = branchId,
             Name = name ?? r.Name, Phone = r.Phone, Position = position, Role = Positions.ToRole(position),
             IsAdmin = position != Position.GeneralManager && position != Position.Assistant && (position == Position.Admin || req.IsAdmin == true),
             CanApprove = position == Position.Assistant, Department = dept, Enabled = true,
