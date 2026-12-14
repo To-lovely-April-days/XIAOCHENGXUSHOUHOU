@@ -73,7 +73,7 @@
           <view class="lg-label">所在分公司<text class="lg-label-opt">选填</text></view>
           <picker mode="selector" range="{{branches}}" range-key="name" value="{{branchIdx < 0 ? 0 : branchIdx}}" bindchange="onPickBranch">
             <view class="lg-input">
-              <view class="flex1 lg-ipt {{branchIdx < 0 ? 'lg-ph' : ''}}">{{branchIdx < 0 ? '请选择，不确定可以不选' : branches[branchIdx].name}}</view>
+              <view class="flex1 lg-ipt lg-pick {{branchIdx < 0 ? 'lg-ph' : ''}}">{{branchIdx < 0 ? '请选择，不确定可以不选' : branches[branchIdx].name}}</view>
               <ui-icon name="down" color="#8E8E93" size="18" />
             </view>
           </picker>
