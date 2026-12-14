@@ -120,6 +120,7 @@ function toListItem(o, role) {
     statusTextColor: st.text,
     statusLive: st.live,
     urgent: urgent,
+    branchTag: auth.branchTag(o),
     hold: o.status === 'OnHold',
     priceText: format.formatPrice(o.price, false, o.priceSet),
     unpriced: unpriced,

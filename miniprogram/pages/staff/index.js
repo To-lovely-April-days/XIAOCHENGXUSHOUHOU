@@ -18,6 +18,8 @@ Page({
     department: '',
     canApprove: false,
     enabled: true,
+    branches: [], // v2.28 可选的分公司
+    branchId: 0,
     dirty: false,
     busy: false,
     formError: ''
@@ -35,7 +37,10 @@ Page({
         this.setData({ status: 'gone' });
         return;
       }
-      this._orig = { position: x.position, department: x.department, canApprove: x.canApprove, enabled: x.enabled };
+      this._orig = { position: x.position, department: x.department, canApprove: x.canApprove, enabled: x.enabled, branchId: x.branchId || 0 };
+      // v2.28 分公司：启用的 + 他现在所在的（就算已停用也留着）
+      const branches = (d.branches || []).slice();
+      if (x.branchId && !branches.some((b) => b.id === x.branchId)) branches.push({ id: x.branchId, name: (x.branchName || '原分公司') + '（已停用）' });
       const depts = (d.departments || []).slice();
       if (x.department && depts.indexOf(x.department) < 0) depts.push(x.department); // 旧数据里的老写法
       this.setData({
@@ -49,6 +54,8 @@ Page({
             : '这个账号是' + (x.isAdmin && x.position !== 'Admin' ? '带管理员权限的' + x.positionName : x.positionName) + '，要到电脑后台才能改。'
         },
         positions: d.positions || [],
+        branches: branches,
+        branchId: x.branchId || 0,
         departments: depts,
         position: x.position,
         department: x.department,
@@ -95,7 +102,8 @@ Page({
   touch(patch) {
     const d = Object.assign({}, this.data, patch);
     const o = this._orig || {};
-    patch.dirty = d.position !== o.position || d.department !== o.department || d.canApprove !== o.canApprove || d.enabled !== o.enabled;
+    patch.dirty = d.position !== o.position || d.department !== o.department || d.canApprove !== o.canApprove || d.enabled !== o.enabled
+      || d.branchId !== o.branchId;
     patch.formError = '';
     this.setData(patch);
   },
@@ -105,6 +113,9 @@ Page({
   },
   onDepartment(e) {
     if (this.data.p.editable) this.touch({ department: e.currentTarget.dataset.key });
+  },
+  onBranch(e) {
+    if (this.data.p.editable) this.touch({ branchId: Number(e.currentTarget.dataset.id) });
   },
   onCanApprove(e) {
     this.touch({ canApprove: !!e.detail.value });
@@ -128,6 +139,10 @@ Page({
       changes.push('岗位改成「' + ((d.positions.filter((x) => x.key === d.position)[0] || {}).name || d.position) + '」');
     }
     if (d.department !== o.department) { body.department = d.department; changes.push('部门改成「' + d.department + '」'); }
+    if (d.branchId !== o.branchId) {
+      body.branchId = d.branchId;
+      changes.push('调到「' + ((d.branches.filter((x) => x.id === d.branchId)[0] || {}).name || '') + '」（以后只看这个分公司的工单；以前建的单、名下的客户留在原分公司）');
+    }
     if (d.canApprove !== o.canApprove) { body.canApprove = d.canApprove; changes.push(d.canApprove ? '开通注册审批权限' : '收回注册审批权限'); }
     if (d.enabled !== o.enabled) { body.enabled = d.enabled; changes.push(d.enabled ? '重新启用账号' : '停用账号（他会马上登录不了）'); }
     const relogin = body.position !== undefined || body.enabled === false;

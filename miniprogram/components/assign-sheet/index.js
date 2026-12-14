@@ -4,7 +4,8 @@
  * <assign-sheet show="{{sheetShow}}" order="{{sheetOrder}}" mode="assign" bind:done="onAssigned" bind:close="onSheetClose" />
  *
  * 属性：
- *   show  {boolean}        是否显示；打开时自动 GET /api/engineers
+ *   show  {boolean}        是否显示；打开时自动 GET /api/engineers?allBranches=true
+ *                          v2.28 分公司：先只列这张工单所在分公司的工程师，下面一行「其他分公司的工程师」点开再列别的（标着分公司名）
  *   order {OrderListItem}  需要 id、customerName、urgency、deviceText、assignee、assistants
  *   mode  {string}
  *     assign（默认，主管）：单选负责人 + 每行可勾选「协助」（多选）；提交 assign(id, engineerId, assistantIds)；
@@ -59,6 +60,8 @@ Component(subscribe.bindTaps({
     submitting: false,
     error: '',
     engineers: [],
+    otherCount: 0,      // 别的分公司有多少工程师（0 = 不显示「其他分公司」那一行）
+    showOther: false,
     kind: 'assign',     // 打开时锁定的 mode
     pickId: 0,
     pickName: '',
@@ -111,7 +114,9 @@ Component(subscribe.bindTaps({
         note: '',
         notePlaceholder: NOTE_PLACEHOLDER[kind] || NOTE_PLACEHOLDER.request,
         error: '',
-        engineers: []
+        engineers: [],
+        otherCount: 0,
+        showOther: false
       });
       this.updateConfirm();
       this.load();
@@ -119,15 +124,30 @@ Component(subscribe.bindTaps({
 
     load() {
       this.setData({ loading: true, error: '' });
-      api.engineers.list({ silent: true }).then((list) => {
+      api.engineers.listAll({ silent: true }).then((list) => {
+        // 「别的分公司」是相对这张工单说的（不是相对我自己）：工单在哪个分公司，哪个分公司的人就排前面
+        const o = this.data.order || {};
+        const home = o.branchId == null ? null : o.branchId;
+        const involved = {};
+        if (o.assignee) involved[o.assignee.id] = true;
+        (o.assistants || []).forEach((u) => { involved[u.id] = true; });
         this._raw = (list || []).map((e) => ({
           id: e.user.id,
           name: e.user.name,
           user: e.user,
           loadText: e.loadText || '',
-          onSiteNow: !!e.onSiteNow
+          onSiteNow: !!e.onSiteNow,
+          other: home != null && e.user.branchId !== home,
+          branchName: e.user.branchName || ''
         }));
-        const patch = { loading: false };
+        this._raw.sort((a, b) => (a.other ? 1 : 0) - (b.other ? 1 : 0));
+        const others = this._raw.filter((e) => e.other);
+        const patch = {
+          loading: false,
+          otherCount: others.length,
+          // 已经在这张单上的别的分公司的人（负责人 / 协助人）要看得见，所以直接展开；本分公司一个工程师都没有时也直接展开
+          showOther: others.some((e) => involved[e.id]) || (others.length > 0 && others.length === this._raw.length)
+        };
         // 已停用 / 已不是工程师的原协助人不在列表里，无法取消勾选；服务端会因「所选协助人不存在或已停用」拒绝整个提交。
         // 这里把他们从待提交集合中去掉，并提示保存后会从本单移除。
         if (this.data.kind !== 'request' && this.data.kind !== 'transfer') {
@@ -154,7 +174,7 @@ Component(subscribe.bindTaps({
       const kind = d.kind;
       const o = d.order || {};
       const existAssist = (o.assistants || []).map((u) => u.id);
-      const engineers = (this._raw || []).map((e) => {
+      const engineers = (this._raw || []).filter((e) => !e.other || d.showOther).map((e) => {
         const isLead = e.id === d.currentId;
         const checked = d.assistIds.indexOf(e.id) >= 0;
         const row = Object.assign({}, e, { tag: '', disabled: false, radio: false, radioOn: false, check: false, checkOn: false, chip: false, chipOn: false });
@@ -202,6 +222,22 @@ Component(subscribe.bindTaps({
       const patch = { pickId: id, pickName: eng.name };
       // 新负责人从协助人中去掉（协助人不能是负责人）
       if (this.data.kind === 'assign') patch.assistIds = this.data.assistIds.filter((x) => x !== id);
+      this.setData(patch);
+      this.render();
+    },
+
+    /** 展开 / 收起别的分公司的工程师。收起时，选中的别的分公司的人一并取消，免得看不见却提交了 */
+    onToggleOther() {
+      const show = !this.data.showOther;
+      const patch = { showOther: show };
+      if (!show) {
+        const other = {};
+        (this._raw || []).forEach((e) => { if (e.other) other[e.id] = true; });
+        if (other[this.data.pickId]) { patch.pickId = 0; patch.pickName = ''; }
+        const keep = {};
+        (this._initAssist || []).forEach((id) => { keep[id] = true; });
+        patch.assistIds = this.data.assistIds.filter((id) => !other[id] || keep[id]);
+      }
       this.setData(patch);
       this.render();
     },

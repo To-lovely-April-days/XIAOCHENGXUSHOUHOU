@@ -22,7 +22,11 @@ GUIDE.flow('assign', '指派和改派', '把单交给工程师', [
       P('as-ok'), X({ sheet: null, toast: ['loading', '指派中'] }), W(700), X({ toast: ['none', '已指派给 郑凯'], assigned: '郑凯' }), W(1500), X({ toast: null })] },
   { title: '已经在处理的单，进工单点底部的「改派」',
     desc: '首页那一行的「改派」只在刚指派完时有。以后要换人：打开这张工单，「待启动」「处理中」「暂停搁置」的单底部都有「改派」，弹出来的是同一个名单。原来那个人的打卡和工时会保留。',
-    ops: [S('sup-d-assign'), W(1500), P('btn-reassign'), X({ sheet: { cur: 2, pick: 0, ast: [5] } }), W(2000)] }
+    ops: [S('sup-d-assign'), W(1500), P('btn-reassign'), X({ sheet: { cur: 2, pick: 0, ast: [5] } }), W(2000)] },
+  { title: '自己分公司忙不过来：点开「其他分公司的工程师」',
+    desc: '公司有几个分公司时，名单里默认只有自己分公司的人，最下面多一行「其他分公司的工程师」。点开就能把单派给别的分公司的人，或者点「协助」请他来帮忙，名字旁边标着他是哪个分公司的。他照常接单、打卡，工时算在他自己的分公司；他的主管只能看这张单、不能操作，审批和验收还是你来。公司只有一个分公司时没有这一行。',
+    ops: [S('sup-d-assign'), W(900), P('btn-reassign'), X({ sheet: { cur: 2, pick: 0, ast: [], other: 'closed' } }), W(1500), P('as-other'), X({ sheet: { cur: 2, pick: 0, ast: [], other: 'open' } }), W(1500),
+      P('ast-11'), X({ sheet: { cur: 2, pick: 0, ast: [11], other: 'open' } }), W(2200)] }
 ]);
 
 /* 2 审批暂停和协助人 */

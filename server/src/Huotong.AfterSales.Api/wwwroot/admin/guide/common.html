@@ -1127,6 +1127,7 @@ a.g-eyebrow { text-decoration: none; }
 .mp .pg-login .num-plain {font-family: var(--font-num); font-variant-numeric: tabular-nums;}
 @media (max-height: 700px){.mp .pg-login .lg-av {margin-top: 24px;}
 .mp .pg-login .lg-kv-avatar {margin-top: 24px;}}
+.mp .pg-login .lg-label-opt {margin-left: 6px; font-size: 12px; font-weight: 400; color: #8E8E93;}
 /* me */
 .mp .pg-me .me {padding: 0 0 calc(var(--tabbar-height) + env(safe-area-inset-bottom));}
 .mp .pg-me .head {display: flex; align-items: center; padding-left: 16px;}
@@ -2551,6 +2552,8 @@ a.g-eyebrow { text-decoration: none; }
 .mp .cp-assign-sheet .as-confirm {margin-top: 14px; height: 48px; border-radius: 12px; background: #5B77F0; color: #FFFFFF; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center;}
 .mp .cp-assign-sheet .as-confirm.disabled {background: #C9CEDF;}
 .mp .cp-assign-sheet .as-hover {opacity: 0.75;}
+.mp .cp-assign-sheet .as-branch {flex-shrink: 0; height: 18px; padding: 0 6px; border-radius: 5px; background: #EEF1FE; font-size: 11px; font-weight: 600; color: #3D56C4; display: inline-flex; align-items: center;}
+.mp .cp-assign-sheet .as-other {margin-top: 8px; height: 44px; border-radius: 12px; background: #F6F7FB; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 600; color: #3D56C4;}
 /* avatar */
 .mp .cp-avatar {display: inline-block; flex-shrink: 0; vertical-align: middle;}
 .mp .cp-avatar .avatar {border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: 600; line-height: 1;}
@@ -2761,6 +2764,7 @@ a.g-eyebrow { text-decoration: none; }
 .mp .cp-home-sales .hs-all {background: #FFFFFF; height: 48px; display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 13px; font-weight: 500; color: #3D56C4;}
 .mp .cp-home-sales .hs-pin {position: sticky; z-index: 30; padding-top: 4px; background: var(--bg, #F4F4F5);}
 .mp .cp-home-sales .hs-ug.is-share {background: #EEF1FE; color: #3D56C4;}
+.mp .cp-home-sales .hs-ug.hs-br {background: #F1F1F3; color: #3A3A3C;}
 /* home-supervisor */
 .mp .cp-home-supervisor {display: block; --ac: #5B77F0; --acs: #EEF1FE;}
 .mp .cp-home-supervisor .sv {margin: 0 -16px;}
@@ -3320,6 +3324,14 @@ a.g-eyebrow { text-decoration: none; }
 .mp .pc .accounts-reloading tbody {opacity: .55; transition: opacity .12s;}
 .mp .pc .accounts-name {font-weight: 600;}
 .mp .pc .accounts-dept {display: block;}
+.mp .pc .accounts-branch {display: block; margin-top: 2px; font-size: 12px; color: var(--text-3);}
+.mp .pc .accounts-branch-none {color: #B45309;}
+.mp .pc .accounts-branch-filter {width: 190px; flex: none;}
+.mp .pc .branches-warn {display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 10px 14px; border-radius: 8px;
+  background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 13px;}
+.mp .pc .branches-missing {margin-top: 2px; font-size: 12px; color: #B45309;}
+.mp .pc .branches-rules {align-items: flex-start; line-height: 1.8;}
+.mp .pc .branches-rules .icon {margin-top: 4px;}
 .mp .pc .accounts-off td {color: var(--faint);}
 .mp .pc .accounts-off .avatar {opacity: .5;}
 .mp .pc .accounts-off .accounts-name {font-weight: 500;}
@@ -3755,7 +3767,7 @@ a.g-eyebrow { text-decoration: none; }
       <ol class="g-steps" id="steps"></ol>
     </div>
   </section>
-<section class="g-faq" aria-label="常见情况"><h2>常见情况</h2><dl><div><dt>点「登录」或「提交注册」没反应</dt><dd>多半是下面那行「已阅读并同意《用户隐私保护指引》」没勾，这时会提示「请先勾选同意隐私保护指引」。勾上再点一次。</dd></div><div><dt>密码怎么设才行</dt><dd>至少 8 位，要同时有字母和数字。两遍要输得一样。这个密码小程序和电脑后台是同一个。</dd></div><div><dt>注册时提示「该手机号已有账号，请直接登录」</dt><dd>说明已经有人帮你建过账号，或者你以前注册过，不用再注册。回到欢迎页点「登录」，用手机号和密码登录；不知道密码就请售后主管在电脑后台重置。</dd></div><div><dt>登录后看到的是「等待审批」</dt><dd>注册已经提交，还没有人审批，一般当天会处理。审批人会收到微信提醒；着急的话直接联系总经理助理或售后主管。</dd></div><div><dt>没收到审批结果的微信通知</dt><dd>提交注册时微信弹出的授权如果没点「允许」，就收不到结果通知。不影响注册：过一会儿直接用手机号和密码登录试试，能登进去就是已经通过了。</dd></div><div><dt>登录后看到「申请未通过」</dt><dd>页面上写着退回原因。点「重新填写」，按原因改好再提交一次。</dd></div><div><dt>提示「手机号或密码错误」</dt><dd>先核对手机号，再核对密码的大小写。连续输错 5 次会提示「尝试次数过多，请 10 分钟后再试」，等 10 分钟再来。管理员帮你建的账号如果还没设密码，也是这个提示，请他设置一下。</dd></div><div><dt>提示「账号已停用，请联系管理员」</dt><dd>账号被停用了（比如离职、调岗）。需要继续用的话，联系总经理助理或售后主管重新启用。</dd></div><div><dt>忘记密码</dt><dd>小程序里不能自己找回。请售后主管（或管理员）在电脑后台「账号管理」里重置密码，拿到新密码登录后，再到「我的 → 修改密码」改成自己的。</dd></div><div><dt>首页没有「开启工单提醒」那张卡片</dt><dd>已经开过提醒的不会再显示；点过卡片右边的叉，7 天内也不会再出现；总经理的首页没有这张卡片。想开或者想确认开没开，去「我的 → 提醒设置」，看最上面的「微信通知授权」。</dd></div><div><dt>点了「允许」，但只收到过一次提醒</dt><dd>授权弹窗里没勾「总是保持以上选择，不再询问」，微信就只让发一条。到「我的 → 提醒设置」点「微信通知授权」再开一次，这次先勾上那一行，再点「允许」。</dd></div><div><dt>之前点了「取消」或者拒绝过，现在想开</dt><dd>到「我的 → 提醒设置」点「微信通知授权」。如果弹出「工单提醒已关闭」，点「去设置」，在「通知管理」里打开「接收通知」，把工单提醒改成接收。</dd></div><div><dt>提醒开着，有时还是没收到微信通知</dt><dd>先看「我的 → 提醒设置」里那一类的开关是不是关了。另外微信规定提醒要靠平时点击一条一条攒额度：平常多打开小程序用一用就会自动攒；很久没打开的话，可以在「提醒设置」里点一下「微信通知授权」多攒一次。小程序里的「我的 → 通知」不受这个限制，那里一条都不会少。</dd></div><div><dt>小程序里的「通知」和微信的「服务通知」有什么不一样</dt><dd>「我的 → 通知」和屏幕上方滑下来的卡片，是小程序自己的，要打开小程序才看得到，保留最近 50 条。微信「服务通知」是发到微信里的，不开小程序也能看到，但要先开启工单提醒。</dd></div><div><dt>换了手机，或者换了微信号</dt><dd>在新手机上用同样的手机号和密码登录，提醒就会发到现在登录的这个微信。如果微信号也换了，再到「我的 → 提醒设置」开一次微信通知授权。</dd></div><div><dt>退出登录会怎样</dt><dd>「我的」最下面可以退出登录。退出后要重新输手机号和密码才能进，这部手机也不再收到工单提醒，重新登录后恢复。</dd></div><div><dt>姓名、岗位、手机号写错了</dt><dd>这几项自己改不了。请联系总经理助理或售后主管帮你改。头像和密码可以自己在「我的」里改。</dd></div></dl></section>
+<section class="g-faq" aria-label="常见情况"><h2>常见情况</h2><dl><div><dt>点「登录」或「提交注册」没反应</dt><dd>多半是下面那行「已阅读并同意《用户隐私保护指引》」没勾，这时会提示「请先勾选同意隐私保护指引」。勾上再点一次。</dd></div><div><dt>密码怎么设才行</dt><dd>至少 8 位，要同时有字母和数字。两遍要输得一样。这个密码小程序和电脑后台是同一个。</dd></div><div><dt>注册时提示「该手机号已有账号，请直接登录」</dt><dd>说明已经有人帮你建过账号，或者你以前注册过，不用再注册。回到欢迎页点「登录」，用手机号和密码登录；不知道密码就请售后主管在电脑后台重置。</dd></div><div><dt>登录后看到的是「等待审批」</dt><dd>注册已经提交，还没有人审批，一般当天会处理。审批人会收到微信提醒；着急的话直接联系总经理助理或售后主管。</dd></div><div><dt>没收到审批结果的微信通知</dt><dd>提交注册时微信弹出的授权如果没点「允许」，就收不到结果通知。不影响注册：过一会儿直接用手机号和密码登录试试，能登进去就是已经通过了。</dd></div><div><dt>登录后看到「申请未通过」</dt><dd>页面上写着退回原因。点「重新填写」，按原因改好再提交一次。</dd></div><div><dt>提示「手机号或密码错误」</dt><dd>先核对手机号，再核对密码的大小写。连续输错 5 次会提示「尝试次数过多，请 10 分钟后再试」，等 10 分钟再来。管理员帮你建的账号如果还没设密码，也是这个提示，请他设置一下。</dd></div><div><dt>提示「账号已停用，请联系管理员」</dt><dd>账号被停用了（比如离职、调岗）。需要继续用的话，联系总经理助理或售后主管重新启用。</dd></div><div><dt>忘记密码</dt><dd>小程序里不能自己找回。请售后主管（或管理员）在电脑后台「账号管理」里重置密码，拿到新密码登录后，再到「我的 → 修改密码」改成自己的。</dd></div><div><dt>首页没有「开启工单提醒」那张卡片</dt><dd>已经开过提醒的不会再显示；点过卡片右边的叉，7 天内也不会再出现；总经理的首页没有这张卡片。想开或者想确认开没开，去「我的 → 提醒设置」，看最上面的「微信通知授权」。</dd></div><div><dt>点了「允许」，但只收到过一次提醒</dt><dd>授权弹窗里没勾「总是保持以上选择，不再询问」，微信就只让发一条。到「我的 → 提醒设置」点「微信通知授权」再开一次，这次先勾上那一行，再点「允许」。</dd></div><div><dt>之前点了「取消」或者拒绝过，现在想开</dt><dd>到「我的 → 提醒设置」点「微信通知授权」。如果弹出「工单提醒已关闭」，点「去设置」，在「通知管理」里打开「接收通知」，把工单提醒改成接收。</dd></div><div><dt>提醒开着，有时还是没收到微信通知</dt><dd>先看「我的 → 提醒设置」里那一类的开关是不是关了。另外微信规定提醒要靠平时点击一条一条攒额度：平常多打开小程序用一用就会自动攒；很久没打开的话，可以在「提醒设置」里点一下「微信通知授权」多攒一次。小程序里的「我的 → 通知」不受这个限制，那里一条都不会少。</dd></div><div><dt>小程序里的「通知」和微信的「服务通知」有什么不一样</dt><dd>「我的 → 通知」和屏幕上方滑下来的卡片，是小程序自己的，要打开小程序才看得到，保留最近 50 条。微信「服务通知」是发到微信里的，不开小程序也能看到，但要先开启工单提醒。</dd></div><div><dt>换了手机，或者换了微信号</dt><dd>在新手机上用同样的手机号和密码登录，提醒就会发到现在登录的这个微信。如果微信号也换了，再到「我的 → 提醒设置」开一次微信通知授权。</dd></div><div><dt>退出登录会怎样</dt><dd>「我的」最下面可以退出登录。退出后要重新输手机号和密码才能进，这部手机也不再收到工单提醒，重新登录后恢复。</dd></div><div><dt>姓名、岗位、手机号写错了</dt><dd>这几项自己改不了。请联系总经理助理或售后主管帮你改。头像和密码可以自己在「我的」里改。</dd></div><div><dt>注册时多了一项「所在分公司」，要选吗</dt><dd>公司有两个以上分公司时才有这一项，选填。知道自己在哪个分公司就选上，审批的人会照着分；不确定可以不选，由审批人来定。选错了也没关系，审批人可以改，以后还能在电脑后台调。</dd></div><div><dt>为什么我看不到别的分公司的工单和客户</dt><dd>每个分公司只看自己的：工单归建单人所在的分公司，客户也是各分公司管各的。只有一种情况能看到别的分公司的单——那张单派给了你，或者请你去协助（主管能看到本分公司工程师参与的外单，只能看、不能操作）。这种单上会标着它是哪个分公司的。管理员、总经理、总经理助理在总部，能看到全部。</dd></div><div><dt>我被调到别的分公司了，以前的单还在吗</dt><dd>以前建的单、名下的客户留在原来的分公司，你调过去之后在列表里看不到它们了；还在你手上没干完的单（你是处理人或协助人）照样看得到、能继续干。销售换分公司前，请主管先在电脑后台用「转接」把名下的工单和客户交给原分公司的同事。</dd></div></dl></section>
 </div>
 <script>
 (function(){/**
@@ -4202,7 +4214,7 @@ GUIDE.screen('cm-asst-home', function () {
 var CM_POSITIONS = [
   { key: 'Engineer', name: '售后工程师', dept: '售后部门', can: '认领工单、打卡、写每日工作、提交完工', cannot: '指派、定价、审批注册、登录电脑后台' },
   { key: 'Sales', name: '销售', dept: '销售部门', can: '新建工单、看自己的客户和工单、报价', cannot: '看别人的客户、指派、审批注册、登录电脑后台' },
-  { key: 'SalesManager', name: '销售主管', dept: '销售部门', can: '销售能做的，加上看所有销售的工单、审核收费', cannot: '指派、定价、审批注册、登录电脑后台' },
+  { key: 'SalesManager', name: '销售主管', dept: '销售部门', can: '销售能做的，加上看本分公司的全部工单、审核收费', cannot: '指派、定价、审批注册、登录电脑后台' },
   { key: 'Supervisor', name: '售后主管', dept: '售后部门', can: '指派、验收闭环、定价、看统计、批暂停和协助人', cannot: '登录电脑后台（要另外开管理员权限）' }
 ];
 GUIDE.screen('cm-reg', function (s) {

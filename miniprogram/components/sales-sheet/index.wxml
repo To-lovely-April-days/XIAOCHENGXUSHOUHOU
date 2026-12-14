@@ -14,7 +14,7 @@
     </view>
     <view wx:if="{{loading}}" class="ssh-state">加载中…</view>
     <view wx:elif="{{error}}" class="ssh-state">{{error}}<text class="ssh-retry" bindtap="load">重试</text></view>
-    <view wx:elif="{{!list.length}}" class="ssh-state">还没有在职的销售</view>
+    <view wx:elif="{{!list.length}}" class="ssh-state">{{branchId || orderId ? '这个分公司还没有在职的销售' : '还没有在职的销售'}}</view>
     <scroll-view wx:else scroll-y class="ssh-list">
       <view wx:for="{{list}}" wx:key="id" class="ssh-r {{current === item.id ? 'is-on' : ''}}" hover-class="ssh-r-hover" hover-stay-time="80"
             data-id="{{item.id}}" bindtap="onPick" aria-role="radio" aria-checked="{{current === item.id}}">

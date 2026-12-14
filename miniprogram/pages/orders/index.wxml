@@ -128,6 +128,7 @@
         <view class="oa-h">
           <text class="oa-name ellipsis">{{item.customerName}}</text>
           <text wx:if="{{item.urgent}}" class="oa-ug">紧急</text>
+          <text wx:if="{{item.branchTag}}" class="oa-tag is-gray">{{item.branchTag}}</text>
           <text wx:if="{{item.shareTag}}" class="oa-tag is-blue">{{item.shareTag}}</text>
           <text wx:if="{{item.pending}}" class="oa-tag">待审批 {{item.pendingReqCount}}</text>
           <text wx:if="{{item.transferPending}}" class="oa-tag is-gray">转交待确认</text>

@@ -11,7 +11,12 @@ var SUP_ENG = [
   { id: 4, name: '何川', load: '处理中 1 单 · 南京市', on: true, st: '在现场' },
   { id: 5, name: '罗毅', load: '今日空闲 · 今日未出差', st: '今日无打卡' }
 ];
-function supEng(id) { return SUP_ENG.filter(function (e) { return e.id === id; })[0] || {}; }
+/* v2.28 别的分公司的工程师：指派面板里点「其他分公司的工程师」才展开 */
+var SUP_ENG_OTHER = [
+  { id: 11, name: '宋阳', branch: '苏州分公司', load: '今日空闲 · 今日未出差' },
+  { id: 12, name: '孟超', branch: '苏州分公司', load: '处理中 1 单 · 苏州市' }
+];
+function supEng(id) { return SUP_ENG.concat(SUP_ENG_OTHER).filter(function (e) { return e.id === id; })[0] || {}; }
 
 /* ---------- 微信原生的几样东西（样式在 frame.css） ---------- */
 /** 输入框里的字：有字显示字，没字显示占位字；正在输入时带光标 */
@@ -52,14 +57,17 @@ function supAssignSheet(sh, sub) {
     '<div class="as-head"><span class="as-title">' + (cur ? '改派工程师' : '指派工程师') + '</span><div class="as-cancel" data-t="as-cancel">取消</div></div>' +
     '<div class="as-sub">' + sub + '</div>' +
     '<div class="as-legend"><span>点选负责人（单选）；点「协助」添加协助人（可多选）</span>' + (ast.length ? '<span class="as-legend-count">协助 ' + ast.length + '/5</span>' : '') + '</div>' +
-    '<div class="as-list">' + SUP_ENG.map(function (e) {
+    /* 有「其他分公司」那一行时名单比面板高：教程里让它一出来就停在最底下（真机上是手指往上滑） */
+    '<div class="as-list"' + (sh.other ? ' style="overflow-y:auto;display:flex;flex-direction:column-reverse"' : '') + '><div>' + SUP_ENG.concat(sh.other === 'open' ? SUP_ENG_OTHER : []).map(function (e) {
       var on = pick === e.id, chipOn = ast.indexOf(e.id) >= 0;
       return '<div class="as-item ' + (on ? 'is-sel' : (chipOn ? 'is-ast' : '')) + '" data-t="eng-' + e.id + '">' + avatar(e, 34) +
-        '<div class="as-item-main"><div class="as-name"><span class="ellipsis">' + e.name + '</span>' + (e.id === cur ? '<span class="as-current">当前处理人</span>' : '') + '</div>' +
+        '<div class="as-item-main"><div class="as-name"><span class="ellipsis">' + e.name + '</span>' + (e.branch ? '<span class="as-branch">' + e.branch + '</span>' : '') + (e.id === cur ? '<span class="as-current">当前处理人</span>' : '') + '</div>' +
         '<div class="as-load ellipsis">' + e.load + '</div></div>' +
         (on ? '' : '<div class="as-chip ' + (chipOn ? 'on' : '') + '" data-t="ast-' + e.id + '">' + (chipOn ? ico('check', '#3D56C4', 12) : '') + '协助</div>') +
         '<div class="as-radio ' + (on ? 'on' : '') + '"><div class="as-radio-dot"></div></div></div>';
-    }).join('') + '</div>' +
+    }).join('') +
+    (sh.other ? '<div class="as-other" data-t="as-other"><span>' + (sh.other === 'open' ? '收起其他分公司的工程师' : '其他分公司的工程师（' + SUP_ENG_OTHER.length + ' 人）') + '</span>' +
+      ico(sh.other === 'open' ? 'up' : 'down', '#3D56C4', 14) + '</div>' : '') + '</div></div>' +
     '<div class="as-note">指派后工单进入“待启动”，被指派人会收到提醒；协助人可查看工单并在现场打卡，工时按本人计算。</div>' +
     '<div class="as-confirm ' + (can ? '' : 'disabled') + '" data-t="as-ok">' + label + '</div></div></div></div>';
 }

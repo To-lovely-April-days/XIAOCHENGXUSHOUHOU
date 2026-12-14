@@ -64,3 +64,5 @@
 
 /* v2.26 别人分享 / 转接给我的单 */
 .hs-ug.is-share { background: #EEF1FE; color: #3D56C4; }
+
+.hs-ug.hs-br { background: #F1F1F3; color: #3A3A3C; } /* v2.28 别的分公司的单 */

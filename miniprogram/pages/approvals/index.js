@@ -25,6 +25,8 @@ function row(x) {
     status: x.status,
     statusText: x.statusText,
     rejectReason: x.rejectReason || '',
+    branchId: x.branchId || 0,
+    branchName: x.branchName || '', // v2.28 申请人想加入的分公司
     timeText: format.formatDateTimeShort(x.submittedAt),
     doneText: [x.reviewedByName, x.reviewedAt ? format.formatDateTimeShort(x.reviewedAt) : ''].filter(Boolean).join(' · ')
   };
@@ -47,6 +49,10 @@ Page({
     positionIndex: -1,
     departments: DEPARTMENTS,
     departmentIndex: -1,
+    // v2.28 分公司：总部的审批人要选；分公司的审批人批的人固定进自己的分公司（branches 为空，不显示这一项）
+    branches: [],
+    branchIndex: -1,
+    myBranch: '',
     reason: '',
     sheetError: '',
     busy: false
@@ -64,6 +70,11 @@ Page({
         return;
       }
       subscribe.refresh().then(() => this.applySubscribe());
+      if (user.branchId == null) {
+        api.auth.branches({ silent: true }).then((list) => this.setData({ branches: list || [] })).catch(() => {});
+      } else {
+        this.setData({ myBranch: user.branchName || '' });
+      }
       return this.load();
     }).catch(() => {});
   },
@@ -109,7 +120,12 @@ Page({
   onApprove(e) {
     const t = this.data.pending[e.currentTarget.dataset.index];
     if (!t) return;
-    this.setData({ sheet: 'approve', target: t, name: t.name, positionIndex: -1, departmentIndex: -1, sheetError: '' });
+    // 分公司默认用申请人自己选的；只有一个分公司就是它
+    const bs = this.data.branches;
+    let bi = -1;
+    bs.forEach((b, i) => { if (b.id === t.branchId) bi = i; });
+    if (bi < 0 && bs.length === 1) bi = 0;
+    this.setData({ sheet: 'approve', target: t, name: t.name, positionIndex: -1, departmentIndex: -1, branchIndex: bi, sheetError: '' });
   },
 
   onName(e) {
@@ -128,6 +144,10 @@ Page({
     this.setData({ departmentIndex: Number(e.detail.value), sheetError: '' });
   },
 
+  onBranch(e) {
+    this.setData({ branchIndex: Number(e.detail.value), sheetError: '' });
+  },
+
   submitApprove() {
     const d = this.data;
     if (d.busy || !d.target) return;
@@ -136,10 +156,11 @@ Page({
     if (name.length > 20) return this.setData({ sheetError: '姓名不能超过 20 个字' });
     if (d.positionIndex < 0) return this.setData({ sheetError: '请选择岗位' });
     if (d.departmentIndex < 0) return this.setData({ sheetError: '请选择部门' });
+    if (d.branches.length && d.branchIndex < 0) return this.setData({ sheetError: '请选择分公司' });
+    const body = { name: name, position: POSITIONS[d.positionIndex].key, department: DEPARTMENTS[d.departmentIndex] };
+    if (d.branches.length) body.branchId = d.branches[d.branchIndex].id;
     this.setData({ busy: true, sheetError: '' });
-    api.registrations.approve(d.target.id, {
-      name: name, position: POSITIONS[d.positionIndex].key, department: DEPARTMENTS[d.departmentIndex]
-    }, { silent: true }).then(() => {
+    api.registrations.approve(d.target.id, body, { silent: true }).then(() => {
       this.setData({ sheet: '', target: null });
       wx.showToast({ title: '已通过', icon: 'success' });
       subscribe.topUp(); // 处理完一条，顺便给下一条提醒攒额度（只在已「总是允许」时静默生效）

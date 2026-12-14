@@ -167,6 +167,7 @@ function toRow(o) {
   if (o.myRole === 'Assistant') tags.push('协助');
   if (former) tags.push(o.myExitText || '已退出');
   if (o.pendingTransfer && o.myRole === 'Lead') tags.push('转交待确认');
+  if (o.otherBranch && o.branchName) tags.push(o.branchName); // v2.28 被派去别的分公司的单
   return {
     id: o.id,
     orderNo: o.orderNo,

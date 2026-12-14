@@ -63,6 +63,7 @@ function toRow(o) {
     customerName: o.customerName,
     status: o.status,
     assist: o.myRole === 'Assistant',
+    branchTag: auth.branchTag(o),
     exitText: former ? (o.myExitText || '已退出') : '',
     // 本人是负责人且本单有待确认的转交
     transferPending: !!o.pendingTransfer && o.myRole === 'Lead',

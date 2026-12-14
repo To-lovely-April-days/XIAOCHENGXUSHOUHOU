@@ -69,6 +69,15 @@
           <input class="flex1 lg-ipt num-plain" type="number" maxlength="11" value="{{phone}}" data-k="phone" bindinput="onInput"
                  placeholder="请输入手机号，以后用它登录" placeholder-class="lg-ph" />
         </view>
+        <block wx:if="{{branches.length}}">
+          <view class="lg-label">所在分公司<text class="lg-label-opt">选填</text></view>
+          <picker mode="selector" range="{{branches}}" range-key="name" value="{{branchIdx < 0 ? 0 : branchIdx}}" bindchange="onPickBranch">
+            <view class="lg-input">
+              <view class="flex1 lg-ipt {{branchIdx < 0 ? 'lg-ph' : ''}}">{{branchIdx < 0 ? '请选择，不确定可以不选' : branches[branchIdx].name}}</view>
+              <ui-icon name="down" color="#8E8E93" size="18" />
+            </view>
+          </picker>
+        </block>
         <view class="lg-label">设置密码</view>
         <view class="lg-input">
           <input class="flex1 lg-ipt" maxlength="64" password="{{!showPwd}}" value="{{password}}" data-k="password" bindinput="onInput"

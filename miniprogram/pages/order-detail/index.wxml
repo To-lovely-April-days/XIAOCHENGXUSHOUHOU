@@ -19,10 +19,19 @@
         <view class="shb-s">{{shareBanner.sub}}</view>
       </view>
     </view>
+    <!-- v2.28 别的分公司的工单 -->
+    <view wx:if="{{branchBanner}}" class="shb">
+      <view class="shb-ic"><ui-icon name="team" color="#FFFFFF" size="16" /></view>
+      <view class="flex1">
+        <view class="shb-t">{{branchBanner.title}}</view>
+        <view class="shb-s">{{branchBanner.sub}}</view>
+      </view>
+    </view>
     <view class="eh">
       <view class="eh-nm">{{order.customerName}}</view>
       <view class="eh-tg">
         <urgency-tag urgency="{{order.urgency}}" size="md" />
+        <text wx:if="{{branchChip}}" class="eh-chip">{{branchChip}}</text>
         <text wx:if="{{typeText}}" class="eh-chip is-bl">{{typeText}}</text>
         <text wx:if="{{order.deviceText}}" class="eh-chip">{{order.deviceText}}</text>
       </view>
@@ -970,4 +979,4 @@
   </view>
 </block>
 
-<sales-sheet show="{{salesOpen}}" current="{{salesRow && salesRow.user ? salesRow.user.id : 0}}" title="{{salesRow && salesRow.user ? '换一位销售' : '分享给哪位销售'}}" clear-text="取消分享" bind:pick="onSalesPick" bind:clear="onSalesClear" bind:close="onSalesClose" />
+<sales-sheet show="{{salesOpen}}" order-id="{{orderId}}" current="{{salesRow && salesRow.user ? salesRow.user.id : 0}}" title="{{salesRow && salesRow.user ? '换一位销售' : '分享给哪位销售'}}" clear-text="取消分享" bind:pick="onSalesPick" bind:clear="onSalesClear" bind:close="onSalesClose" />

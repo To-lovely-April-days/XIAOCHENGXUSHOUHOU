@@ -83,6 +83,21 @@
       </view>
     </view>
 
+  <!-- ========== 归属（v2.28）：总部的人建单要选归哪个分公司 ========== -->
+  <block wx:if="{{needBranch}}">
+    <view class="on-sec"><view class="on-bar"></view>归属</view>
+    <view class="on-g" id="f-branch">
+      <view class="on-l {{errKey === 'branch' ? 'err' : ''}}"><view>归哪个分公司<text class="on-req">*</text></view></view>
+      <picker mode="selector" range="{{branches}}" range-key="name" value="{{branchIdx < 0 ? 0 : branchIdx}}" bindchange="onPickBranch">
+        <view class="on-box {{errKey === 'branch' ? 'err' : ''}}">
+          <view class="on-box-v flex1 {{branchIdx >= 0 ? '' : 'on-ph'}}">{{branchIdx >= 0 ? branches[branchIdx].name : '请选择'}}</view>
+          <ui-icon name="down" color="#8A8A8E" size="16" />
+        </view>
+      </picker>
+      <view class="on-hint">这张工单只有这个分公司的人看得到，由这个分公司的主管指派和验收。</view>
+    </view>
+  </block>
+
   <!-- ========== 销售（v2.26）：售后建单时可以分享给一位销售，他就能看到这张单 ========== -->
   <block wx:if="{{canShare}}">
     <view class="on-sec"><view class="on-bar"></view>销售</view>
@@ -255,7 +270,7 @@
   <view class="on-space"></view>
 </view>
 
-<sales-sheet show="{{salesOpen}}" current="{{shareSales ? shareSales.id : 0}}" bind:pick="onSalesPick" bind:clear="onSalesClear" bind:close="onSalesClose" />
+<sales-sheet show="{{salesOpen}}" branch-id="{{branchId}}" current="{{shareSales ? shareSales.id : 0}}" bind:pick="onSalesPick" bind:clear="onSalesClear" bind:close="onSalesClose" />
 
 <view class="on-foot">
   <view wx:if="{{hint}}" class="on-foot-hint">{{hint}}</view>

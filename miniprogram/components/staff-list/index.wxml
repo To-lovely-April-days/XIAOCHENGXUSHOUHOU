@@ -36,7 +36,7 @@
       </view>
       <view class="az-band {{item.enabled ? 'is-ok' : 'is-bad'}}">{{item.enabled ? '账号在用' : '已停用'}}</view>
       <view class="az-kv is-first">
-        <view class="az-kv-i">部门<view class="az-kv-v">{{item.department}}</view></view>
+        <view class="az-kv-i">{{item.branchName ? '分公司 · 部门' : '部门'}}<view class="az-kv-v">{{item.branchName ? item.branchName + ' · ' : ''}}{{item.department}}</view></view>
         <view class="az-kv-i">加入时间<view class="az-kv-v az-num">{{item.joinText}}</view></view>
       </view>
       <view class="az-kv sl-ft">

@@ -11,7 +11,7 @@ const format = require('../../utils/format.js');
 const POSITIONS = [
   { key: 'Engineer', name: '售后工程师', dept: '售后部门', can: '认领工单、打卡、写每日工作、提交完工', cannot: '指派、定价、审批注册、登录电脑后台' },
   { key: 'Sales', name: '销售', dept: '销售部门', can: '新建工单、看自己的客户和工单、报价', cannot: '看别人的客户、指派、审批注册、登录电脑后台' },
-  { key: 'SalesManager', name: '销售主管', dept: '销售部门', can: '销售能做的，加上看所有销售的工单、审核收费', cannot: '指派、定价、审批注册、登录电脑后台' },
+  { key: 'SalesManager', name: '销售主管', dept: '销售部门', can: '销售能做的，加上看本分公司的全部工单、审核收费', cannot: '指派、定价、审批注册、登录电脑后台' },
   { key: 'Supervisor', name: '售后主管', dept: '售后部门', can: '指派、验收闭环、定价、看统计、批暂停和协助人', cannot: '登录电脑后台（要另外开管理员权限）' }
 ];
 const DEPARTMENTS = ['售后部门', '销售部门', '软件部门', '总经办'];
@@ -33,6 +33,11 @@ Page({
     position: '',
     department: '',
     picked: null, // 选中的岗位那一项（底下「通过后他能做什么」用）
+    // v2.28 分公司：总部的审批人要选把他放进哪个分公司；分公司的审批人批的人固定进自己的分公司
+    branches: [],     // 可选的分公司（只有总部的审批人、且有分公司时才有）
+    branchId: 0,
+    branchName: '',
+    myBranch: '',     // 我自己的分公司名（分公司的审批人）
     pendingLeft: 0,
     busy: false,
     formError: ''
@@ -52,7 +57,14 @@ Page({
       this.setData({ status: 'denied' });
       return Promise.resolve();
     }
-    return api.registrations.list({ silent: true }).then((d) => {
+    const hq = user.branchId == null;
+    this.setData({ myBranch: hq ? '' : (user.branchName || '') });
+    return Promise.all([
+      api.registrations.list({ silent: true }),
+      hq ? api.auth.branches({ silent: true }).catch(() => []) : Promise.resolve([])
+    ]).then((res) => {
+      const d = res[0];
+      const branches = res[1] || [];
       const items = (d && d.items) || [];
       const pending = items.filter((x) => x.status === 'Pending');
       // 没带 id（比如从通知点进来）：打开等得最久的那一条
@@ -73,9 +85,17 @@ Page({
           submitText: format.formatDateTimeShort(x.submittedAt),
           reviewText: x.reviewedAt ? format.formatDateTimeShort(x.reviewedAt) : '',
           reviewer: x.reviewedByName || '',
-          reason: x.rejectReason || ''
-        }
+          reason: x.rejectReason || '',
+          wantBranch: x.branchName || ''
+        },
+        branches: branches
       };
+      // 分公司：默认用申请人自己选的；只有一个分公司就是它
+      if (!this._branchFilled && branches.length) {
+        this._branchFilled = true;
+        const want = branches.filter((b) => b.id === x.branchId)[0] || (branches.length === 1 ? branches[0] : null);
+        if (want) { patch.branchId = want.id; patch.branchName = want.name; }
+      }
       // 第一次进来才带出姓名；之后再刷新不覆盖正在改的内容
       if (!this._filled) {
         this._filled = true;
@@ -109,6 +129,12 @@ Page({
     this.setData(patch);
   },
 
+  onBranch(e) {
+    const id = Number(e.currentTarget.dataset.id);
+    const b = this.data.branches.filter((x) => x.id === id)[0];
+    if (b) this.setData({ branchId: b.id, branchName: b.name, formError: '' });
+  },
+
   onDepartment(e) {
     this._deptAuto = false;
     this.setData({ department: e.currentTarget.dataset.key, formError: '' });
@@ -137,15 +163,19 @@ Page({
     if (name.length > 20) return this.setData({ formError: '姓名不能超过 20 个字' });
     if (!d.position) return this.setData({ formError: '请先选岗位' });
     if (!d.department) return this.setData({ formError: '请先选部门' });
+    if (d.branches.length && !d.branchId) return this.setData({ formError: '请先选分公司' });
+    const branchText = d.branches.length ? d.branchName : d.myBranch;
+    const body = { name: name, position: d.position, department: d.department };
+    if (d.branches.length) body.branchId = d.branchId;
     wx.showModal({
       title: '通过 ' + name + ' 的注册',
-      content: '岗位：' + d.picked.name + '\n部门：' + d.department + '\n通过后他马上可以登录。',
+      content: '岗位：' + d.picked.name + '\n部门：' + d.department + (branchText ? '\n分公司：' + branchText : '') + '\n通过后他马上可以登录。',
       confirmText: '通过',
       confirmColor: '#1E7A3C',
       success: (res) => {
         if (!res.confirm) return;
         this.setData({ busy: true, formError: '' });
-        api.registrations.approve(d.reg.id, { name: name, position: d.position, department: d.department }, { silent: true, loading: '提交中' })
+        api.registrations.approve(d.reg.id, body, { silent: true, loading: '提交中' })
           .then(() => this.next('已通过'))
           .catch((err) => this.setData({ busy: false, formError: (err && err.message) || '没有提交成功，请再试一次' }));
       }

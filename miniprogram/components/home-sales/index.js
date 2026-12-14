@@ -68,6 +68,7 @@ function decorate(o) {
   const assistCount = (o.assistants || []).length;
   return Object.assign({}, o, {
     priceText: format.formatPrice(o.price, false, o.priceSet),
+    branchTag: o.otherBranch && o.branchName ? o.branchName : '',
     unpriced: unpriced,
     free: !unpriced && Number(o.price) === 0,
     note: noteOf(o),

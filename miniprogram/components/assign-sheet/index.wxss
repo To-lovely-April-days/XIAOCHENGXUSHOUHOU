@@ -37,3 +37,7 @@
 .as-confirm { margin-top: 28rpx; height: 96rpx; border-radius: 24rpx; background: #5B77F0; color: #FFFFFF; font-size: 32rpx; font-weight: 600; display: flex; align-items: center; justify-content: center; }
 .as-confirm.disabled { background: #C9CEDF; }
 .as-hover { opacity: 0.75; }
+
+/* v2.28 分公司 */
+.as-branch { flex-shrink: 0; height: 36rpx; padding: 0 12rpx; border-radius: 10rpx; background: #EEF1FE; font-size: 22rpx; font-weight: 600; color: #3D56C4; display: inline-flex; align-items: center; }
+.as-other { margin-top: 16rpx; height: 88rpx; border-radius: 24rpx; background: #F6F7FB; display: flex; align-items: center; justify-content: center; gap: 8rpx; font-size: 26rpx; font-weight: 600; color: #3D56C4; }

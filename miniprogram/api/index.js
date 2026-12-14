@@ -81,6 +81,10 @@ const auth = {
    * @param {{name:string,phone:string,password:string,code:string}} body code 为 wx.login 的 code（必填）
    * @returns {Promise<{status:'Pending',message:string}>} 错误：40900 手机号已有账号 / 已在审批中；40000 校验不通过或提交过于频繁
    */
+  /** v2.28 GET /api/auth/branches 启用的分公司 [{id,name}]（公开；注册、建单、审批时选分公司用）。还没分公司时是空数组 */
+  branches(opts) {
+    return get('/api/auth/branches', null, Object.assign({ auth: false }, opts));
+  },
   register(body, opts) {
     return post('/api/auth/register', body, Object.assign({ auth: false }, opts));
   },
@@ -650,6 +654,13 @@ const engineers = {
    */
   list(opts) {
     return get('/api/engineers', null, opts);
+  },
+  /**
+   * v2.28 GET /api/engineers?allBranches=true 连别的分公司的工程师一起列（跨分公司指派 / 请协助 / 转交时用）。
+   * 本分公司的排前面；每人多一个 otherBranch，user 里有 branchId / branchName。
+   */
+  listAll(opts) {
+    return get('/api/engineers', { allBranches: true }, opts);
   }
 };
 
@@ -657,6 +668,10 @@ const engineers = {
 const sales = {
   list(opts) {
     return get('/api/sales', null, opts);
+  },
+  /** v2.28 GET /api/sales?orderId= 这张工单所在分公司的销售（分享给销售、交给销售报价只能找他们） */
+  forOrder(orderId, opts) {
+    return get('/api/sales', { orderId: orderId }, opts);
   }
 };
 

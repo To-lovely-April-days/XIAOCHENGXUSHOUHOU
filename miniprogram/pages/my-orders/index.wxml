@@ -33,6 +33,7 @@
         <view class="mo-h-l">
           <text class="mo-name ellipsis">{{item.customerName}}</text>
           <text wx:if="{{item.assist}}" class="mo-tag">协助</text>
+          <text wx:if="{{item.branchTag}}" class="mo-tag">{{item.branchTag}}</text>
           <text wx:if="{{item.exitText}}" class="mo-tag">{{item.exitText}}</text>
           <text wx:if="{{item.transferPending}}" class="mo-tag">转交待确认</text>
         </view>

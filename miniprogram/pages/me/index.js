@@ -92,7 +92,7 @@ Page({
       // v2.27 销售主管多一项「人员管理」
       isSalesManager: u.role === 'Sales' && u.position === 'SalesManager',
       phoneText: phone,
-      subline: [u.department, phone].filter(Boolean).join(' · '),
+      subline: [u.branchName, u.department, phone].filter(Boolean).join(' · '), // v2.28 前面带上分公司
       isEngineer: u.role === 'Engineer',
       canApprove: !!u.canApprove
     });

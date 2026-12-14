@@ -29,7 +29,7 @@
             aria-checked="{{item.radioOn || item.checkOn}}" aria-disabled="{{item.disabled}}">
         <avatar user="{{item.user}}" size="34" />
         <view class="as-item-main">
-          <view class="as-name"><text class="ellipsis">{{item.name}}</text><text wx:if="{{item.tag}}" class="as-current">{{item.tag}}</text></view>
+          <view class="as-name"><text class="ellipsis">{{item.name}}</text><text wx:if="{{item.other && item.branchName}}" class="as-branch">{{item.branchName}}</text><text wx:if="{{item.tag}}" class="as-current">{{item.tag}}</text></view>
           <view wx:if="{{item.loadText}}" class="as-load ellipsis">{{item.loadText}}</view>
         </view>
         <view wx:if="{{item.chip}}" class="as-chip {{item.chipOn ? 'on' : ''}}" hover-class="as-hover" data-id="{{item.id}}" catchtap="onToggleAssist"
@@ -38,6 +38,10 @@
           <ui-icon wx:if="{{item.checkOn}}" name="check" color="#FFFFFF" size="13" />
         </view>
         <view wx:if="{{item.radio}}" class="as-radio {{item.radioOn ? 'on' : ''}}"><view class="as-radio-dot"></view></view>
+      </view>
+      <view wx:if="{{!loading && !error && otherCount}}" class="as-other" hover-class="as-hover" bindtap="onToggleOther" aria-role="button">
+        <text>{{showOther ? '收起其他分公司的工程师' : '其他分公司的工程师（' + otherCount + ' 人）'}}</text>
+        <ui-icon name="{{showOther ? 'up' : 'down'}}" color="#3D56C4" size="14" />
       </view>
     </scroll-view>
 

@@ -101,3 +101,6 @@ button.lg-btn::after { border: none; }
   .lg-av { margin-top: 48rpx; }
   .lg-kv-avatar { margin-top: 48rpx; }
 }
+
+/* v2.28 注册选分公司 */
+.lg-label-opt { margin-left: 12rpx; font-size: 24rpx; font-weight: 400; color: #8E8E93; }

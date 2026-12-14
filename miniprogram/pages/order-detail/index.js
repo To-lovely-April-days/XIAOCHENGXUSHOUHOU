@@ -915,6 +915,18 @@ function buildProgress(d, ctx) {
   };
 }
 
+/**
+ * v2.28 别的分公司的工单：顶上说清楚这是谁的单、我能做什么。
+ * 工程师是被派过来干活的，照常操作；售后主管 / 销售只是因为本分公司的同事在这张单上才看得到，只能看。
+ */
+function buildBranchBanner(d, isEngineerView) {
+  if (!d.otherBranch) return null;
+  const name = d.branchName || '其他分公司';
+  return isEngineerView
+    ? { title: '这是「' + name + '」的工单', sub: '你被派来处理这张单，打卡、填报照常；指派、审批和验收由' + name + '的主管负责' }
+    : { title: '这是「' + name + '」的工单，只能查看', sub: '本分公司的同事在处理这张单，所以你看得到；指派、审批和验收由' + name + '的主管负责' };
+}
+
 Page(subscribe.bindTaps({
   data: {
     loading: true,
@@ -1005,6 +1017,7 @@ Page(subscribe.bindTaps({
 
   onLoad(query) {
     this.orderId = Number(query && query.id) || 0;
+    this.setData({ orderId: this.orderId });
     this.expanded = {};
     this.tabTouched = false;
     if (!this.orderId) this.setData({ loading: false, error: '缺少工单参数' });
@@ -1085,6 +1098,9 @@ Page(subscribe.bindTaps({
       isSupervisor: isSupervisor,
       tabs: tabs,
       tab: tab,
+      branchBanner: buildBranchBanner(d, isEngineerView),
+      // 总部的人看全公司，每张单标一下是哪个分公司的；分公司的人只在别的分公司的单上标
+      branchChip: d.branchName && (d.otherBranch || (auth.getUser() || {}).branchId == null) ? d.branchName : '',
       requests: reqs.list,
       requestRejected: reqs.rejected,
       transferCard: transfer.card,
@@ -1936,7 +1952,8 @@ Page(subscribe.bindTaps({
     });
     // 不是销售提的单：拉一次销售名单给工程师选
     if (mode === 'decide' && !c.fixedSales && !(this.data.chargeSheet.salesList || []).length) {
-      api.sales.list({ silent: true }).then((list) => {
+      // v2.28 按这张工单所在的分公司列销售（被派到别的分公司的工程师，要选的是对方分公司的销售）
+      api.sales.forOrder(this.detail.id, { silent: true }).then((list) => {
         this.setData({ 'chargeSheet.salesList': (list || []).map((u) => ({ id: u.id, name: u.name })) });
       }).catch(() => {});
     }

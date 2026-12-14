@@ -1127,6 +1127,7 @@ a.g-eyebrow { text-decoration: none; }
 .mp .pg-login .num-plain {font-family: var(--font-num); font-variant-numeric: tabular-nums;}
 @media (max-height: 700px){.mp .pg-login .lg-av {margin-top: 24px;}
 .mp .pg-login .lg-kv-avatar {margin-top: 24px;}}
+.mp .pg-login .lg-label-opt {margin-left: 6px; font-size: 12px; font-weight: 400; color: #8E8E93;}
 /* me */
 .mp .pg-me .me {padding: 0 0 calc(var(--tabbar-height) + env(safe-area-inset-bottom));}
 .mp .pg-me .head {display: flex; align-items: center; padding-left: 16px;}
@@ -2551,6 +2552,8 @@ a.g-eyebrow { text-decoration: none; }
 .mp .cp-assign-sheet .as-confirm {margin-top: 14px; height: 48px; border-radius: 12px; background: #5B77F0; color: #FFFFFF; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center;}
 .mp .cp-assign-sheet .as-confirm.disabled {background: #C9CEDF;}
 .mp .cp-assign-sheet .as-hover {opacity: 0.75;}
+.mp .cp-assign-sheet .as-branch {flex-shrink: 0; height: 18px; padding: 0 6px; border-radius: 5px; background: #EEF1FE; font-size: 11px; font-weight: 600; color: #3D56C4; display: inline-flex; align-items: center;}
+.mp .cp-assign-sheet .as-other {margin-top: 8px; height: 44px; border-radius: 12px; background: #F6F7FB; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 600; color: #3D56C4;}
 /* avatar */
 .mp .cp-avatar {display: inline-block; flex-shrink: 0; vertical-align: middle;}
 .mp .cp-avatar .avatar {border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: 600; line-height: 1;}
@@ -2761,6 +2764,7 @@ a.g-eyebrow { text-decoration: none; }
 .mp .cp-home-sales .hs-all {background: #FFFFFF; height: 48px; display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 13px; font-weight: 500; color: #3D56C4;}
 .mp .cp-home-sales .hs-pin {position: sticky; z-index: 30; padding-top: 4px; background: var(--bg, #F4F4F5);}
 .mp .cp-home-sales .hs-ug.is-share {background: #EEF1FE; color: #3D56C4;}
+.mp .cp-home-sales .hs-ug.hs-br {background: #F1F1F3; color: #3A3A3C;}
 /* home-supervisor */
 .mp .cp-home-supervisor {display: block; --ac: #5B77F0; --acs: #EEF1FE;}
 .mp .cp-home-supervisor .sv {margin: 0 -16px;}
@@ -3320,6 +3324,14 @@ a.g-eyebrow { text-decoration: none; }
 .mp .pc .accounts-reloading tbody {opacity: .55; transition: opacity .12s;}
 .mp .pc .accounts-name {font-weight: 600;}
 .mp .pc .accounts-dept {display: block;}
+.mp .pc .accounts-branch {display: block; margin-top: 2px; font-size: 12px; color: var(--text-3);}
+.mp .pc .accounts-branch-none {color: #B45309;}
+.mp .pc .accounts-branch-filter {width: 190px; flex: none;}
+.mp .pc .branches-warn {display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 10px 14px; border-radius: 8px;
+  background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 13px;}
+.mp .pc .branches-missing {margin-top: 2px; font-size: 12px; color: #B45309;}
+.mp .pc .branches-rules {align-items: flex-start; line-height: 1.8;}
+.mp .pc .branches-rules .icon {margin-top: 4px;}
 .mp .pc .accounts-off td {color: var(--faint);}
 .mp .pc .accounts-off .avatar {opacity: .5;}
 .mp .pc .accounts-off .accounts-name {font-weight: 500;}
@@ -4016,7 +4028,7 @@ function tabbar(role, on) {
   var POSITIONS = [
     { key: 'Engineer', name: '售后工程师', dept: '售后部门', can: '认领工单、打卡、写每日工作、提交完工', cannot: '指派、定价、审批注册、登录电脑后台' },
     { key: 'Sales', name: '销售', dept: '销售部门', can: '新建工单、看自己的客户和工单、报价', cannot: '看别人的客户、指派、审批注册、登录电脑后台' },
-    { key: 'SalesManager', name: '销售主管', dept: '销售部门', can: '销售能做的，加上看所有销售的工单、审核收费', cannot: '指派、定价、审批注册、登录电脑后台' },
+    { key: 'SalesManager', name: '销售主管', dept: '销售部门', can: '销售能做的，加上看本分公司的全部工单、审核收费', cannot: '指派、定价、审批注册、登录电脑后台' },
     { key: 'Supervisor', name: '售后主管', dept: '售后部门', can: '指派、验收闭环、定价、看统计、批暂停和协助人', cannot: '登录电脑后台（要另外开管理员权限）' }
   ];
   var DEPARTMENTS = ['售后部门', '销售部门', '软件部门', '总经办'];

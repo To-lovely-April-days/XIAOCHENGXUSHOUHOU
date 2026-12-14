@@ -45,7 +45,7 @@
   var POSITIONS = [
     { key: 'Engineer', name: '售后工程师', dept: '售后部门', can: '认领工单、打卡、写每日工作、提交完工', cannot: '指派、定价、审批注册、登录电脑后台' },
     { key: 'Sales', name: '销售', dept: '销售部门', can: '新建工单、看自己的客户和工单、报价', cannot: '看别人的客户、指派、审批注册、登录电脑后台' },
-    { key: 'SalesManager', name: '销售主管', dept: '销售部门', can: '销售能做的，加上看所有销售的工单、审核收费', cannot: '指派、定价、审批注册、登录电脑后台' },
+    { key: 'SalesManager', name: '销售主管', dept: '销售部门', can: '销售能做的，加上看本分公司的全部工单、审核收费', cannot: '指派、定价、审批注册、登录电脑后台' },
     { key: 'Supervisor', name: '售后主管', dept: '售后部门', can: '指派、验收闭环、定价、看统计、批暂停和协助人', cannot: '登录电脑后台（要另外开管理员权限）' }
   ];
   var DEPARTMENTS = ['售后部门', '销售部门', '软件部门', '总经办'];

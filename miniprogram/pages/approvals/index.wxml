@@ -33,6 +33,7 @@
       </view>
       <view class="ap-rows">
         <view class="ap-r d-k"><text class="ap-a num-font">{{item.phone}}</text></view>
+        <view wx:if="{{item.branchName}}" class="ap-r d-k"><text class="ap-a">想加入 {{item.branchName}}</text></view>
       </view>
       <view class="ap-actions">
         <view class="ap-btn ap-btn-plain" hover-class="btn-hover" data-index="{{index}}" bindtap="onReject" aria-role="button">驳回</view>
@@ -86,7 +87,14 @@
             <ui-icon name="right" color="#AEAEB2" size="18" stroke="2" />
           </view>
         </picker>
-        <view class="ap-hint">通过后对方即可用注册时填的密码登录。请确认是本公司员工。</view>
+        <picker wx:if="{{branches.length}}" mode="selector" range="{{branches}}" range-key="name" value="{{branchIndex < 0 ? 0 : branchIndex}}" bindchange="onBranch">
+          <view class="ap-field">
+            <text class="ap-label">分公司</text>
+            <text class="ap-value {{branchIndex < 0 ? 'ap-ph' : ''}}">{{branchIndex < 0 ? '请选择' : branches[branchIndex].name}}</text>
+            <ui-icon name="right" color="#AEAEB2" size="18" stroke="2" />
+          </view>
+        </picker>
+        <view class="ap-hint">通过后对方即可用注册时填的密码登录。请确认是本公司员工。{{myBranch ? '他会进你所在的分公司「' + myBranch + '」。' : ''}}</view>
       </block>
 
       <block wx:else>

@@ -62,6 +62,17 @@
       </view>
     </view>
 
+    <!-- v2.28 分公司：只有普通岗位的人才归分公司；管理员 / 总经理 / 助理在总部 -->
+    <block wx:if="{{branches.length && (p.editable || branchId)}}">
+      <view class="az-sec">分公司<text class="az-sec-n">（决定他看得到哪些工单）</text></view>
+      <view class="az-box">
+        <view class="az-chips">
+          <view wx:for="{{branches}}" wx:key="id" class="az-chip {{branchId === item.id ? 'is-on' : (p.editable ? '' : 'is-off')}}" data-id="{{item.id}}" bindtap="onBranch"
+                aria-role="radio" aria-checked="{{branchId === item.id}}">{{item.name}}</view>
+        </view>
+      </view>
+    </block>
+
     <view class="az-sec">其他</view>
     <view class="az-box">
       <view class="az-sw is-first">

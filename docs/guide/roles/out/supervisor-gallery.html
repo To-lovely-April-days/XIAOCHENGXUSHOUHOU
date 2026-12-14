@@ -1127,6 +1127,7 @@ a.g-eyebrow { text-decoration: none; }
 .mp .pg-login .num-plain {font-family: var(--font-num); font-variant-numeric: tabular-nums;}
 @media (max-height: 700px){.mp .pg-login .lg-av {margin-top: 24px;}
 .mp .pg-login .lg-kv-avatar {margin-top: 24px;}}
+.mp .pg-login .lg-label-opt {margin-left: 6px; font-size: 12px; font-weight: 400; color: #8E8E93;}
 /* me */
 .mp .pg-me .me {padding: 0 0 calc(var(--tabbar-height) + env(safe-area-inset-bottom));}
 .mp .pg-me .head {display: flex; align-items: center; padding-left: 16px;}
@@ -2551,6 +2552,8 @@ a.g-eyebrow { text-decoration: none; }
 .mp .cp-assign-sheet .as-confirm {margin-top: 14px; height: 48px; border-radius: 12px; background: #5B77F0; color: #FFFFFF; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: center;}
 .mp .cp-assign-sheet .as-confirm.disabled {background: #C9CEDF;}
 .mp .cp-assign-sheet .as-hover {opacity: 0.75;}
+.mp .cp-assign-sheet .as-branch {flex-shrink: 0; height: 18px; padding: 0 6px; border-radius: 5px; background: #EEF1FE; font-size: 11px; font-weight: 600; color: #3D56C4; display: inline-flex; align-items: center;}
+.mp .cp-assign-sheet .as-other {margin-top: 8px; height: 44px; border-radius: 12px; background: #F6F7FB; display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 13px; font-weight: 600; color: #3D56C4;}
 /* avatar */
 .mp .cp-avatar {display: inline-block; flex-shrink: 0; vertical-align: middle;}
 .mp .cp-avatar .avatar {border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: 600; line-height: 1;}
@@ -2761,6 +2764,7 @@ a.g-eyebrow { text-decoration: none; }
 .mp .cp-home-sales .hs-all {background: #FFFFFF; height: 48px; display: flex; align-items: center; justify-content: center; gap: 2px; font-size: 13px; font-weight: 500; color: #3D56C4;}
 .mp .cp-home-sales .hs-pin {position: sticky; z-index: 30; padding-top: 4px; background: var(--bg, #F4F4F5);}
 .mp .cp-home-sales .hs-ug.is-share {background: #EEF1FE; color: #3D56C4;}
+.mp .cp-home-sales .hs-ug.hs-br {background: #F1F1F3; color: #3A3A3C;}
 /* home-supervisor */
 .mp .cp-home-supervisor {display: block; --ac: #5B77F0; --acs: #EEF1FE;}
 .mp .cp-home-supervisor .sv {margin: 0 -16px;}
@@ -3320,6 +3324,14 @@ a.g-eyebrow { text-decoration: none; }
 .mp .pc .accounts-reloading tbody {opacity: .55; transition: opacity .12s;}
 .mp .pc .accounts-name {font-weight: 600;}
 .mp .pc .accounts-dept {display: block;}
+.mp .pc .accounts-branch {display: block; margin-top: 2px; font-size: 12px; color: var(--text-3);}
+.mp .pc .accounts-branch-none {color: #B45309;}
+.mp .pc .accounts-branch-filter {width: 190px; flex: none;}
+.mp .pc .branches-warn {display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 10px 14px; border-radius: 8px;
+  background: #FFFBEB; border: 1px solid #FDE68A; color: #92400E; font-size: 13px;}
+.mp .pc .branches-missing {margin-top: 2px; font-size: 12px; color: #B45309;}
+.mp .pc .branches-rules {align-items: flex-start; line-height: 1.8;}
+.mp .pc .branches-rules .icon {margin-top: 4px;}
 .mp .pc .accounts-off td {color: var(--faint);}
 .mp .pc .accounts-off .avatar {opacity: .5;}
 .mp .pc .accounts-off .accounts-name {font-weight: 500;}
@@ -3982,7 +3994,12 @@ var SUP_ENG = [
   { id: 4, name: '何川', load: '处理中 1 单 · 南京市', on: true, st: '在现场' },
   { id: 5, name: '罗毅', load: '今日空闲 · 今日未出差', st: '今日无打卡' }
 ];
-function supEng(id) { return SUP_ENG.filter(function (e) { return e.id === id; })[0] || {}; }
+/* v2.28 别的分公司的工程师：指派面板里点「其他分公司的工程师」才展开 */
+var SUP_ENG_OTHER = [
+  { id: 11, name: '宋阳', branch: '苏州分公司', load: '今日空闲 · 今日未出差' },
+  { id: 12, name: '孟超', branch: '苏州分公司', load: '处理中 1 单 · 苏州市' }
+];
+function supEng(id) { return SUP_ENG.concat(SUP_ENG_OTHER).filter(function (e) { return e.id === id; })[0] || {}; }
 
 /* ---------- 微信原生的几样东西（样式在 frame.css） ---------- */
 /** 输入框里的字：有字显示字，没字显示占位字；正在输入时带光标 */
@@ -4023,14 +4040,17 @@ function supAssignSheet(sh, sub) {
     '<div class="as-head"><span class="as-title">' + (cur ? '改派工程师' : '指派工程师') + '</span><div class="as-cancel" data-t="as-cancel">取消</div></div>' +
     '<div class="as-sub">' + sub + '</div>' +
     '<div class="as-legend"><span>点选负责人（单选）；点「协助」添加协助人（可多选）</span>' + (ast.length ? '<span class="as-legend-count">协助 ' + ast.length + '/5</span>' : '') + '</div>' +
-    '<div class="as-list">' + SUP_ENG.map(function (e) {
+    /* 有「其他分公司」那一行时名单比面板高：教程里让它一出来就停在最底下（真机上是手指往上滑） */
+    '<div class="as-list"' + (sh.other ? ' style="overflow-y:auto;display:flex;flex-direction:column-reverse"' : '') + '><div>' + SUP_ENG.concat(sh.other === 'open' ? SUP_ENG_OTHER : []).map(function (e) {
       var on = pick === e.id, chipOn = ast.indexOf(e.id) >= 0;
       return '<div class="as-item ' + (on ? 'is-sel' : (chipOn ? 'is-ast' : '')) + '" data-t="eng-' + e.id + '">' + avatar(e, 34) +
-        '<div class="as-item-main"><div class="as-name"><span class="ellipsis">' + e.name + '</span>' + (e.id === cur ? '<span class="as-current">当前处理人</span>' : '') + '</div>' +
+        '<div class="as-item-main"><div class="as-name"><span class="ellipsis">' + e.name + '</span>' + (e.branch ? '<span class="as-branch">' + e.branch + '</span>' : '') + (e.id === cur ? '<span class="as-current">当前处理人</span>' : '') + '</div>' +
         '<div class="as-load ellipsis">' + e.load + '</div></div>' +
         (on ? '' : '<div class="as-chip ' + (chipOn ? 'on' : '') + '" data-t="ast-' + e.id + '">' + (chipOn ? ico('check', '#3D56C4', 12) : '') + '协助</div>') +
         '<div class="as-radio ' + (on ? 'on' : '') + '"><div class="as-radio-dot"></div></div></div>';
-    }).join('') + '</div>' +
+    }).join('') +
+    (sh.other ? '<div class="as-other" data-t="as-other"><span>' + (sh.other === 'open' ? '收起其他分公司的工程师' : '其他分公司的工程师（' + SUP_ENG_OTHER.length + ' 人）') + '</span>' +
+      ico(sh.other === 'open' ? 'up' : 'down', '#3D56C4', 14) + '</div>' : '') + '</div></div>' +
     '<div class="as-note">指派后工单进入“待启动”，被指派人会收到提醒；协助人可查看工单并在现场打卡，工时按本人计算。</div>' +
     '<div class="as-confirm ' + (can ? '' : 'disabled') + '" data-t="as-ok">' + label + '</div></div></div></div>';
 }
@@ -4621,7 +4641,11 @@ GUIDE.flow('assign', '指派和改派', '把单交给工程师', [
       P('as-ok'), X({ sheet: null, toast: ['loading', '指派中'] }), W(700), X({ toast: ['none', '已指派给 郑凯'], assigned: '郑凯' }), W(1500), X({ toast: null })] },
   { title: '已经在处理的单，进工单点底部的「改派」',
     desc: '首页那一行的「改派」只在刚指派完时有。以后要换人：打开这张工单，「待启动」「处理中」「暂停搁置」的单底部都有「改派」，弹出来的是同一个名单。原来那个人的打卡和工时会保留。',
-    ops: [S('sup-d-assign'), W(1500), P('btn-reassign'), X({ sheet: { cur: 2, pick: 0, ast: [5] } }), W(2000)] }
+    ops: [S('sup-d-assign'), W(1500), P('btn-reassign'), X({ sheet: { cur: 2, pick: 0, ast: [5] } }), W(2000)] },
+  { title: '自己分公司忙不过来：点开「其他分公司的工程师」',
+    desc: '公司有几个分公司时，名单里默认只有自己分公司的人，最下面多一行「其他分公司的工程师」。点开就能把单派给别的分公司的人，或者点「协助」请他来帮忙，名字旁边标着他是哪个分公司的。他照常接单、打卡，工时算在他自己的分公司；他的主管只能看这张单、不能操作，审批和验收还是你来。公司只有一个分公司时没有这一行。',
+    ops: [S('sup-d-assign'), W(900), P('btn-reassign'), X({ sheet: { cur: 2, pick: 0, ast: [], other: 'closed' } }), W(1500), P('as-other'), X({ sheet: { cur: 2, pick: 0, ast: [], other: 'open' } }), W(1500),
+      P('ast-11'), X({ sheet: { cur: 2, pick: 0, ast: [11], other: 'open' } }), W(2200)] }
 ]);
 
 /* 2 审批暂停和协助人 */

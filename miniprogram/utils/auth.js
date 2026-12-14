@@ -156,7 +156,18 @@ function isLoadFailed(err) {
   return !!err && err.code === 'LOAD_FAILED';
 }
 
+/**
+ * v2.28 工单卡片上要不要标分公司名：别的分公司的单一定标；总部的人看全公司，每张都标；
+ * 分公司的人看自己分公司的单不标。还没有分公司时 branchName 是空的，自然不标。
+ */
+function branchTag(o) {
+  if (!o || !o.branchName) return '';
+  const u = getUser();
+  return o.otherBranch || !u || u.branchId == null ? o.branchName : '';
+}
+
 module.exports = {
+  branchTag,
   ensureLogin,
   isLoadFailed,
   getUser,

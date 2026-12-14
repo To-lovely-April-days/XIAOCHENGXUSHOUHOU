@@ -29,6 +29,9 @@
         <view wx:if="{{!reg.pending}}" class="az-kv-i">{{reg.statusText === '已通过' ? '通过时间' : '驳回时间'}}<view class="az-kv-v az-num">{{reg.reviewText || '—'}}</view></view>
         <view wx:else class="az-kv-i">后面还有<view class="az-kv-v">{{pendingLeft}} 条待审批</view></view>
       </view>
+      <view wx:if="{{reg.wantBranch}}" class="az-kv">
+        <view class="az-kv-i">想加入的分公司<view class="az-kv-v">{{reg.wantBranch}}</view></view>
+      </view>
       <view wx:if="{{!reg.pending && (reg.reviewer || reg.reason)}}" class="az-kv">
         <view wx:if="{{reg.reviewer}}" class="az-kv-i">处理人<view class="az-kv-v">{{reg.reviewer}}</view></view>
         <view wx:if="{{reg.reason}}" class="az-kv-i">驳回原因<view class="az-kv-v is-plain">{{reg.reason}}</view></view>
@@ -56,12 +59,26 @@
         </view>
       </view>
 
+      <block wx:if="{{branches.length}}">
+        <view class="az-sec">分配权限 · 分公司<text class="az-sec-n">（必选）</text></view>
+        <view class="az-box">
+          <view class="az-chips">
+            <view wx:for="{{branches}}" wx:key="id" class="az-chip {{branchId === item.id ? 'is-on' : ''}}" data-id="{{item.id}}" bindtap="onBranch"
+                  aria-role="radio" aria-checked="{{branchId === item.id}}">{{item.name}}</view>
+          </view>
+        </view>
+      </block>
+
       <block wx:if="{{picked}}">
         <view class="az-sec">通过后他能做什么</view>
         <view class="az-box">
           <view class="az-kv is-first">
             <view class="az-kv-i">岗位<view class="az-kv-v">{{picked.name}}</view></view>
             <view class="az-kv-i">部门<view class="az-kv-v">{{department || '还没选'}}</view></view>
+          </view>
+          <view wx:if="{{branches.length || myBranch}}" class="az-kv">
+            <view class="az-kv-i">分公司<view class="az-kv-v">{{branches.length ? (branchName || '还没选') : myBranch}}</view></view>
+            <view class="az-kv-i">看得到<view class="az-kv-v is-plain">只有这个分公司的工单和客户</view></view>
           </view>
           <view class="az-kv">
             <view class="az-kv-i">能做<view class="az-kv-v is-plain">{{picked.can}}</view></view>
@@ -70,7 +87,7 @@
         </view>
       </block>
 
-      <view class="az-note">这里只能分这四个岗位。管理员、总经理、总经理助理，以及「注册审批权限」，要到电脑后台设置；通过之后也可以在「人员」里再改。</view>
+      <view class="az-note">这里只能分这四个岗位。管理员、总经理、总经理助理，以及「注册审批权限」，要到电脑后台设置；通过之后也可以在「人员」里再改。{{myBranch ? '你批的人会进你所在的分公司「' + myBranch + '」。' : ''}}</view>
       <view wx:if="{{formError}}" class="az-err" role="alert">{{formError}}</view>
     </block>
   </block>

@@ -18,6 +18,7 @@ function toRow(x) {
     position: x.position,
     positionName: x.positionName,
     department: x.department || '没填部门',
+    branchName: x.branchName || '', // v2.28
     enabled: x.enabled,
     joinText: x.createdAt ? format.formatDate(x.createdAt).replace(/-/g, '/') : '—',
     extraText: extra.length ? extra.join('、') : '没有',

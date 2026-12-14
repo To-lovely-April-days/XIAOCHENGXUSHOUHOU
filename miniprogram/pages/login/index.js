@@ -55,6 +55,9 @@ Page({
     phone: '',
     password: '',
     confirm: '',
+    // v2.28 注册时可以选想加入哪个分公司（有两个以上分公司才出现，选填）
+    branches: [],
+    branchIdx: -1,
     showPwd: false,
     user: null,
     surname: '',
@@ -116,6 +119,15 @@ Page({
   toRegister() {
     if (this.data.busy || this.data.step === 'register') return;
     this.setData({ step: 'register', error: '', canReapply: false, password: '', confirm: '', tried: false });
+    if (!this.data.branches.length) {
+      api.auth.branches({ silent: true }).then((list) => {
+        if (list && list.length > 1) this.setData({ branches: list });
+      }).catch(() => {});
+    }
+  },
+
+  onPickBranch(e) {
+    this.setData({ branchIdx: Number(e.detail.value) });
   },
 
   toWelcome() {
@@ -220,7 +232,10 @@ Page({
         wx.showLoading({ title: '提交中', mask: true });
         return auth.wxLogin();
       })
-      .then((code) => api.auth.register({ name: name, phone: phone, password: d.password, code: code }, { silent: true }))
+      .then((code) => {
+        const b = d.branches[d.branchIdx];
+        return api.auth.register({ name: name, phone: phone, password: d.password, code: code, branchId: b ? b.id : null }, { silent: true });
+      })
       .then(() => {
         try { wx.setStorageSync(LAST_PHONE_KEY, phone); } catch (e) { /* ignore */ }
         const now = format.now();

@@ -159,6 +159,7 @@ Page({
     this.dirty = false;
     auth.ensureLogin().then((user) => {
       this.initDefaults(user);
+      this.loadBranches(user);
       this.applyPrefill();
     }).catch(() => {});
   },
@@ -167,6 +168,28 @@ Page({
     this.unloaded = true;
     this.data.media.forEach((m) => attachments.cancel(m.key));
     this.disableAlert();
+  },
+
+  /* ---------- 分公司（v2.28） ---------- */
+
+  loadBranches(user) {
+    if (!user || user.branchId != null || user.role === 'Boss') return;
+    api.auth.branches({ silent: true }).then((list) => {
+      list = list || [];
+      if (list.length > 1) this.setData({ needBranch: true, branches: list });
+    }).catch(() => {});
+  },
+
+  onPickBranch(e) {
+    const idx = Number(e.detail.value);
+    const b = this.data.branches[idx];
+    if (!b) return;
+    const patch = { branchIdx: idx, branchId: b.id };
+    if (this.data.errKey === 'branch') patch.errKey = '';
+    // 销售只能分享给这张单所在分公司的：换了分公司，原来选的不是这个分公司的就清掉
+    if (this.data.shareSales && this.data.shareSales.branchId !== b.id) patch.shareSales = null;
+    this.setData(patch);
+    this.dirty = true;
   },
 
   /* ---------- 默认值 / 预填 ---------- */
@@ -182,6 +205,11 @@ Page({
       canShare: role === 'Engineer' || role === 'Supervisor',
       shareSales: null,
       salesOpen: false,
+      // v2.28 分公司：总部的人（没有归到某个分公司的）建单要选这张单归哪个分公司；只有一个分公司时不用选
+      needBranch: false,
+      branches: [],
+      branchIdx: -1,
+      branchId: 0,
       kind: 'Repair',
       installNote: '',
       engineers: [],
@@ -513,14 +541,22 @@ Page({
     // 主管建安装调试单要指定工程师：第一次切过来时拉名单
     if (kind === 'Install' && this.data.needAssignee && !this.data.engineers.length) {
       api.engineers.list({ silent: true }).then((list) => {
-        this.setData({ engineers: (list || []).map((x) => ({ id: x.user.id, name: x.user.name + ' · ' + x.loadText })) });
+        // 总部的人拿到的是全公司的工程师：名字后面带上分公司
+        const hq = this.data.needBranch;
+        this.setData({ engineers: (list || []).map((x) => ({ id: x.user.id, name: x.user.name + (hq && x.user.branchName ? '（' + x.user.branchName + '）' : '') + ' · ' + x.loadText })) });
       }).catch(() => {});
     }
   },
 
   /* ---------- v2.26 分享给销售 ---------- */
 
-  onSalesOpen() { this.setData({ salesOpen: true }); },
+  onSalesOpen() {
+    if (this.data.needBranch && !this.data.branchId) {
+      wx.showToast({ title: '请先选这张工单归哪个分公司', icon: 'none' });
+      return;
+    }
+    this.setData({ salesOpen: true });
+  },
   onSalesClose() { this.setData({ salesOpen: false }); },
   onSalesPick(e) {
     this.setData({ shareSales: e.detail.sales, salesOpen: false });
@@ -564,6 +600,7 @@ Page({
         return { key: 'address', msg: '现场工单需要在地图上选点' };
       }
     }
+    if (this.data.needBranch && !this.data.branchId) return { key: 'branch', msg: '请选择这张工单归哪个分公司' };
     if (install && this.data.needAssignee && this.data.engineerIdx < 0) return { key: 'assignee', msg: '请指定负责工程师' };
     if (this.data.media.some((m) => m.status === 'uploading')) return { key: 'media', msg: '附件还在上传，请稍候' };
     if (this.data.media.some((m) => m.status === 'fail')) return { key: 'media', msg: '有附件上传失败，请点击重试或删除' };
@@ -587,6 +624,7 @@ Page({
       if (!trim(v)) miss.push(FIELD_NAMES[r.key]);
       else if (r.key === 'address' && !hasCoords(f.latitude, f.longitude)) miss.push('在地图上选点');
     });
+    if (d.needBranch && !d.branchId) miss.unshift('归哪个分公司');
     if (install && d.needAssignee && d.engineerIdx < 0) miss.push('负责工程师');
     if (!miss.length) return { hint: '', ready: true };
     const head = miss.slice(0, 3).join('、');
@@ -609,6 +647,7 @@ Page({
     const eng = this.data.engineers[this.data.engineerIdx];
     return {
       kind: this.data.kind,
+      branchId: this.data.needBranch && this.data.branchId ? this.data.branchId : null,
       installNote: install ? opt(this.data.installNote) : null,
       assigneeId: install && this.data.needAssignee && eng ? eng.id : null,
       shareSalesId: this.data.canShare && this.data.shareSales ? this.data.shareSales.id : null,

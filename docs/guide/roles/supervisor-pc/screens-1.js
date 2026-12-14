@@ -25,7 +25,8 @@ var PC_ICONS = {
   key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>',
   image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/>',
-  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  building: '<path d="M4 20V6a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v14"/><path d="M14 10h5a1 1 0 0 1 1 1v9"/><path d="M2.5 20h19"/><path d="M7.5 9h3M7.5 12.5h3M7.5 16h3"/>'
 };
 /** <Icon name size stroke /> */
 function pcIcon(name, size, stroke) {
@@ -165,6 +166,19 @@ var PC_REGS = [
   { id: 1, name: '韩露', phone: '13900000041', at: '12月8日 08:52' },
   { id: 2, name: '小魏', phone: '13900000042', at: '12月7日 19:30' }
 ];
+/* v2.27 分公司：演示里原来只有一个「上海分公司」，教程里再建一个「苏州分公司」。带管理员权限的沈岚和总经理助理在总部 */
+var PC_BRANCH_A = '上海分公司', PC_BRANCH_B = '苏州分公司', PC_HQ = '总部';
+function pcBranchOf(e, s) {
+  if (e.pos === 'Admin' || e.pos === 'GeneralManager' || e.pos === 'Assistant' || e.self) return PC_HQ;
+  if (e.id === 14 && s.moved14) return PC_BRANCH_B;
+  return e.branch || PC_BRANCH_A;
+}
+function pcBranchOpts(s, withHq) {
+  var o = [[PC_BRANCH_A, PC_BRANCH_A]];
+  if (s.brAdded) o.push([PC_BRANCH_B, PC_BRANCH_B]);
+  if (withHq) o.push([PC_HQ, PC_HQ]);
+  return o;
+}
 /** 这一步的员工名单（s 里记着做过哪些改动） */
 function pcEmployees(s) {
   var list = PC_EMP.map(function (e) { return Object.assign({ on: 1 }, e); });
@@ -175,6 +189,7 @@ function pcEmployees(s) {
   });
   if (s.added) list.push({ id: 41, name: '冯远', phone: '13900000024', pos: 'Sales', dept: '销售部门', bound: 0, pwd: 1, on: 1 });
   if (s.reg1) list.push({ id: 42, name: '韩露', phone: '13900000041', pos: 'Engineer', dept: '售后部门', bound: 0, pwd: 1, on: 1 });
+  list.forEach(function (e) { e.branchName = pcBranchOf(e, s); });
   return list;
 }
 
@@ -185,7 +200,8 @@ function pcEmployees(s) {
  */
 function pcShell(s, active, crumbs, topRight, page, after, over) {
   var regs = 2 - (s.reg1 ? 1 : 0) - (s.reg2 ? 1 : 0);
-  var nav = [['/orders', '工单', 'orders', 5], ['/punches', '打卡记录', 'camera', 0], ['/hours', '工时统计', 'clock', 0], ['/files', '文件', 'folder', 0], ['/accounts', '账号管理', 'users', regs]];
+  var nav = [['/orders', '工单', 'orders', 5], ['/punches', '打卡记录', 'camera', 0], ['/hours', '工时统计', 'clock', 0], ['/files', '文件', 'folder', 0], ['/accounts', '账号管理', 'users', regs],
+    ['/branches', '分公司', 'building', 0]];
   var quick = [['缺卡待补录', '#C81E2B', s.fixed ? 0 : 1], ['打卡距离异常', '#D18A00', 1], ['待验收', '#18181B', 2], ['待审批申请', '#D18A00', 1], ['未定价', '#C81E2B', 3]];
   return '<div class="pc"><div class="app"><aside class="sidebar">' +
     '<div class="brand"><img class="brand-mark" src="' + PC_LOGO.mark + '" alt="HTLAB"><div class="brand-text"><div class="brand-name">霍桐售后</div><div class="brand-sub">主管后台</div></div></div>' +
@@ -197,7 +213,7 @@ function pcShell(s, active, crumbs, topRight, page, after, over) {
       return '<button type="button" class="nav-item quick-item" aria-pressed="false"><span class="quick-dot-wrap"><span class="dot" style="background:' + q[1] + '"></span></span>' +
         '<span class="nav-label">' + q[0] + '</span><span class="nav-count num">' + q[2] + '</span></button>';
     }).join('') + '</div></div>' +
-    '<div class="side-user">' + pcAvatar(PC_ME.name, 28) + '<div class="side-user-text"><div class="side-user-name">' + PC_ME.name + '</div><div class="side-user-dept">' + PC_ME.department + '</div></div>' +
+    '<div class="side-user">' + pcAvatar(PC_ME.name, 28) + '<div class="side-user-text"><div class="side-user-name">' + PC_ME.name + '</div><div class="side-user-dept">总部 · ' + PC_ME.department + '</div></div>' +
     '<button type="button" class="icon-btn" aria-label="设置" aria-expanded="' + (s.userMenu ? 'true' : 'false') + '" data-t="side-gear">' + pcIcon('settings') + '</button>' +
     (s.userMenu ? '<div class="menu side-menu" role="menu"><div class="menu-head">' + PC_ME.name + '<span class="text-muted"> · ' + PC_ME.phoneMasked + '</span></div>' +
       '<button type="button" class="menu-item" role="menuitem" data-t="menu-pwd">' + pcIcon('key', 15) + '修改密码</button>' +
@@ -428,6 +444,10 @@ function pcAccountEdit(s, e) {
   var role = s.f_role || (e ? e.pos : 'Engineer'), dept = e ? e.dept : PC_DEFAULT_DEPT[role];
   var locked = role === 'Admin' || role === 'GeneralManager' || role === 'Assistant';
   var adminOn = role === 'Admin' || (!locked && !!s.f_admin);
+  var branch = s.f_branch || (e ? e.branchName : PC_BRANCH_A);
+  var branchHint = locked ? '管理员、总经理、总经理助理属于总部，能看到所有分公司'
+    : (e && branch !== e.branchName ? '调过去之后他看到的是新分公司的工单；以前建的单、名下的客户留在原来的分公司，手上没干完的单还能继续干'
+      : '只看得到本分公司的工单和客户，新建的工单归这个分公司');
   var nameIn = e ? '<input class="input" value="' + e.name + '" maxlength="20" placeholder="员工真实姓名" autocomplete="off">' : pcInput(s, 'f_name', 'maxlength="20" placeholder="员工真实姓名" autocomplete="off"');
   var phoneIn = e ? '<input class="input num" value="' + e.phone + '" maxlength="11" inputmode="numeric" placeholder="11 位手机号" autocomplete="off">'
     : pcInput(s, 'f_phone', 'maxlength="11" inputmode="numeric" placeholder="11 位手机号" autocomplete="off"', 'input num');
@@ -437,6 +457,8 @@ function pcAccountEdit(s, e) {
     '<label class="field">' + pcReq('手机号') + phoneIn + '</label>' +
     '<label class="field">' + pcReq('角色') + pcSelect('select', 'f_role', PC_POS_OPTS, role) + (PC_POS_HINT[role] ? '<span class="field-hint">' + PC_POS_HINT[role] + '</span>' : '') + '</label>' +
     '<label class="field">' + pcReq('部门') + pcSelect('select', 'f_dept', PC_DEPT_OPTS, dept, '请选择') + '</label>' +
+    '<label class="field span-2">' + pcReq('所属分公司') + (locked ? '<select class="select" disabled><option>总部</option></select>'
+      : pcSelect('select', 'f_branch', pcBranchOpts(s, adminOn), branch, '请选择')) + '<span class="field-hint">' + branchHint + '</span></label>' +
     pcSwitchRow('管理员权限', adminOn, adminOn ? '已开启' : '未开启', role === 'Admin' ? '管理员岗位自带管理员权限' : '开启后可登录电脑后台、管理账号、审批注册，并拥有售后主管的全部操作权限', 'sw-admin', locked) +
     pcSwitchRow('注册审批权限', false, '未开启', '开启后可在小程序里审批注册申请，并在有新申请时收到微信提醒。管理员不开也能审批，只是不收提醒', 'sw-approve') +
     (e ? pcSwitchRow('账号状态', true, '启用', '停用后该员工无法登录小程序和电脑后台', 'sw-enabled')
@@ -487,6 +509,8 @@ function pcRegApprove(s, x) {
     '<label class="field">' + pcReq('姓名') + '<input class="input" value="' + x.name + '" maxlength="20" autocomplete="off"></label>' +
     '<label class="field">' + pcReq('角色') + pcSelect('select', 'a_role', PC_POS_OPTS, role, '请选择') + (PC_POS_HINT[role] ? '<span class="field-hint' + (role === 'Admin' ? ' text-warn' : '') + '">' + PC_POS_HINT[role] + '</span>' : '') + '</label>' +
     '<label class="field">' + pcReq('部门') + pcSelect('select', 'a_dept', PC_DEPT_OPTS, role ? PC_DEFAULT_DEPT[role] : '', '请选择') + '</label>' +
+    (role && role !== 'Admin' && role !== 'GeneralManager' && role !== 'Assistant' ? '<label class="field">' + pcReq('所属分公司') + pcSelect('select', 'a_branch', pcBranchOpts(s), PC_BRANCH_A, '请选择') +
+      '<span class="field-hint">申请人没有选分公司</span></label>' : '') +
     (role && role !== 'Admin' && role !== 'GeneralManager' && role !== 'Assistant' ? '<label class="accounts-admin-check"><input type="checkbox"> 同时给管理员权限（可登录电脑后台、管理账号）</label>' : '') + '</form>',
     '<button type="button" class="btn btn-secondary" data-t="modal-cancel">取消</button><button type="button" class="btn btn-primary" data-t="modal-ok">通过</button>');
 }
@@ -531,18 +555,22 @@ GUIDE.screen('pc-accounts', function (s) {
         }).join('') + '</tbody></table>' : '') : '') + '</section>';
 
   var tabs = [['', '全部']].concat(PC_POS_OPTS);
-  var table = '<section class="card"><div class="toolbar"><div class="tabs" role="tablist" aria-label="按角色筛选">' + tabs.map(function (t) {
+  var bf = s.branch || '';
+  if (bf) rows = rows.filter(function (e) { return e.branchName === bf; });
+  var table = '<section class="card"><div class="toolbar">' +
+    pcSelect('select accounts-branch-filter', 'branch-filter', [['', '全部分公司']].concat(pcBranchOpts(s, true)), bf, '', 'aria-label="按分公司筛选"') +
+    '<div class="tabs" role="tablist" aria-label="按角色筛选">' + tabs.map(function (t) {
     var n = all.filter(function (e) { return !t[0] || e.pos === t[0]; }).length;
     return '<button type="button" class="tab" role="tab" aria-selected="' + (role === t[0] ? 'true' : 'false') + '" data-t="tab-' + (t[0] || 'all') + '"> ' + t[1] + '<span class="tab-count">' + n + '</span></button>';
   }).join('') + '</div></div>' +
     '<table class="data-table accounts-table"><colgroup><col style="width: 160px"><col style="width: 120px"><col style="width: 150px"><col style="min-width: 90px">' +
     '<col style="width: 90px"><col style="width: 100px"><col style="width: 80px"><col style="width: 260px"></colgroup>' +
-    '<thead><tr><th>姓名</th><th>手机号</th><th>角色</th><th>部门</th><th>微信绑定</th><th>登录密码</th><th>状态</th><th class="text-right">操作</th></tr></thead><tbody>' + rows.map(function (e) {
+    '<thead><tr><th>姓名</th><th>手机号</th><th>角色</th><th>部门 / 分公司</th><th>微信绑定</th><th>登录密码</th><th>状态</th><th class="text-right">操作</th></tr></thead><tbody>' + rows.map(function (e) {
       var sales = e.pos === 'Sales' || e.pos === 'SalesManager';
       return '<tr' + (e.on ? '' : ' class="accounts-off"') + ' data-t="emp-' + e.id + '"><td><div class="cell-user">' + pcAvatar(e.name, 28) + '<span class="accounts-name ellipsis">' + e.name + '</span>' + (e.self ? pcTag('neutral', '我') : '') + '</div></td>' +
         '<td class="accounts-phone">' + e.phone + '</td>' +
         '<td>' + PC_POS[e.pos] + (e.admin && e.pos !== 'Admin' ? pcTag('neutral', '管理员', 'accounts-admin-tag') : '') + (e.approve ? pcTag('success', '审批', 'accounts-admin-tag') : '') + '</td>' +
-        '<td><span class="ellipsis accounts-dept">' + e.dept + '</span></td>' +
+        '<td><span class="ellipsis accounts-dept">' + e.dept + '</span><span class="accounts-branch">' + e.branchName + '</span></td>' +
         '<td>' + (e.bound ? pcTag('success', '已绑定') : '<span class="text-faint">未绑定</span>') + '</td>' +
         '<td>' + (e.pwd ? '<span class="accounts-pwd-set">' + pcIcon('key', 13) + '已设置</span>' : '<span class="text-faint">未设置</span>') + '</td>' +
         '<td>' + pcDot(e.on ? '#2F7A4B' : '#D4D4D8', e.on ? '启用' : '停用') + '</td>' +
@@ -557,6 +585,7 @@ GUIDE.screen('pc-accounts', function (s) {
   var over = '';
   if (s.modal === 'create') over = pcAccountEdit(s, null);
   else if (s.modal === 'edit') over = pcAccountEdit(s, byId(13));
+  else if (s.modal === 'move') over = pcAccountEdit(s, byId(14));
   else if (s.modal === 'pwd') over = pcAccountPwd(s, byId(12));
   else if (s.modal === 'handover') over = pcAccountHandover(s, byId(22));
   else if (s.modal === 'approve') over = pcRegApprove(s, PC_REGS[0]);
@@ -568,6 +597,52 @@ GUIDE.screen('pc-accounts', function (s) {
     '<div class="page-head"><div><h1>账号管理</h1><div class="page-sub">' + summary + '</div></div><div class="page-actions"><button type="button" class="btn btn-ghost">' + pcIcon('refresh', 15) + '刷新</button></div></div>' +
     regs + table +
     '<p class="accounts-note">' + pcIcon('info', 14) + '员工用手机号 + 密码登录小程序，登录后自动绑定微信用于接收工单提醒。忘记密码时在这里「重置密码」。</p>',
+    '', over + pcToast(s.toast));
+}, { device: 'laptop', where: '电脑后台' });
+
+/* ---------------------------------------------------------------- 分公司（views/branches.js，v2.27） */
+GUIDE.screen('pc-branches', function (s) {
+  var all = pcEmployees(s);
+  var text = function (name) {
+    var mine = all.filter(function (e) { return e.on && e.branchName === name; });
+    return ['Supervisor', 'SalesManager', 'Sales', 'Engineer'].map(function (k) {
+      var n = mine.filter(function (e) { return e.pos === k; }).length;
+      return n ? PC_POS[k] + ' ' + n : '';
+    }).filter(Boolean).join(' · ');
+  };
+  var has = function (name, pos) { return all.some(function (e) { return e.on && e.branchName === name && e.pos === pos; }); };
+  var list = [{ id: 1, name: s.brRenamed ? '上海总公司售后部' : PC_BRANCH_A, key: PC_BRANCH_A, orders: 24, open: 9, customers: 16 }];
+  if (s.brAdded) list.push({ id: 2, name: PC_BRANCH_B, key: PC_BRANCH_B, orders: 0, open: 0, customers: 0 });
+  var hq = all.filter(function (e) { return e.on && e.branchName === PC_HQ; }).length;
+  var rows = list.map(function (b) {
+    var pt = text(b.key), miss = [];
+    if (pt && !has(b.key, 'Supervisor')) miss.push('售后主管');
+    if (pt && !has(b.key, 'SalesManager')) miss.push('销售主管');
+    return '<tr data-t="br-' + b.id + '"><td><span class="accounts-name ellipsis">' + b.name + '</span></td>' +
+      '<td>' + (pt ? '<div>' + pt + '</div>' : '<div class="text-faint">还没有人</div>') + (miss.length ? '<div class="branches-missing">还没有' + miss.join('、') + '</div>' : '') + '</td>' +
+      '<td class="num">' + b.orders + (b.open ? '<span class="text-faint">（未结 ' + b.open + '）</span>' : '') + '</td><td class="num">' + b.customers + '</td>' +
+      '<td>' + pcDot('#2F7A4B', '启用') + '</td>' +
+      '<td><div class="accounts-actions"><button type="button" class="btn btn-ghost btn-sm" data-t="br-people-' + b.id + '">看人员</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-t="br-rename-' + b.id + '">改名</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm accounts-danger">停用</button>' +
+      (!pt && !b.orders ? '<button type="button" class="btn btn-ghost btn-sm accounts-danger">删除</button>' : '') + '</div></td></tr>';
+  }).join('');
+  var over = '';
+  if (s.modal === 'br-create') {
+    over = pcModal('新建分公司', 420,
+      '<form class="form-stack" novalidate onsubmit="return false"><label class="field">' + pcReq('分公司名称') + pcInput(s, 'b_name', 'maxlength="20" autocomplete="off" placeholder="例如：苏州分公司"') + '</label>' +
+      '<p class="field-hint">建好之后到「账号管理」里把人放进来：每个分公司要有自己的售后主管、销售主管、销售和售后工程师。</p></form>',
+      '<button type="button" class="btn btn-secondary" data-t="modal-cancel">取消</button><button type="button" class="btn btn-primary" data-t="modal-ok">新建</button>');
+  }
+  return pcShell(s, '/branches', ['分公司', '分公司管理'],
+    '<button type="button" class="btn btn-primary" data-t="btn-br-create">' + pcIcon('plus', 15, 2.2) + '新建分公司</button>',
+    '<div class="page-head"><div><h1>分公司</h1><div class="page-sub">共 ' + list.length + ' 个分公司 · 总部 ' + hq + ' 人</div></div>' +
+    '<div class="page-actions"><button type="button" class="btn btn-ghost">' + pcIcon('refresh', 15) + '刷新</button></div></div>' +
+    '<section class="card"><table class="data-table accounts-table"><colgroup><col style="width: 200px"><col><col style="width: 130px"><col style="width: 90px"><col style="width: 80px"><col style="width: 250px"></colgroup>' +
+    '<thead><tr><th>分公司</th><th>人员</th><th>工单</th><th>客户</th><th>状态</th><th class="text-right">操作</th></tr></thead><tbody>' + rows + '</tbody></table></section>' +
+    '<div class="accounts-note branches-rules">' + pcIcon('info', 14) + '<div><div>每个分公司只看得到自己的工单和客户；工单归建单人所在的分公司。</div>' +
+    '<div>可以把工单派给别的分公司的工程师，或请他来协助：他能照常干活，他的主管只能看这张单、不能操作，验收还是工单所在分公司的主管来做。</div>' +
+    '<div>管理员、总经理、总经理助理属于总部，能看到所有分公司。</div></div></div>',
     '', over + pcToast(s.toast));
 }, { device: 'laptop', where: '电脑后台' });
 
