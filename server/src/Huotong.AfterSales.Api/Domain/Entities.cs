@@ -13,6 +13,8 @@ public class Branch
     /// <summary>停用后不能再往里加人、建单；已有的数据照常看</summary>
     public bool Enabled { get; set; } = true;
     public DateTime CreatedAt { get; set; }
+    /// <summary>v2.28 测试分公司：只有测试账号看得到，正式账号和注册页都看不到</summary>
+    public bool IsDemo { get; set; }
 }
 
 public class Employee

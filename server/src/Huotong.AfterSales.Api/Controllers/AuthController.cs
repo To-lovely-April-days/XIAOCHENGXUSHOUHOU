@@ -39,7 +39,7 @@ public class AuthController : ApiControllerBase
 
     /// <summary>v2.27 注册页选「加入哪个分公司」用：只有启用的分公司的名字（公开接口，不带人数等其他信息）</summary>
     [HttpGet("branches")]
-    public async Task<ApiResponse<List<BranchOption>>> Branches([FromServices] BranchService branches) => Ok(await branches.Options());
+    public async Task<ApiResponse<List<BranchOption>>> Branches([FromServices] BranchService branches) => Ok(await branches.Options(anonymous: User.Identity?.IsAuthenticated != true));
 
     /// <summary>v1.8 注册页要申请订阅的模板（审批结果通知）。公开接口，模板 ID 不是秘密</summary>
     [HttpGet("subscribe")]

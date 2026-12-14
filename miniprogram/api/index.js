@@ -83,7 +83,8 @@ const auth = {
    */
   /** v2.28 GET /api/auth/branches 启用的分公司 [{id,name}]（公开；注册、建单、审批时选分公司用）。还没分公司时是空数组 */
   branches(opts) {
-    return get('/api/auth/branches', null, Object.assign({ auth: false }, opts));
+    // 登录后带上身份（测试账号拿到的是测试分公司）；注册页没登录，传 auth: false，只拿到正式的分公司
+    return get('/api/auth/branches', null, opts);
   },
   register(body, opts) {
     return post('/api/auth/register', body, Object.assign({ auth: false }, opts));

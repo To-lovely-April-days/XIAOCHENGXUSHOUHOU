@@ -45,14 +45,15 @@ public sealed class V29DemoDataTests : V12TestBase
         var logsBefore = await Db.StatusLogs.CountAsync();
 
         var msg = await DemoData.SeedAsync(Db, Uploads, Clock.Now);
-        Assert.Contains("已生成测试工单 13 张", msg);
+        Assert.Contains("已生成测试工单 18 张", msg);
+        Assert.Contains("新建测试账号 5 个", msg);
         Db.ChangeTracker.Clear();
         // 再跑一次不会重复生成
         Assert.Contains("已经有测试工单了", await DemoData.SeedAsync(Db, Uploads, Clock.Now));
         Db.ChangeTracker.Clear();
 
         var demo = await Db.Orders.AsNoTracking().Where(o => o.OrderNo.StartsWith(DemoData.NoPrefix)).ToListAsync();
-        Assert.Equal(13, demo.Count);
+        Assert.Equal(18, demo.Count);
         Assert.All(demo, o => Assert.StartsWith(DemoData.CustomerPrefix, o.CustomerName));
         Assert.Equal(demo.Count, demo.Select(o => o.OrderNo).Distinct().Count());
         // 每种状态都有
@@ -69,6 +70,12 @@ public sealed class V29DemoDataTests : V12TestBase
             {
                 // v2.23 普通销售只能打开归自己的单
                 if (who.Role == Role.Sales && !who.SalesManager && o.SalesId != who.Id)
+                {
+                    await Assert.ThrowsAsync<BizException>(() => Orders.Detail(o.Id, who));
+                    continue;
+                }
+                // v2.28 已经归别的工程师（二分工程师）处理、自己没参与的单，工程师打不开
+                if (who.Role == Role.Engineer && o.AssigneeId != null && o.AssigneeId != who.Id)
                 {
                     await Assert.ThrowsAsync<BizException>(() => Orders.Detail(o.Id, who));
                     continue;
@@ -103,7 +110,7 @@ public sealed class V29DemoDataTests : V12TestBase
         Db.ChangeTracker.Clear();
 
         var purge = await DemoData.PurgeAsync(Db, Uploads);
-        Assert.Contains("已清理测试工单 13 张", purge);
+        Assert.Contains("已清理测试工单 18 张", purge);
         Db.ChangeTracker.Clear();
         Assert.Equal(ordersBefore, await Db.Orders.CountAsync());
         Assert.Equal(filesBefore, await Db.Files.IgnoreQueryFilters().CountAsync());
@@ -111,7 +118,82 @@ public sealed class V29DemoDataTests : V12TestBase
         Assert.False(await Db.Customers.AnyAsync(c => c.Name.StartsWith(DemoData.CustomerPrefix)));
         Assert.False(await Db.Punches.AnyAsync(p => p.EngineerId == eng.Id));
         Assert.All(files, f => Assert.False(File.Exists(Path.Combine(Uploads, f.Path.Replace('/', Path.DirectorySeparatorChar)))));
-        // 账号还在
-        Assert.Equal(5, await Db.Employees.CountAsync(e => e.Name.StartsWith("张辉-")));
+        // 账号还在（v2.28 多了补齐的 5 个）
+        Assert.Equal(10, await Db.Employees.CountAsync(e => e.Name.StartsWith("张辉-")));
+    }
+
+    /// <summary>v2.28 测试数据带分公司：两个测试分公司只有测试账号看得到；跨分公司的两张单各人看到的对</summary>
+    [Fact]
+    public async Task SeedBuildsTwoDemoBranchesWithCrossBranchOrders()
+    {
+        await NewAccounts();
+        // 正式的分公司一个
+        Db.Branches.Add(new Branch { Name = "正式分公司", Enabled = true, CreatedAt = Clock.Now });
+        // 线上那个测试售后主管带管理员权限（所以留在总部）
+        (await Db.Employees.FirstAsync(e => e.Phone == "19900000004")).IsAdmin = true;
+        await Db.SaveChangesAsync();
+        await DemoData.SeedAsync(Db, Uploads, Clock.Now);
+
+        CurrentUser As(string phone, bool demo = true)
+        {
+            Db.ChangeTracker.Clear();
+            Db.DemoView = null;
+            Db.SetBranchScope(null);
+            View.ForgetBranchNames();
+            var e = Db.Employees.AsNoTracking().First(x => x.Phone == phone);
+            Db.DemoView = demo;
+            Db.ApplyBranchScope(e.Id, e.Role, e.BranchId).GetAwaiter().GetResult();
+            return new CurrentUser(e.Id, e.Role, e.IsSalesManager, e.IsAdmin, e.BranchId);
+        }
+        var branches = new BranchService(Db, Clock, View);
+
+        // 没登录（注册页）、正式账号：只看得到正式的分公司
+        Assert.Equal(new[] { "正式分公司" }, (await branches.Options(anonymous: true)).Select(b => b.Name));
+        Db.DemoView = false;
+        Assert.Equal(new[] { "正式分公司" }, (await branches.Options()).Select(b => b.Name));
+
+        // 测试的总部主管：只看得到两个测试分公司；原来三个账号进了一分，自己留在总部
+        var hq = As("19900000004");
+        Assert.Null(hq.BranchId);
+        Assert.Equal(new[] { DemoData.BranchA, DemoData.BranchB }, (await branches.Options(hq)).Select(b => b.Name));
+        var list = await branches.List(hq);
+        Assert.Equal(2, list.Items.Count);
+        Assert.All(list.Items, b => Assert.True(b.HasSupervisor && b.HasSalesManager));
+        Assert.Equal(18, (await Db.Orders.CountAsync()));
+
+        var cross = "测试-宁波某化工有限公司"; var assist = "测试-南京某高分子材料有限公司";
+        async Task<OrderDetail?> Open(string customer, CurrentUser who)
+        {
+            var o = await Db.Orders.AsNoTracking().FirstOrDefaultAsync(x => x.CustomerName == customer);
+            return o == null ? null : await Orders.Detail(o.Id, who);
+        }
+
+        // 一分的工程师：被派去二分的那张单看得到、能干活
+        var engA = As("19900000001");
+        var d = await Open(cross, engA);
+        Assert.NotNull(d);
+        Assert.True(d!.OtherBranch);
+        Assert.Equal(DemoData.BranchB, d.BranchName);
+        Assert.NotEmpty(d.Actions);
+        // 一分的主管：那张单只能看；二分自己的单看不到
+        var supA = As(DemoData.SupervisorA);
+        d = await Open(cross, supA);
+        Assert.True(d!.OtherBranch);
+        Assert.Empty(d.Actions);
+        Assert.Null(await Open("测试-杭州某材料研究所", supA));
+        // 二分的主管：自己的单能操作；一分请了二分工程师协助的那张只能看；一分别的单看不到
+        var supB = As(DemoData.SupervisorB);
+        Assert.NotEmpty((await Open(cross, supB))!.Actions);
+        d = await Open(assist, supB);
+        Assert.True(d!.OtherBranch);
+        Assert.Empty(d.Actions);
+        Assert.Null(await Open("测试-苏州某生物科技有限公司", supB));
+        // 二分的工程师：协助的那张看得到
+        Assert.NotNull(await Open(assist, As(DemoData.EngineerB)));
+        // 二分的销售：只有二分的三张自己建的
+        var salB = As(DemoData.SalesB);
+        Assert.Equal(3, (await Orders.Created(salB, null)).Items.Count);
+        Db.DemoView = null;
+        Db.SetBranchScope(null);
     }
 }

@@ -29,9 +29,11 @@ public class BranchService
     }
 
     /// <summary>下拉框用：启用的分公司。有分公司的人只拿到自己那一个</summary>
-    public async Task<List<BranchOption>> Options(CurrentUser? user = null)
+    /// <param name="anonymous">没登录（注册页）：只给正式的分公司，测试分公司不露出来</param>
+    public async Task<List<BranchOption>> Options(CurrentUser? user = null, bool anonymous = false)
     {
         var q = _db.Branches.AsNoTracking().Where(b => b.Enabled);
+        if (anonymous) q = q.Where(b => !b.IsDemo);
         if (user?.BranchId != null) q = q.Where(b => b.Id == user.BranchId);
         return await q.OrderBy(b => b.Id).Select(b => new BranchOption { Id = b.Id, Name = b.Name }).ToListAsync();
     }
@@ -76,7 +78,7 @@ public class BranchService
         if (name.Length == 0) throw BizException.BadRequest("请填写分公司名称");
         if (name.Length > 20) throw BizException.BadRequest("分公司名称不能超过 20 个字");
         if (name == BranchRules.HqName) throw BizException.BadRequest("「总部」是保留的名字，请换一个");
-        if (await _db.Branches.AnyAsync(b => b.Name == name && b.Id != selfId)) throw BizException.Conflict("已经有同名的分公司了");
+        if (await _db.Branches.IgnoreQueryFilters().AnyAsync(b => b.Name == name && b.Id != selfId)) throw BizException.Conflict("已经有同名的分公司了");
         return name;
     }
 

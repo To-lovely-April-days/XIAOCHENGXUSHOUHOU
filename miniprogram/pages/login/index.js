@@ -120,7 +120,7 @@ Page({
     if (this.data.busy || this.data.step === 'register') return;
     this.setData({ step: 'register', error: '', canReapply: false, password: '', confirm: '', tried: false });
     if (!this.data.branches.length) {
-      api.auth.branches({ silent: true }).then((list) => {
+      api.auth.branches({ silent: true, auth: false }).then((list) => {
         if (list && list.length > 1) this.setData({ branches: list });
       }).catch(() => {});
     }

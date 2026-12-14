@@ -113,7 +113,7 @@ public class AccountService
         // 被驳回后重新提交 / 原账号换了手机号后旧号码再次注册：复用这一行
         reg.Name = name;
         // v2.27 想加入哪个分公司（选填）：只认存在且启用的
-        reg.BranchId = req.BranchId != null && await _db.Branches.AnyAsync(b => b.Id == req.BranchId && b.Enabled) ? req.BranchId : null;
+        reg.BranchId = req.BranchId != null && await _db.Branches.AnyAsync(b => b.Id == req.BranchId && b.Enabled && !b.IsDemo) ? req.BranchId : null;
         reg.PasswordHash = Hash(req.Password!);
         reg.OpenId = openId;
         reg.Status = RegistrationStatus.Pending;

@@ -136,6 +136,7 @@ public class AppDbContext : DbContext
             if (e.Entity is WorkOrder o) o.IsDemo = true;
             else if (e.Entity is Customer c) c.IsDemo = true;
             else if (e.Entity is Employee m) m.IsDemo = true;
+            else if (e.Entity is Branch br) br.IsDemo = true;
         }
     }
 
@@ -181,6 +182,8 @@ public class AppDbContext : DbContext
         // 工单 = 本分公司的 + ExtraOrderIds 里那几张；工单的子记录跟着工单走；客户只看本分公司的。
         // 过滤条件里只用工单自己的列，不要用导航到别的带过滤的表（会循环）。
         b.Entity<Employee>().HasQueryFilter(x => DemoView == null || x.IsDemo == DemoView);
+        // v2.28 测试分公司只有测试账号看得到（没登录的注册页另外在 BranchService.Options 里挡）
+        b.Entity<Branch>().HasQueryFilter(x => DemoView == null || x.IsDemo == DemoView);
         b.Entity<WorkOrder>().HasQueryFilter(x => (DemoView == null || x.IsDemo == DemoView)
             && (BranchScope == null || x.BranchId == BranchScope || ExtraOrderIds.Contains(x.Id)));
         b.Entity<Customer>().HasQueryFilter(x => (DemoView == null || x.IsDemo == DemoView)

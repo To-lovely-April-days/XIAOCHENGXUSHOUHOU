@@ -15,6 +15,9 @@ public static class DemoData
     public const string CustomerPrefix = "测试-";
     public const string NoPrefix = "CS-";
     private const string Engineer = "19900000001", Sales = "19900000002", Director = "19900000003", Supervisor = "19900000004";
+    // v2.28 分公司：补齐的测试账号
+    public const string SupervisorA = "19900000006", SupervisorB = "19900000007", DirectorB = "19900000008", SalesB = "19900000009", EngineerB = "19900000010";
+    public const string BranchA = "测试一分公司", BranchB = "测试二分公司";
 
     /// <summary>320×240 浅灰色占位图（现场照片的位置用）</summary>
     private static readonly byte[] Png = MakePng(320, 240, 0xD5, 0xD9, 0xE2);
@@ -97,6 +100,47 @@ public static class DemoData
         foreach (var e in new[] { eng, sal, dir, sup }) e.IsDemo = true;
         foreach (var e in await db.Employees.Where(x => x.Phone == "19900000005").ToListAsync()) e.IsDemo = true; // 张辉-总经理（有的话）
 
+        // v2.28 分公司：两个测试分公司（只有测试账号看得到），测试账号按「总部 + 两个分公司」配齐。
+        // 原来的工程师 / 销售 / 销售主管进一分公司；带管理员权限的售后主管留在总部；缺的账号自动建（不设密码，到后台「设置密码」后才能登录）。
+        async Task<Branch> Br(string name)
+        {
+            var b = await db.Branches.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.IsDemo && x.Name == name);
+            if (b == null) db.Branches.Add(b = new Branch { Name = name, IsDemo = true, Enabled = true, CreatedAt = now });
+            b.Enabled = true;
+            return b;
+        }
+        var brA = await Br(BranchA);
+        var brB = await Br(BranchB);
+        await db.SaveChangesAsync();
+        foreach (var e in new[] { eng, sal, dir }) e.BranchId = brA.Id;
+        sup.BranchId = sup.IsAdmin ? null : brA.Id;
+        var prefix = eng.Name.Contains('-') ? eng.Name[..eng.Name.IndexOf('-')] : "测试";
+        var added = new List<string>();
+        async Task<Employee> Acc(string phone, string title, Position pos, string dept, Branch br)
+        {
+            var e = await db.Employees.IgnoreQueryFilters().FirstOrDefaultAsync(x => x.Phone == phone);
+            if (e != null && !e.IsDemo) throw new InvalidOperationException($"手机号 {phone} 已经被正式账号占用，没法建测试账号");
+            if (e == null)
+            {
+                e = new Employee
+                {
+                    Name = $"{prefix}-{title}", Phone = phone, Position = pos, Role = Positions.ToRole(pos), Department = dept,
+                    Enabled = true, IsDemo = true, CreatedAt = now
+                };
+                db.Employees.Add(e);
+                added.Add($"{e.Name}（{phone}）");
+            }
+            e.Enabled = true;
+            e.BranchId = br.Id;
+            return e;
+        }
+        var supA = await Acc(SupervisorA, "一分售后主管", Position.Supervisor, "售后部门", brA);
+        var supB = await Acc(SupervisorB, "二分售后主管", Position.Supervisor, "售后部门", brB);
+        var dirB = await Acc(DirectorB, "二分销售主管", Position.SalesManager, "销售部门", brB);
+        var salB = await Acc(SalesB, "二分销售", Position.Sales, "销售部门", brB);
+        var engB = await Acc(EngineerB, "二分工程师", Position.Engineer, "售后部门", brB);
+        await db.SaveChangesAsync();
+
         var today = now.Date;
         DateTime T(int daysAgo, int h, int m = 0) => today.AddDays(-daysAgo).AddHours(h).AddMinutes(m);
         var seq = 0;
@@ -120,7 +164,7 @@ public static class DemoData
                 FaultTime = kind == OrderKind.Install ? "" : $"{at.Month}月{at.Day}日 上午",
                 Symptom = symptom, CustomerTried = kind == OrderKind.Install ? "" : "断电重启、检查电源线",
                 SiteEnvironment = kind == OrderKind.Install ? "" : "通风橱内，220V 单相电",
-                Price = 0, PriceSet = false, CreatorId = creator.Id, BranchId = creator.BranchId, CreatedAt = at,
+                Price = 0, PriceSet = false, CreatorId = creator.Id, BranchId = creator.BranchId ?? brA.Id, CreatedAt = at,
                 SalesId = creator.Role == Role.Sales ? creator.Id : null
             };
             o.Devices.Add(new OrderDevice { Seq = 1, Name = device, Sn = o.DeviceSn, Model = model });
@@ -155,6 +199,15 @@ public static class DemoData
         var oPrev1 = New("苏州某生物科技有限公司", OrderStatus.Closed, sal, lastMonth.AddHours(10), ServiceType.Remote, symptom: "搅拌转速显示不准");
         var oPrev2 = New("常州某制药有限公司", OrderStatus.Closed, sal, lastMonth.AddDays(2).AddHours(14), symptom: "釜体夹套渗漏",
             address: "江苏省常州市新北区黄河西路 8 号", lat: 31.8300, lng: 119.9740);
+        // v2.28 分公司：二分公司自己的单，加上两张跨分公司的
+        var oB1 = New("杭州某材料研究所", OrderStatus.Pending, salB, now.AddHours(-1), ServiceType.Remote, device: "搅拌反应器", model: "HTS-200",
+            symptom: "搅拌轴密封处渗液");
+        var oBCross = New("宁波某化工有限公司", OrderStatus.InProgress, salB, T(2, 11), model: "HTR-500", symptom: "升压到 3MPa 后压力缓慢下降",
+            address: "浙江省宁波市镇海区庄市大道 1818 号", lat: 29.9500, lng: 121.6100);
+        var oBDone = New("湖州某新能源有限公司", OrderStatus.Submitted, dirB, T(3, 10), ServiceType.Remote, symptom: "温控程序段设置后不执行");
+        var oBClosed = New("绍兴某制药有限公司", OrderStatus.Closed, salB, T(8, 10), ServiceType.Remote, symptom: "触摸屏偶尔无响应");
+        var oAAssist = New("南京某高分子材料有限公司", OrderStatus.InProgress, sal, T(1, 9), model: "HTR-1000", symptom: "两台釜同时报搅拌过载，需要两人拆检",
+            address: "江苏省南京市栖霞区仙林大道 163 号", lat: 32.1100, lng: 118.9300);
         await db.SaveChangesAsync();
 
         void Log(WorkOrder o, Employee actor, string text, OrderStatus to, DateTime at, LogKind kind = LogKind.Status) =>
@@ -194,7 +247,8 @@ public static class DemoData
         }
         void Close(WorkOrder o, DateTime at) { o.ClosedAt = at; Log(o, sup, $"{sup.Name} 验收闭环 → 已闭环", OrderStatus.Closed, at); }
 
-        foreach (var o in created) Log(o, o.CreatorId == sal.Id ? sal : o.CreatorId == dir.Id ? dir : sup, "建单", OrderStatus.Pending, o.CreatedAt);
+        var people = new[] { eng, sal, dir, sup, supA, supB, dirB, salB, engB }.ToDictionary(e => e.Id);
+        foreach (var o in created) Log(o, people[o.CreatorId], "建单", OrderStatus.Pending, o.CreatedAt);
 
         // 待启动：主管指派，约了明天
         Claim(oAccepted, T(1, 10, 30), assigned: true);
@@ -290,7 +344,49 @@ public static class DemoData
             Close(o, c.AddDays(2).AddHours(1));
         }
 
+        // ---------- v2.28 分公司 ----------
+        // 二分公司的单，派给了一分公司的工程师（跨分公司指派）：他照常打卡干活；一分的主管只能看，二分的主管来验收
+        oBCross.AssigneeId = eng.Id; oBCross.ClaimedAt = T(2, 13);
+        Log(oBCross, supB, $"{supB.Name} 指派给 {eng.Name} → 待启动", OrderStatus.Accepted, T(2, 13));
+        Start(oBCross, T(1, 14), $"{eng.Name} 首次到场 → 处理中");
+        Punch(oBCross, PunchKind.Arrive, T(1, 14)); Punch(oBCross, PunchKind.Leave, T(1, 17, 40));
+        Work(oBCross, T(1, 17, 40), "保压试验确认釜盖密封垫老化，已报备件");
+
+        // 二分公司自己的：待验收一张、已闭环一张（二分工程师处理，二分主管验收）
+        void ByB(WorkOrder o, DateTime claim, DateTime start, DateTime done, string work, string cause, string solution)
+        {
+            o.AssigneeId = engB.Id; o.ClaimedAt = claim;
+            Log(o, engB, $"{engB.Name} 认领 → 待启动", OrderStatus.Accepted, claim);
+            o.StartedAt = start; Log(o, engB, $"{engB.Name} 开始处理 → 处理中", OrderStatus.InProgress, start);
+            db.WorkLogs.Add(new WorkLog { OrderId = o.Id, EngineerId = engB.Id, Date = done.Date, Content = work, CreatedAt = done });
+            Photo(o, engB, FileCategory.ProcessPhoto, done);
+            o.FaultCause = cause; o.Solution = solution; o.RunStatus = RunStatus.Normal; o.SubmittedAt = done; o.CustomerConfirm = "电话确认";
+            Log(o, engB, $"{engB.Name} 提交完工 → 待验收", OrderStatus.Submitted, done);
+        }
+        ByB(oBDone, T(3, 11), T(3, 14), T(1, 16), "远程核对程序段参数，重新下载程序后正常", "程序段起始条件设置有误", "远程修改参数并重新下载程序");
+        ByB(oBClosed, T(8, 11), T(8, 14), T(7, 11), "远程校准触摸屏并升级固件", "触摸屏固件版本过旧", "远程升级固件");
+        Price(oBClosed, 0, T(6, 9));
+        oBClosed.ClosedAt = T(6, 9, 10); Log(oBClosed, supB, $"{supB.Name} 验收闭环 → 已闭环", OrderStatus.Closed, T(6, 9, 10));
+
+        // 一分公司的单，请二分公司的工程师来协助（跨分公司协助）
+        oAAssist.AssigneeId = eng.Id; oAAssist.ClaimedAt = T(1, 9, 30);
+        Log(oAAssist, supA, $"{supA.Name} 指派给 {eng.Name} → 待启动", OrderStatus.Accepted, T(1, 9, 30));
+        db.OrderAssistants.Add(new OrderAssistant { OrderId = oAAssist.Id, EngineerId = engB.Id, AddedById = supA.Id, AddedAt = T(1, 9, 30) });
+        Log(oAAssist, supA, $"{supA.Name} 添加协助人 {engB.Name}", OrderStatus.Accepted, T(1, 9, 31), LogKind.Info);
+        if (now.Hour >= 9)
+        {
+            Start(oAAssist, today.AddHours(8).AddMinutes(40), $"{eng.Name} 首次到场 → 处理中");
+            Punch(oAAssist, PunchKind.Arrive, today.AddHours(8).AddMinutes(40));
+            db.Punches.Add(new Punch
+            {
+                OrderId = oAAssist.Id, EngineerId = engB.Id, Kind = PunchKind.Arrive, Time = today.AddHours(8).AddMinutes(45), Latitude = oAAssist.Latitude, Longitude = oAAssist.Longitude,
+                Address = oAAssist.Address, DistanceMeters = 42, OutOfRange = false, PhotoFile = Photo(oAAssist, engB, FileCategory.PunchPhoto, today.AddHours(8).AddMinutes(45))
+            });
+        }
+        else oAAssist.Status = OrderStatus.Accepted;
+
         await db.SaveChangesAsync();
-        return $"已生成测试工单 {created.Count} 张（客户名以「{CustomerPrefix}」开头，工单号以「{NoPrefix}」开头）";
+        var tail = added.Count == 0 ? "" : $"；新建测试账号 {added.Count} 个：{string.Join("、", added)}，还没有密码，请到电脑后台「账号管理」里给它们设置密码";
+        return $"已生成测试工单 {created.Count} 张（客户名以「{CustomerPrefix}」开头，工单号以「{NoPrefix}」开头）；测试分公司：{BranchA}、{BranchB}{tail}";
     }
 }
