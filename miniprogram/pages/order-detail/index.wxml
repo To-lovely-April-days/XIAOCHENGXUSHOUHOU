@@ -219,6 +219,9 @@
               <text class="nb-time num-font">{{item.time}}</text>
             </view>
             <view class="nb-text">{{item.text}}</view>
+            <view wx:if="{{item.lines.length}}" class="nb-lines">
+              <view wx:for="{{item.lines}}" wx:for-item="ln" wx:key="*this" class="nb-line">{{ln}}</view>
+            </view>
           </view>
         </view>
         <view wx:if="{{item.canDecide}}" class="nb-act">
@@ -455,7 +458,11 @@
         <view wx:if="{{deviceCard}}" class="od-card mt-card">
           <view class="row-between od-h3">
             <text>设备资料</text>
-            <text wx:if="{{order.canEditSat}}" class="od-link" bindtap="openSatSheet" aria-role="button">修改 SAT</text>
+            <view class="od-links">
+              <text wx:if="{{deviceEdit.mode && deviceEdit.pending}}" class="od-link-wait">修改申请审批中</text>
+              <text wx:elif="{{deviceEdit.mode}}" class="od-link" bindtap="openDeviceSheet" aria-role="button">{{deviceEdit.mode === 'direct' ? '修改资料' : '申请修改'}}</text>
+              <text wx:if="{{order.canEditSat}}" class="od-link" bindtap="openSatSheet" aria-role="button">修改 SAT</text>
+            </view>
           </view>
           <view class="od-kv first">
             <text class="od-kv-label">项目编号</text>
@@ -918,6 +925,50 @@
             hover-class="{{attachSheet.uploading || busy ? 'none' : 'btn-hover'}}" bindtap="saveAttachments" aria-role="button"
             aria-disabled="{{attachSheet.uploading || busy}}">{{attachSheet.uploading ? '上传中…' : '确定添加（' + attachSheet.doneCount + '）'}}</view>
     </view>
+  </view>
+</block>
+
+<!-- 修改设备资料（v2.29）：能直接改的人改完就生效；其他人提交申请，售后主管同意才改 -->
+<block wx:if="{{deviceSheet.show}}">
+  <view class="mask" bindtap="closeDeviceSheet" catchtouchmove="noop"></view>
+  <view class="sheet od-appt" aria-role="dialog" aria-label="修改设备资料">
+    <view class="sheet-handle" catchtouchmove="noop"></view>
+    <view class="row-between od-appt-head" catchtouchmove="noop">
+      <text class="od-appt-title">{{deviceSheet.mode === 'request' ? '申请修改设备资料' : '修改设备资料'}}</text>
+      <text class="muted od-appt-cancel" bindtap="closeDeviceSheet">取消</text>
+    </view>
+    <view class="od-appt-sub muted" catchtouchmove="noop">{{deviceSheet.mode === 'request' ? '提交后由售后主管审批，同意后才会改；驳回则保持原样。' : '改完马上生效，工单记录里会留一条「原来 → 改成」。'}}</view>
+    <scroll-view scroll-y class="od-dv-scroll">
+      <view class="od-sheet-label od-dv-first">项目编号</view>
+      <input class="od-sheet-input" value="{{deviceSheet.projectNo}}" data-k="projectNo" bindinput="onDeviceField" maxlength="50" cursor-spacing="120"
+             placeholder="请填写项目编号" placeholder-class="placeholder" />
+      <view wx:for="{{deviceSheet.devices}}" wx:key="k" class="od-dv">
+        <view class="row-between od-dv-head">
+          <text class="od-dv-title">设备 {{index + 1}}</text>
+          <text class="od-dv-del" data-i="{{index}}" bindtap="onDeviceRemove" aria-role="button">删除</text>
+        </view>
+        <view class="od-dv-row">
+          <text class="od-dv-label">名称</text>
+          <input class="od-dv-input" value="{{item.name}}" data-i="{{index}}" data-k="name" bindinput="onDeviceField" maxlength="100" cursor-spacing="120" placeholder="如：高压反应釜" placeholder-class="placeholder" />
+        </view>
+        <view class="od-dv-row">
+          <text class="od-dv-label">型号</text>
+          <input class="od-dv-input" value="{{item.model}}" data-i="{{index}}" data-k="model" bindinput="onDeviceField" maxlength="100" cursor-spacing="120" placeholder="如：HTR-250" placeholder-class="placeholder" />
+        </view>
+        <view class="od-dv-row">
+          <text class="od-dv-label">编号</text>
+          <input class="od-dv-input" value="{{item.sn}}" data-i="{{index}}" data-k="sn" bindinput="onDeviceField" maxlength="100" cursor-spacing="120" placeholder="选填" placeholder-class="placeholder" />
+        </view>
+      </view>
+      <view class="od-dv-add" hover-class="btn-hover" bindtap="onDeviceAdd" aria-role="button"><ui-icon name="plus" color="#3D56C4" size="16" /><text>加一台设备</text></view>
+      <block wx:if="{{deviceSheet.mode === 'request'}}">
+        <view class="od-sheet-label">修改原因<text class="od-sheet-opt">（必填）</text></view>
+        <input class="od-sheet-input" value="{{deviceSheet.note}}" data-k="note" bindinput="onDeviceField" maxlength="200" cursor-spacing="120"
+               placeholder="如：现场铭牌上的型号和工单不一致" placeholder-class="placeholder" />
+      </block>
+      <view class="od-dv-pad"></view>
+    </scroll-view>
+    <view class="btn-primary od-appt-btn od-dv-btn {{busy ? 'btn-disabled' : ''}}" hover-class="btn-hover" bindtap="saveDevices">{{deviceSheet.mode === 'request' ? '提交申请' : '保存'}}</view>
   </view>
 </block>
 

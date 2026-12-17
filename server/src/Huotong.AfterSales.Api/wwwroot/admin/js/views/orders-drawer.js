@@ -220,7 +220,8 @@ export default {
         key: r.id,
         title: label(REQUEST_TYPE, r.type, '申请'),
         who: (r.requester && r.requester.name) || '',
-        text: r.text || '',
+        // v2.29 修改设备资料的申请：后面带上一条条「原来 → 改成」
+        text: (r.text || '') + (r.changes && r.changes.length ? '（' + r.changes.join('；') + '）' : ''),
         time: fmtMDHM(r.createdAt),
         canDecide: !!r.canDecide,
         busy: this.busy === 'req' + r.id,

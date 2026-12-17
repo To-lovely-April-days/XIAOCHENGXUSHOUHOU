@@ -296,6 +296,8 @@ public class OrderRequest
     public Employee? TargetEngineer { get; set; }
     /// <summary>v2.0 升级服务方式申请（Type = Escalate）要改成的服务方式；Note 里是「原因；已排查：…」</summary>
     public ServiceType? TargetServiceType { get; set; }
+    /// <summary>v2.29 修改设备资料申请（Type = EditDevice）想改成的内容，JSON：DeviceEditPayload；Note 里是修改原因</summary>
+    public string? Payload { get; set; }
     public int? DeciderId { get; set; }
     public Employee? Decider { get; set; }
     public DateTime? DecidedAt { get; set; }

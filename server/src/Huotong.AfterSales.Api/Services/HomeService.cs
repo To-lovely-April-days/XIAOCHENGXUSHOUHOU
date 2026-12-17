@@ -326,6 +326,16 @@ public class HomeService
                 Subtitle = $"{r.Requester?.Name} 申请添加协助人 {r.TargetEngineer?.Name}" + (string.IsNullOrEmpty(r.Note) ? "" : $"：{r.Note}")
             });
         }
+        // v2.29 修改设备资料的申请
+        foreach (var r in pendingRequests.Where(r => r.Type == OrderRequestType.EditDevice))
+        {
+            dto.Todos.Add(new TodoDto
+            {
+                Type = "DeviceEditRequest", OrderId = r.OrderId, RequestId = r.Id, Title = r.Order?.CustomerName ?? "",
+                Urgent = r.Order?.Urgency == Urgency.Urgent,
+                Subtitle = $"{r.Requester?.Name} 申请修改设备资料" + (string.IsNullOrEmpty(r.Note) ? "" : $"：{r.Note}")
+            });
+        }
         var pending = await _db.Orders.Where(o => o.Status == OrderStatus.Pending).ToListAsync();
         foreach (var o in OrderService.HallOrder(pending.Where(o => o.Urgency == Urgency.Urgent || (now - o.CreatedAt).TotalHours > 2)))
         {

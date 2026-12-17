@@ -169,7 +169,7 @@ public class OrdersController : ApiControllerBase
         Ok(await _orders.RejectRequest(id, requestId, req ?? new(), Me));
 
     [HttpPost("{id:int}/requests/{requestId:int}/cancel")]
-    [Authorize(Roles = "Engineer")]
+    [Authorize(Roles = "Engineer,Sales")] // v2.29 销售也能提（修改设备资料），撤回只认申请人本人，服务层判
     public async Task<ApiResponse<OrderDetail>> CancelRequest(int id, int requestId) => Ok(await _orders.CancelRequest(id, requestId, Me));
 
     // ---------- v1.1：返厂流程（任何角色，服务端按节点判权）----------
@@ -198,6 +198,10 @@ public class OrdersController : ApiControllerBase
         Ok(await _orders.SetAttachmentType(id, fileId, req ?? new(), Me));
 
     // ---------- v1.3：SAT 信息（任何角色，服务端判权）----------
+
+    /// <summary>v2.29 修改设备资料：能直接改的人直接生效；其他人变成一条申请，等售后主管同意</summary>
+    [HttpPost("{id:int}/devices")]
+    public async Task<ApiResponse<OrderDetail>> EditDevices(int id, [FromBody] DeviceEditRequest? req) => Ok(await _orders.EditDevices(id, req ?? new(), Me));
 
     [HttpPost("{id:int}/sat")]
     public async Task<ApiResponse<OrderDetail>> SetSat(int id, [FromBody] SatRequest? req) => Ok(await _orders.SetSat(id, req ?? new(), Me));

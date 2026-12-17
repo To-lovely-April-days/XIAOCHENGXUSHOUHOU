@@ -509,6 +509,9 @@ namespace Huotong.AfterSales.Api.Data.Migrations
                     b.Property<int>("OrderId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("Payload")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("Reply")
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");

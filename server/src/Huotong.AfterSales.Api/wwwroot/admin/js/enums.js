@@ -58,6 +58,7 @@ export const REQUEST_TYPE = {
   Escalate: { label: '升级服务方式申请' },
   Hold: { label: '暂停申请' },
   AddAssistant: { label: '协助人申请' },
+  EditDevice: { label: '设备资料修改申请' },
 };
 export const REQUEST_STATUS = {
   Pending: { label: '待审批' },

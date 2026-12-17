@@ -59,6 +59,64 @@ public static class DeviceRules
         return result;
     }
 
+    /// <summary>修改设备资料时用：和建单同一套归一化（各项 Trim，全空的行丢掉，按顺序编号）</summary>
+    public static List<OrderDevice> Normalize(IEnumerable<DeviceItem?>? items)
+    {
+        var result = new List<OrderDevice>();
+        foreach (var it in items ?? Array.Empty<DeviceItem?>())
+        {
+            if (it == null) continue;
+            var d = new OrderDevice { Name = (it.Name ?? "").Trim(), Sn = (it.Sn ?? "").Trim(), Model = (it.Model ?? "").Trim() };
+            if (d.Name.Length == 0 && d.Sn.Length == 0 && d.Model.Length == 0) continue;
+            d.Seq = result.Count + 1;
+            result.Add(d);
+        }
+        return result;
+    }
+
+    // ---------- v2.29 修改设备资料 ----------
+
+    public enum EditMode { None, Direct, Request }
+
+    /// <summary>
+    /// 当前登录人怎么改这张单的设备资料（详情里的 deviceEdit 与接口校验共用）。o 须带 Assistants、Exits。
+    /// 已闭环 / 已作废：谁都不能改。售后主管（含管理员）：直接改。建单人：工单还没开始处理（待认领、待启动）时直接改，开始之后要申请。
+    /// 负责工程师、协助人、归属销售：要申请。其他人不能改。
+    /// </summary>
+    public static (EditMode Mode, BizException? Denied) EditModeOf(WorkOrder o, CurrentUser user)
+    {
+        if (o.Status == OrderStatus.Closed) return (EditMode.None, BizException.Conflict("工单已闭环，不能修改设备资料"));
+        if (o.Status == OrderStatus.Voided) return (EditMode.None, BizException.Conflict("工单已作废，不能修改设备资料"));
+        if (user.Role == Role.Supervisor) return (EditMode.Direct, null);
+        if (user.Role is Role.Boss or Role.Assistant) return (EditMode.None, BizException.Forbidden("你只能查看这张工单，不能修改设备资料"));
+        if (OrderViewBuilder.IsFormer(o, user)) return (EditMode.None, BizException.Forbidden(OrderViewBuilder.FormerDenied));
+        var creator = o.CreatorId == user.Id;
+        if (creator && o.Status is OrderStatus.Pending or OrderStatus.Accepted) return (EditMode.Direct, null);
+        var involved = creator || o.AssigneeId == user.Id || o.SalesId == user.Id || o.Assistants.Any(a => a.EngineerId == user.Id);
+        return involved ? (EditMode.Request, null)
+            : (EditMode.None, BizException.Forbidden("只有这张单的工程师、销售或建单人可以申请修改设备资料"));
+    }
+
+    private static string Show(string? v) => string.IsNullOrWhiteSpace(v) ? "空" : $"「{v.Trim()}」";
+
+    /// <summary>一条条说清楚改了什么：「项目编号「A」→「B」」「设备 1 型号「a」→「b」」「新增设备 2：…」「删除设备 3：…」。没改动返回空列表</summary>
+    public static List<string> Diff(string? oldProjectNo, IReadOnlyList<OrderDevice> oldDevices, string newProjectNo, IReadOnlyList<OrderDevice> newDevices)
+    {
+        var list = new List<string>();
+        if ((oldProjectNo ?? "").Trim() != newProjectNo) list.Add($"项目编号 {Show(oldProjectNo)} → {Show(newProjectNo)}");
+        for (var i = 0; i < Math.Max(oldDevices.Count, newDevices.Count); i++)
+        {
+            var a = i < oldDevices.Count ? oldDevices[i] : null;
+            var b = i < newDevices.Count ? newDevices[i] : null;
+            if (a == null) { list.Add($"新增设备 {i + 1}：{Title(b!)}"); continue; }
+            if (b == null) { list.Add($"删除设备 {i + 1}：{Title(a)}"); continue; }
+            if (a.Name != b.Name) list.Add($"设备 {i + 1} 名称 {Show(a.Name)} → {Show(b.Name)}");
+            if (a.Model != b.Model) list.Add($"设备 {i + 1} 型号 {Show(a.Model)} → {Show(b.Model)}");
+            if (a.Sn != b.Sn) list.Add($"设备 {i + 1} 编号 {Show(a.Sn)} → {Show(b.Sn)}");
+        }
+        return list;
+    }
+
     /// <summary>归一化后的校验（§3.1 第 2、3 条）：台数与各项长度</summary>
     public static void Validate(IReadOnlyList<OrderDevice> devices)
     {

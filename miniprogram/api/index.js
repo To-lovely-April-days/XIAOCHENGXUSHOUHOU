@@ -526,6 +526,15 @@ const orders = {
    * @param {string} [satDate] 'yyyy-MM-dd'；'' = 清空
    * @returns {Promise<OrderDetail>}
    */
+  /**
+   * POST /api/orders/{id}/devices 修改设备资料（v2.29）
+   * 详情里 deviceEdit = 'direct' 的人直接生效；'request' 的人变成一条申请，等售后主管同意（这时 note = 修改原因，必填）
+   * @param {{projectNo:string, devices:Array<{name:string, sn:string, model:string}>, note?:string}} body 整份设备清单
+   * @returns {Promise<OrderDetail>}
+   */
+  editDevices(id, body, opts) {
+    return post('/api/orders/' + id + '/devices', body, opts);
+  },
   setSat(id, satSigned, satDate, opts) {
     return post('/api/orders/' + id + '/sat', { satSigned: satSigned, satDate: satDate || '' }, opts);
   },

@@ -541,7 +541,8 @@ function buildRequests(d, isEngineerView) {
   const list = all.filter((r) => r.status === 'Pending').map((r) => ({
     id: r.id,
     type: r.type,
-    icon: r.type === 'Hold' ? 'pause' : r.type === 'Escalate' ? 'upgrade' : 'team',
+    icon: r.type === 'Hold' ? 'pause' : r.type === 'Escalate' ? 'upgrade' : r.type === 'EditDevice' ? 'edit' : 'team',
+    lines: r.type === 'EditDevice' ? (r.changes || []) : [], // v2.29 修改设备资料：一条条「原来 → 改成」
     title: enums.label(enums.REQUEST_TYPE, r.type),
     text: ((r.requester && r.requester.name) || '') + '：' + (r.text || ''),
     time: format.formatDateTimeShort(r.createdAt),
@@ -549,7 +550,12 @@ function buildRequests(d, isEngineerView) {
     canCancel: !!r.canCancel
   }));
   let rejected = '';
-  if (isEngineerView && all.length && ['Accepted', 'InProgress', 'OnHold'].indexOf(d.status) >= 0) {
+  const last0 = all[all.length - 1];
+  // v2.29 修改设备资料的申请谁都可能提（销售也行）：被驳回时提的人自己要看得到
+  const me = auth.getUser() || {};
+  const myDeviceEdit = !!last0 && last0.type === 'EditDevice' && !!last0.requester && last0.requester.id === me.id
+    && ['Closed', 'Voided'].indexOf(d.status) < 0;
+  if (myDeviceEdit || (isEngineerView && all.length && ['Accepted', 'InProgress', 'OnHold'].indexOf(d.status) >= 0)) {
     const last = all[all.length - 1];
     if (last.status === 'Rejected') {
       rejected = enums.label(enums.REQUEST_TYPE, last.type) + '已被' + ((last.decider && last.decider.name) || '主管') + '驳回' +
@@ -951,6 +957,9 @@ Page(subscribe.bindTaps({
     transferRejected: '',     // 负责工程师：本人最近一条转交被拒绝的提示
     deviceCard: null,         // v1.3「设备资料」卡片（见 buildDeviceCard）
     satSheet: emptySatSheet(),
+    // v2.29 修改设备资料：mode = 'direct' 直接改 / 'request' 要申请 / '' 不能改；pending = 已有一条申请在等审批
+    deviceEdit: { mode: '', pending: false },
+    deviceSheet: { show: false, mode: '', projectNo: '', devices: [], note: '' },
     holdBar: null,
     participants: [],
     canAssistants: false,
@@ -1107,6 +1116,7 @@ Page(subscribe.bindTaps({
       transferRejected: transfer.rejected,
       chargeCard: buildCharge(d, isEngineerView),
       deviceCard: buildDeviceCard(d),
+      deviceEdit: { mode: d.deviceEdit || '', pending: !!d.hasPendingDeviceEdit },
       holdBar: buildHoldBar(d),
       canAssistants: actions.indexOf('assistants') >= 0,
       canRequestAssistant: actions.indexOf('requestAssistant') >= 0,
@@ -1800,6 +1810,65 @@ Page(subscribe.bindTaps({
     });
   },
 
+  /* ---------------- 修改设备资料（v2.29；入口按 deviceEdit） ---------------- */
+  openDeviceSheet() {
+    const d = this.detail;
+    const e = this.data.deviceEdit;
+    if (!d || !e.mode || e.pending) return;
+    this._dvKey = 0;
+    const devices = (d.devices || []).map((x) => ({ k: ++this._dvKey, name: x.name || '', model: x.model || '', sn: x.sn || '' }));
+    if (!devices.length) devices.push({ k: ++this._dvKey, name: '', model: '', sn: '' });
+    this.setData({ deviceSheet: { show: true, mode: e.mode, projectNo: d.projectNo || '', devices: devices, note: '' } });
+  },
+
+  closeDeviceSheet() {
+    this.setData({ 'deviceSheet.show': false });
+  },
+
+  onDeviceField(e) {
+    const ds = e.currentTarget.dataset;
+    if (ds.k === 'projectNo' || ds.k === 'note') this.setData({ ['deviceSheet.' + ds.k]: e.detail.value });
+    else this.setData({ ['deviceSheet.devices[' + ds.i + '].' + ds.k]: e.detail.value });
+  },
+
+  onDeviceAdd() {
+    const list = this.data.deviceSheet.devices.slice();
+    if (list.length >= 20) {
+      wx.showToast({ title: '设备最多 20 台', icon: 'none' });
+      return;
+    }
+    list.push({ k: ++this._dvKey, name: '', model: '', sn: '' });
+    this.setData({ 'deviceSheet.devices': list });
+  },
+
+  onDeviceRemove(e) {
+    const list = this.data.deviceSheet.devices.slice();
+    list.splice(Number(e.currentTarget.dataset.i), 1);
+    this.setData({ 'deviceSheet.devices': list });
+  },
+
+  saveDevices() {
+    const s = this.data.deviceSheet;
+    if (this.data.busy || !s.show) return;
+    const tip = (t) => wx.showToast({ title: t, icon: 'none' });
+    const projectNo = String(s.projectNo || '').trim();
+    if (!projectNo) return tip('请填写项目编号');
+    const devices = s.devices.map((x) => ({ name: String(x.name || '').trim(), model: String(x.model || '').trim(), sn: String(x.sn || '').trim() }))
+      .filter((x) => x.name || x.model || x.sn);
+    const note = String(s.note || '').trim();
+    // 和现在的一样就不提交
+    const d = this.detail || {};
+    const now = (d.devices || []).map((x) => [x.name || '', x.model || '', x.sn || ''].join('|')).join('||');
+    const next = devices.map((x) => [x.name, x.model, x.sn].join('|')).join('||');
+    if (projectNo === String(d.projectNo || '').trim() && now === next) return tip('设备资料没有改动');
+    if (s.mode === 'request' && !note) return tip('请填写修改原因');
+    const body = { projectNo: projectNo, devices: devices };
+    if (s.mode === 'request') body.note = note;
+    this.run(api.orders.editDevices(this.orderId, body, { loading: '提交中' }), s.mode === 'request' ? '已提交申请' : '已修改').then((r) => {
+      if (r) this.setData({ 'deviceSheet.show': false });
+    });
+  },
+
   /* ---------------- 暂停 / 申请暂停（共用弹层） ---------------- */
   openHoldSheet(mode) {
     this.setData({
@@ -1856,7 +1925,8 @@ Page(subscribe.bindTaps({
     if (!r || this.data.busy) return;
     this.confirm('同意' + r.title, r.text + (r.type === 'Hold' ? '\n同意后工单进入「暂停搁置」。'
       : r.type === 'Escalate' ? '\n同意后工单改为新的服务方式并回到「待启动」，原有记录和工时保留。'
-        : '\n同意后对方成为本单协助人。'), '同意').then(() => {
+        : r.type === 'EditDevice' ? '\n' + (r.lines || []).join('\n') + '\n同意后设备资料改成申请里的内容。'
+          : '\n同意后对方成为本单协助人。'), '同意').then(() => {
       this.run(api.orders.approveRequest(this.orderId, r.id, { loading: '提交中' }), '已同意');
     });
   },
@@ -1867,7 +1937,7 @@ Page(subscribe.bindTaps({
     wx.showModal({
       title: '驳回' + r.title,
       editable: true,
-      placeholderText: '回复（选填），如：备件明天到，先别停',
+      placeholderText: r.type === 'EditDevice' ? '驳回原因（选填），如：合同上就是这个型号' : '回复（选填），如：备件明天到，先别停',
       confirmText: '驳回',
       confirmColor: enums.COLORS.red,
       success: (res) => {

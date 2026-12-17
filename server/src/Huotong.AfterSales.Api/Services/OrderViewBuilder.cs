@@ -305,6 +305,9 @@ public class OrderViewBuilder
         Text = RequestText(r),
         Engineer = r.TargetEngineer == null ? null : Brief(r.TargetEngineer),
         TargetServiceType = r.TargetServiceType,
+        ProjectNo = r.Type == OrderRequestType.EditDevice ? DeviceEditPayload.Parse(r.Payload)?.ProjectNo : null,
+        Devices = r.Type == OrderRequestType.EditDevice ? DeviceEditPayload.Parse(r.Payload)?.Devices : null,
+        Changes = r.Type == OrderRequestType.EditDevice ? DeviceEditPayload.Parse(r.Payload)?.Changes ?? new() : null,
         Decider = r.Decider == null ? null : Brief(r.Decider), DecidedAt = r.DecidedAt, Reply = r.Reply,
         CanDecide = user.Role == Role.Supervisor && r.Status == RequestStatus.Pending,
         CanCancel = r.RequesterId == user.Id && r.Status == RequestStatus.Pending
@@ -315,6 +318,7 @@ public class OrderViewBuilder
     {
         OrderRequestType.Hold => EnumText.HoldText(r.HoldReasonType, r.Note),
         OrderRequestType.Escalate => $"升级为{EscalateRules.TargetName(r.TargetServiceType)}" + (string.IsNullOrEmpty(r.Note) ? "" : $"：{r.Note}"),
+        OrderRequestType.EditDevice => "修改设备资料" + (string.IsNullOrEmpty(r.Note) ? "" : $"：{r.Note}"),
         _ => $"添加协助人 {r.TargetEngineer?.Name}" + (string.IsNullOrEmpty(r.Note) ? "" : $"：{r.Note}")
     };
 
@@ -356,6 +360,13 @@ public class OrderViewBuilder
         d.SatDateLabel = DeviceRules.SatDateLabel(o.SatSigned);
         d.ProductStage = o.SatSigned ? "老产品" : "新产品";
         d.CanEditSat = DeviceRules.SatEditDenied(o, user) == null;
+        d.HasPendingDeviceEdit = requests.Any(r => r.Type == OrderRequestType.EditDevice && r.Status == RequestStatus.Pending);
+        d.DeviceEdit = DeviceRules.EditModeOf(o, user).Mode switch
+        {
+            DeviceRules.EditMode.Direct => "direct",
+            DeviceRules.EditMode.Request => "request",
+            _ => null
+        };
         d.Devices = (await _db.OrderDevices.AsNoTracking().Where(x => x.OrderId == id).OrderBy(x => x.Seq).ThenBy(x => x.Id).ToListAsync())
             .Select(x => new DeviceDto { Seq = x.Seq, Name = x.Name, Sn = x.Sn, Model = x.Model, Title = DeviceRules.Title(x) }).ToList();
         d.Transfers = transfers.Select(TransferToDto).ToList();

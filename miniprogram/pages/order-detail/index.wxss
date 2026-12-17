@@ -677,3 +677,21 @@ page { --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
 .od-sal-tag { margin-left: 12rpx; padding: 2rpx 12rpx; border-radius: 8rpx; background: #EEF1FE; color: #3D56C4; font-size: 22rpx; font-weight: 600; }
 .od-sal-none { color: #B4B4B9; }
 .od-sal-link { margin-left: 16rpx; flex-shrink: 0; font-size: 26rpx; font-weight: 600; color: var(--ac-text); }
+
+/* ---------- v2.29 修改设备资料 ---------- */
+.od-links { flex-shrink: 0; display: flex; align-items: center; gap: 8rpx; }
+.od-link-wait { font-size: 24rpx; font-weight: 400; color: #8A5A07; padding: 4rpx 0 4rpx 16rpx; }
+.od-dv-scroll { max-height: 56vh; }
+.od-dv-first { margin-top: 12rpx; }
+.od-dv { margin-top: 24rpx; padding: 8rpx 24rpx 4rpx; border-radius: 20rpx; box-shadow: inset 0 0 0 2rpx #DCDCE0; }
+.od-dv-head { height: 72rpx; }
+.od-dv-title { font-size: 26rpx; font-weight: 600; color: var(--text-2); }
+.od-dv-del { font-size: 26rpx; color: #C81E2B; padding: 12rpx 0 12rpx 24rpx; }
+.od-dv-row { display: flex; align-items: center; gap: 20rpx; height: 88rpx; border-top: 2rpx solid #EFEFF1; }
+.od-dv-label { flex-shrink: 0; width: 72rpx; font-size: 28rpx; color: var(--text-2); }
+.od-dv-input { flex: 1; min-width: 0; height: 88rpx; font-size: 30rpx; color: var(--text); text-align: right; }
+.od-dv-add { margin-top: 20rpx; height: 84rpx; border-radius: 20rpx; background: #F6F7FB; display: flex; align-items: center; justify-content: center; gap: 8rpx; font-size: 28rpx; font-weight: 600; color: #3D56C4; }
+.od-dv-pad { height: 8rpx; }
+.od-dv-btn { margin-top: 28rpx; }
+.nb-lines { margin-top: 8rpx; padding: 12rpx 16rpx; border-radius: 12rpx; background: rgba(255, 255, 255, 0.7); }
+.nb-line { font-size: 24rpx; line-height: 38rpx; color: var(--text-2); word-break: break-all; }

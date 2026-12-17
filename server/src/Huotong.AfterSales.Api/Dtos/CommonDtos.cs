@@ -291,6 +291,10 @@ public class RequestDto
     public UserBrief? Engineer { get; set; }
     /// <summary>v2.0 升级服务方式申请的目标</summary>
     public ServiceType? TargetServiceType { get; set; }
+    /// <summary>v2.29 修改设备资料申请：想改成的项目编号、设备清单，以及一条条「原来 → 改成」</summary>
+    public string? ProjectNo { get; set; }
+    public List<DeviceItemDto>? Devices { get; set; }
+    public List<string>? Changes { get; set; }
     public UserBrief? Decider { get; set; }
     public DateTime? DecidedAt { get; set; }
     public string? Reply { get; set; }
@@ -412,6 +416,10 @@ public class OrderDetail : OrderListItem
     public string ProductStage { get; set; } = "";
     /// <summary>当前用户现在可以修改 SAT 信息</summary>
     public bool CanEditSat { get; set; }
+    /// <summary>v2.29 当前登录人改设备资料的方式："direct" 直接改；"request" 要提交申请等主管同意；null 不能改</summary>
+    public string? DeviceEdit { get; set; }
+    /// <summary>v2.29 有一条修改设备资料的申请正在等审批（这时不能再提新的）</summary>
+    public bool HasPendingDeviceEdit { get; set; }
     /// <summary>设备清单，按 seq 正序</summary>
     public List<DeviceDto> Devices { get; set; } = new();
     /// <summary>本单全部转交记录（含已结束的），按 createdAt、id 正序</summary>

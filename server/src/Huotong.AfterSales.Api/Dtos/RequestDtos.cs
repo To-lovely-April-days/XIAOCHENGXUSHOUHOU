@@ -93,6 +93,8 @@ public class AttachmentItem { public int? FileId { get; set; } public bool? Rest
 public class AttachmentsRequest { public List<AttachmentItem>? Attachments { get; set; } }
 public class RestrictedRequest { public bool? Restricted { get; set; } }
 public class AttachmentTypeRequest { public string? Type { get; set; } }
+/// <summary>v2.29 修改设备资料：项目编号 + 整份设备清单（和建单时一样的填法）；要走申请时 Note = 修改原因（必填）</summary>
+public class DeviceEditRequest { public string? ProjectNo { get; set; } public List<DeviceItem>? Devices { get; set; } public string? Note { get; set; } }
 public class SatRequest { public bool? SatSigned { get; set; } public string? SatDate { get; set; } }
 public class TransferRequest { public int? EngineerId { get; set; } public string? Reason { get; set; } }
 

@@ -88,7 +88,8 @@ public enum FileKind { Image, Video, Document }
 public enum HoldReasonType { WaitCustomer, WaitParts, WaitThirdParty, Other }
 
 /// <summary>工程师发起、需主管审批的申请类型</summary>
-public enum OrderRequestType { Hold, AddAssistant, Escalate }
+/// <summary>EditDevice（v2.29）= 修改设备资料的申请。只能往后加，不能调顺序</summary>
+public enum OrderRequestType { Hold, AddAssistant, Escalate, EditDevice }
 
 public enum RequestStatus { Pending, Approved, Rejected, Cancelled }
 
