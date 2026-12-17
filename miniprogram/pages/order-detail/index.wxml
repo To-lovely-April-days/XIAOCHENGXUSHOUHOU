@@ -939,9 +939,9 @@
     </view>
     <view class="od-appt-sub muted" catchtouchmove="noop">{{deviceSheet.mode === 'request' ? '提交后由售后主管审批，同意后才会改；驳回则保持原样。' : '改完马上生效，工单记录里会留一条「原来 → 改成」。'}}</view>
     <scroll-view scroll-y class="od-dv-scroll">
-      <view class="od-sheet-label od-dv-first">项目编号</view>
+      <view class="od-sheet-label od-dv-first">项目编号<text wx:if="{{deviceSheet.noOpt}}" class="od-sheet-opt">（这张单原来没填，可以不填）</text></view>
       <input class="od-sheet-input" value="{{deviceSheet.projectNo}}" data-k="projectNo" bindinput="onDeviceField" maxlength="50" cursor-spacing="120"
-             placeholder="请填写项目编号" placeholder-class="placeholder" />
+             placeholder="{{deviceSheet.noOpt ? '选填' : '请填写项目编号'}}" placeholder-class="placeholder" />
       <view wx:for="{{deviceSheet.devices}}" wx:key="k" class="od-dv">
         <view class="row-between od-dv-head">
           <text class="od-dv-title">设备 {{index + 1}}</text>

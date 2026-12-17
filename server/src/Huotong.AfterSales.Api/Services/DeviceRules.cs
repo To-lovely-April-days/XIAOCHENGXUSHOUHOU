@@ -118,6 +118,19 @@ public static class DeviceRules
     }
 
     /// <summary>归一化后的校验（§3.1 第 2、3 条）：台数与各项长度</summary>
+    /// <summary>
+    /// 工单现有的设备清单。极少数老单在设备表里没有行、只在工单上留了一句型号 / 编号：
+    /// 这时把它当成一台设备（Id = 0，不在库里），免得修改时把原来的文字弄丢。
+    /// </summary>
+    public static List<OrderDevice> WithLegacy(WorkOrder o, List<OrderDevice> rows)
+    {
+        if (rows.Count > 0) return rows;
+        var model = (o.DeviceModel ?? "").Trim();
+        var sn = (o.DeviceSn ?? "").Trim();
+        if (model == "" && sn == "") return rows;
+        return new List<OrderDevice> { new() { OrderId = o.Id, Seq = 1, Name = "", Sn = sn, Model = model } };
+    }
+
     public static void Validate(IReadOnlyList<OrderDevice> devices)
     {
         if (devices.Count > Max) throw BizException.BadRequest($"设备最多 {Max} 台");

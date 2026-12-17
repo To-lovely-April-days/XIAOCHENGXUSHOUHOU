@@ -367,7 +367,7 @@ public class OrderViewBuilder
             DeviceRules.EditMode.Request => "request",
             _ => null
         };
-        d.Devices = (await _db.OrderDevices.AsNoTracking().Where(x => x.OrderId == id).OrderBy(x => x.Seq).ThenBy(x => x.Id).ToListAsync())
+        d.Devices = DeviceRules.WithLegacy(o, await _db.OrderDevices.AsNoTracking().Where(x => x.OrderId == id).OrderBy(x => x.Seq).ThenBy(x => x.Id).ToListAsync())
             .Select(x => new DeviceDto { Seq = x.Seq, Name = x.Name, Sn = x.Sn, Model = x.Model, Title = DeviceRules.Title(x) }).ToList();
         d.Transfers = transfers.Select(TransferToDto).ToList();
         var isFormer = IsFormer(o, user);

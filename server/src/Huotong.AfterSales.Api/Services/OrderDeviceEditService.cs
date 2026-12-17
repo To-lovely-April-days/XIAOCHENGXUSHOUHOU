@@ -29,14 +29,18 @@ public class DeviceEditPayload
 /// </summary>
 public partial class OrderService
 {
-    private async Task<List<OrderDevice>> CurrentDevices(int orderId) =>
-        await _db.OrderDevices.Where(x => x.OrderId == orderId).OrderBy(x => x.Seq).ThenBy(x => x.Id).ToListAsync();
+    private async Task<List<OrderDevice>> CurrentDevices(WorkOrder o) =>
+        DeviceRules.WithLegacy(o, await _db.OrderDevices.Where(x => x.OrderId == o.Id).OrderBy(x => x.Seq).ThenBy(x => x.Id).ToListAsync());
+
+    /// <summary>项目编号：原来有的不能改成空；老单原来就没有的，可以继续空着</summary>
+    private static string EditProjectNo(WorkOrder o, string? input) =>
+        string.IsNullOrWhiteSpace(o.ProjectNo) ? Opt(input, "项目编号", 50) ?? "" : Req(input, "项目编号", 50);
 
     /// <summary>把设备资料换成新的一份（设备表整份重写；兼容列和汇总文字跟着更新）</summary>
     private void ApplyDevices(WorkOrder o, List<OrderDevice> current, string projectNo, List<OrderDevice> devices)
     {
         o.ProjectNo = projectNo;
-        _db.OrderDevices.RemoveRange(current);
+        _db.OrderDevices.RemoveRange(current.Where(x => x.Id > 0)); // Id = 0 是老单临时拼出来的那一台，库里没有
         foreach (var d in devices)
             _db.OrderDevices.Add(new OrderDevice { OrderId = o.Id, Seq = d.Seq, Name = d.Name, Sn = d.Sn, Model = d.Model });
         o.DeviceModel = devices.Count == 0 ? "" : DeviceRules.Title(devices[0]);
@@ -52,10 +56,10 @@ public partial class OrderService
         await _db.EnsureCanModifyOrder(id);
         var (mode, denied) = DeviceRules.EditModeOf(o, user);
         if (denied != null) throw denied;
-        var projectNo = Req(r.ProjectNo, "项目编号", 50);
+        var projectNo = EditProjectNo(o, r.ProjectNo);
         var devices = DeviceRules.Normalize(r.Devices);
         DeviceRules.Validate(devices);
-        var current = await CurrentDevices(id);
+        var current = await CurrentDevices(o);
         var changes = DeviceRules.Diff(o.ProjectNo, current, projectNo, devices);
         if (changes.Count == 0) throw BizException.BadRequest("设备资料没有改动");
         if (await _db.OrderRequests.AnyAsync(x => x.OrderId == id && x.Type == OrderRequestType.EditDevice && x.Status == RequestStatus.Pending))
@@ -106,10 +110,10 @@ public partial class OrderService
         if (o.Status is OrderStatus.Closed or OrderStatus.Voided)
             throw BizException.Conflict($"工单当前为「{EnumText.Status(o.Status)}」，不能修改设备资料");
         var p = DeviceEditPayload.Parse(req.Payload) ?? throw BizException.BadRequest("申请内容不完整，请驳回后让对方重新提交");
-        var projectNo = Req(p.ProjectNo, "项目编号", 50);
+        var projectNo = EditProjectNo(o, p.ProjectNo);
         var devices = DeviceRules.Normalize(p.Devices.Select(d => new DeviceItem { Name = d.Name, Sn = d.Sn, Model = d.Model }));
         DeviceRules.Validate(devices);
-        var current = await CurrentDevices(o.Id);
+        var current = await CurrentDevices(o);
         var changes = DeviceRules.Diff(o.ProjectNo, current, projectNo, devices);
         ApplyDevices(o, current, projectNo, devices);
         Decide(req, RequestStatus.Approved, me, now, null);

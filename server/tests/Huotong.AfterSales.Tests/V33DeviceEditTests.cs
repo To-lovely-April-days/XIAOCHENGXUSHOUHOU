@@ -132,4 +132,39 @@ public sealed class V33DeviceEditTests : V13TestBase
         await Orders.Void(v, new ReasonRequest(), Sup);
         await Fails(40900, "工单已作废，不能修改设备资料", () => Orders.EditDevices(v, Edit("HT-2026-778", null, Dev("a", "", "")), Sales));
     }
+
+    [Fact]
+    public async Task OldOrdersKeepTheirDeviceAndMayLeaveProjectNoEmpty()
+    {
+        // 老单一：升级时补成「一台没有名称的设备」，没有项目编号
+        var a = await NewBySales();
+        Db.OrderDevices.RemoveRange(Db.OrderDevices.Where(x => x.OrderId == a));
+        Db.OrderDevices.Add(new OrderDevice { OrderId = a, Seq = 1, Name = "", Sn = "SN-OLD", Model = "HTR-250" });
+        // 老单二：设备表里一行都没有，只在工单上留了型号和编号
+        var b = await NewBySales();
+        Db.OrderDevices.RemoveRange(Db.OrderDevices.Where(x => x.OrderId == b));
+        foreach (var o in Db.Orders.Where(x => x.Id == a || x.Id == b))
+        {
+            o.ProjectNo = ""; o.DeviceModel = "HTR-250"; o.DeviceSn = "SN-OLD"; o.DeviceText = "HTR-250";
+        }
+        await Db.SaveChangesAsync();
+        Db.ChangeTracker.Clear();
+
+        foreach (var id in new[] { a, b })
+        {
+            var d = await Orders.Detail(id, Sales);
+            var dev = Assert.Single(d.Devices); // 面板里带得出原来那台
+            Assert.Equal(("", "HTR-250", "SN-OLD"), (dev.Name, dev.Model, dev.Sn));
+            // 原样提交 = 没有改动；项目编号原来就空，可以继续空着
+            await Fails(40000, "设备资料没有改动", () => Orders.EditDevices(id, Edit("", null, Dev("", "SN-OLD", "HTR-250")), Sales));
+            d = await Orders.EditDevices(id, Edit("", null, Dev("高压反应釜", "SN-OLD", "HTR-250")), Sales);
+            Assert.Equal("", d.ProjectNo);
+            Assert.Equal("高压反应釜 HTR-250", d.DeviceText);
+            Assert.Contains("王敏 修改设备资料：设备 1 名称 空 → 「高压反应釜」", Logs(id));
+            Assert.Equal(1, await Db.OrderDevices.CountAsync(x => x.OrderId == id));
+            // 补上项目编号以后就不能再清空
+            await Orders.EditDevices(id, Edit("HT-OLD-1", null, Dev("高压反应釜", "SN-OLD", "HTR-250")), Sales);
+            await Fails(40000, "请填写项目编号", () => Orders.EditDevices(id, Edit("", null, Dev("高压反应釜", "SN-OLD", "HTR-500")), Sales));
+        }
+    }
 }

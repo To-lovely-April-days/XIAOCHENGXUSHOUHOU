@@ -959,7 +959,7 @@ Page(subscribe.bindTaps({
     satSheet: emptySatSheet(),
     // v2.29 修改设备资料：mode = 'direct' 直接改 / 'request' 要申请 / '' 不能改；pending = 已有一条申请在等审批
     deviceEdit: { mode: '', pending: false },
-    deviceSheet: { show: false, mode: '', projectNo: '', devices: [], note: '' },
+    deviceSheet: { show: false, mode: '', projectNo: '', noOpt: false, devices: [], note: '' },
     holdBar: null,
     participants: [],
     canAssistants: false,
@@ -1818,7 +1818,7 @@ Page(subscribe.bindTaps({
     this._dvKey = 0;
     const devices = (d.devices || []).map((x) => ({ k: ++this._dvKey, name: x.name || '', model: x.model || '', sn: x.sn || '' }));
     if (!devices.length) devices.push({ k: ++this._dvKey, name: '', model: '', sn: '' });
-    this.setData({ deviceSheet: { show: true, mode: e.mode, projectNo: d.projectNo || '', devices: devices, note: '' } });
+    this.setData({ deviceSheet: { show: true, mode: e.mode, projectNo: d.projectNo || '', noOpt: !String(d.projectNo || '').trim(), devices: devices, note: '' } });
   },
 
   closeDeviceSheet() {
@@ -1852,7 +1852,8 @@ Page(subscribe.bindTaps({
     if (this.data.busy || !s.show) return;
     const tip = (t) => wx.showToast({ title: t, icon: 'none' });
     const projectNo = String(s.projectNo || '').trim();
-    if (!projectNo) return tip('请填写项目编号');
+    // 原来有项目编号的不能清空；老单原来就没有的可以继续空着
+    if (!projectNo && String((this.detail || {}).projectNo || '').trim()) return tip('请填写项目编号');
     const devices = s.devices.map((x) => ({ name: String(x.name || '').trim(), model: String(x.model || '').trim(), sn: String(x.sn || '').trim() }))
       .filter((x) => x.name || x.model || x.sn);
     const note = String(s.note || '').trim();
