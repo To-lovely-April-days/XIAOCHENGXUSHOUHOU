@@ -546,6 +546,7 @@ function buildRequests(d, isEngineerView) {
     title: enums.label(enums.REQUEST_TYPE, r.type),
     text: ((r.requester && r.requester.name) || '') + '：' + (r.text || ''),
     time: format.formatDateTimeShort(r.createdAt),
+    waitText: r.type === 'DeleteOrder' ? (d.deleteBySales ? '等待销售主管审批' : '等待售后主管审批') : '等待主管审批',
     canDecide: !!r.canDecide,
     canCancel: !!r.canCancel
   }));

@@ -122,6 +122,10 @@ public class OrdersController : ApiControllerBase
     public async Task<ApiResponse<OrderDetail>> ConfirmCharge(int id, [FromBody] ChargeConfirmRequest? req) =>
         Ok(await _orders.ConfirmCharge(id, req ?? new(), Me));
 
+    /// <summary>v2.30 等我（销售主管）审批的删除申请</summary>
+    [HttpGet("delete-todos")]
+    public async Task<ApiResponse<List<TodoDto>>> DeleteTodos() => Ok(await _orders.DeleteTodos(Me));
+
     /// <summary>等我处理的收费确认（工程师恒为空）</summary>
     [HttpGet("charge-todos")]
     public async Task<ApiResponse<List<ChargeTodoDto>>> ChargeTodos() => Ok(await _orders.ChargeTodos(Me));
@@ -160,11 +164,11 @@ public class OrdersController : ApiControllerBase
         Ok(await _orders.RequestEscalate(id, req ?? new(), Me));
 
     [HttpPost("{id:int}/requests/{requestId:int}/approve")]
-    [Authorize(Roles = "Supervisor")]
+    [Authorize(Roles = "Supervisor,Sales")] // v2.30 销售主管批销售的删除申请，具体谁能批由服务层判
     public async Task<ApiResponse<OrderDetail>> ApproveRequest(int id, int requestId) => Ok(await _orders.ApproveRequest(id, requestId, Me));
 
     [HttpPost("{id:int}/requests/{requestId:int}/reject")]
-    [Authorize(Roles = "Supervisor")]
+    [Authorize(Roles = "Supervisor,Sales")] // v2.30 销售主管批销售的删除申请，具体谁能批由服务层判
     public async Task<ApiResponse<OrderDetail>> RejectRequest(int id, int requestId, [FromBody] ReplyRequest? req) =>
         Ok(await _orders.RejectRequest(id, requestId, req ?? new(), Me));
 

@@ -22,12 +22,27 @@ public static class OrderDeleteRules
         || await db.OrderCharges.AnyAsync(x => x.OrderId == o.Id)
         || await db.FactoryRecords.AnyAsync(x => x.OrderId == o.Id);
 
-    public static (Mode Mode, BizException? Denied) ModeOf(WorkOrder o, CurrentUser user, bool progressed)
+    /// <summary>
+    /// 这张单的删除归不归销售主管管：销售建的归销售主管，其他人建的归售后主管。
+    /// 分公司没有在职的销售主管时不能卡死，交给售后主管（和收费审核同一个做法）。
+    /// </summary>
+    public static async Task<bool> SalesLine(AppDbContext db, Role? creatorRole, int? branchId) =>
+        creatorRole == Role.Sales
+        && await db.Employees.OfBranch(branchId).AnyAsync(e => e.Role == Role.Sales && e.Enabled && e.Position == Position.SalesManager);
+
+    /// <summary>能不能批这张单的删除申请（也就能直接删）：对应的主管；管理员都可以</summary>
+    public static bool InCharge(CurrentUser user, bool salesLine) =>
+        user.Role == Role.Supervisor && user.Admin || (salesLine ? user.SalesManager : user.Role == Role.Supervisor);
+
+    public static BizException NotInCharge(bool salesLine) =>
+        BizException.Forbidden(salesLine ? "这张单是销售建的，由销售主管处理删除" : "这张单由售后主管处理删除");
+
+    public static (Mode Mode, BizException? Denied) ModeOf(WorkOrder o, CurrentUser user, bool progressed, bool salesLine)
     {
         if (o.Status == OrderStatus.Closed) return (Mode.None, BizException.Conflict("工单已闭环，不能删除"));
-        if (user.Role == Role.Supervisor) return (Mode.Direct, null);
+        if (InCharge(user, salesLine)) return (Mode.Direct, null);
         if (user.Role is Role.Boss or Role.Assistant || o.CreatorId != user.Id)
-            return (Mode.None, BizException.Forbidden("只能删除自己建的工单"));
+            return (Mode.None, user.Role == Role.Supervisor || user.SalesManager ? NotInCharge(salesLine) : BizException.Forbidden("只能删除自己建的工单"));
         return (progressed ? Mode.Request : Mode.Direct, null);
     }
 }
@@ -42,7 +57,8 @@ public partial class OrderService
         OrderViewBuilder.EnsureCanView(o, user);
         await _db.EnsureCanModifyOrder(id);
         var progressed = await OrderDeleteRules.Progressed(_db, o);
-        var (mode, denied) = OrderDeleteRules.ModeOf(o, user, progressed);
+        var salesLine = await OrderDeleteRules.SalesLine(_db, o.Creator?.Role, o.BranchId);
+        var (mode, denied) = OrderDeleteRules.ModeOf(o, user, progressed, salesLine);
         if (denied != null) throw denied;
         var me = await _view.LoadEmployee(user.Id);
         var now = _clock.Now;
@@ -65,9 +81,37 @@ public partial class OrderService
         await _db.SaveChangesAsync();
         await tx.CommitAsync();
         await _notifier.NotifyAsync("删除工单申请",
-            $"{me.Name} 申请删除 **{o.CustomerName}**（{o.OrderNo}）。原因：{reason}，请审批。", await SupervisorPhones(o));
-        await PushSupervisors(o, me, now, "有申请待审批", Cut($"{me.Name}申请删除工单：{reason}", 60));
+            $"{me.Name} 申请删除 **{o.CustomerName}**（{o.OrderNo}）。原因：{reason}，请审批。",
+            salesLine ? (await SalesDirectors(o)).Select(e => e.Phone).ToList() : await SupervisorPhones(o));
+        var content = Cut($"{me.Name}申请删除工单：{reason}", 60);
+        if (salesLine) await Push(o, me, now, "有申请待审批", content, (await SalesDirectors(o)).ToArray());
+        else await PushSupervisors(o, me, now, "有申请待审批", content);
         return await _view.BuildDetail(id, user);
+    }
+
+    /// <summary>审批人身份：删除申请由申请人对应的主管批（销售 → 销售主管，售后 → 售后主管）；其他申请都是售后主管批</summary>
+    private async Task EnsureCanDecide(WorkOrder o, OrderRequest req, CurrentUser user)
+    {
+        if (req.Type != OrderRequestType.DeleteOrder) { EnsureRole(user, Role.Supervisor, "只有主管可以审批申请"); return; }
+        OrderViewBuilder.EnsureCanView(o, user);
+        await _db.EnsureCanModifyOrder(o.Id);
+        var salesLine = await OrderDeleteRules.SalesLine(_db, o.Creator?.Role, o.BranchId);
+        if (!OrderDeleteRules.InCharge(user, salesLine)) throw OrderDeleteRules.NotInCharge(salesLine);
+    }
+
+    /// <summary>等销售主管审批的删除申请（销售首页用；其他人恒为空，售后主管的在主管首页待办里）</summary>
+    public async Task<List<TodoDto>> DeleteTodos(CurrentUser user)
+    {
+        if (!user.SalesManager) return new();
+        var rows = await _db.OrderRequests.AsNoTracking().Include(r => r.Order).ThenInclude(o => o!.Creator).Include(r => r.Requester)
+            .Where(r => r.Type == OrderRequestType.DeleteOrder && r.Status == RequestStatus.Pending && r.Order!.Creator!.Role == Role.Sales
+                        && (user.BranchId == null || r.Order.BranchId == user.BranchId))
+            .OrderBy(r => r.CreatedAt).ThenBy(r => r.Id).ToListAsync();
+        return rows.Select(r => new TodoDto
+        {
+            Type = "DeleteRequest", OrderId = r.OrderId, RequestId = r.Id, Title = r.Order!.CustomerName,
+            Urgent = r.Order.Urgency == Urgency.Urgent, Subtitle = $"{r.Requester?.Name} 申请删除工单：{r.Note}"
+        }).ToList();
     }
 
     private async Task<OrderDetail> ApproveDelete(WorkOrder o, OrderRequest req, Employee me, DateTime now,

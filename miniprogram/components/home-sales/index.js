@@ -93,6 +93,8 @@ Component(subscribe.bindTaps({
     customers: [],
     total: 0,
     chargeOpen: false,
+    deleteOpen: false,
+    deleteTodos: [], // v2.30 销售主管：等我审批的删除申请
     chargeTodos: [] // v2.2 等我处理的收费确认（销售：报价；销售总监：审核）
   },
 
@@ -107,6 +109,9 @@ Component(subscribe.bindTaps({
         this.setData({
           chargeTodos: (list || []).map((t) => Object.assign({}, t, { btn: t.step === 'Quote' ? '报价' : t.step === 'Review' ? '审核' : '确认' }))
         });
+      }).catch(() => {});
+      api.orders.deleteTodos({ silent: true }).then((list) => {
+        this.setData({ deleteTodos: list || [] });
       }).catch(() => {});
       return this.loadList().catch((err) => {
         const msg = (err && err.message) || '加载失败，请稍后重试';
@@ -152,6 +157,16 @@ Component(subscribe.bindTaps({
         return;
       }
       this.setData({ chargeOpen: !this.data.chargeOpen });
+    },
+
+    /** 删除申请那一条：和收费一样，一条直接进工单，多条展开 */
+    onDeleteBar() {
+      const list = this.data.deleteTodos;
+      if (list.length === 1) {
+        wx.navigateTo({ url: '/pages/order-detail/index?id=' + list[0].orderId });
+        return;
+      }
+      this.setData({ deleteOpen: !this.data.deleteOpen });
     },
 
     onRetry() { this.refresh(); },

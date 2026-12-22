@@ -424,6 +424,8 @@ public class OrderDetail : OrderListItem
     public string? DeleteMode { get; set; }
     /// <summary>v2.30 删除时必须写原因（工单已经走下去了）</summary>
     public bool DeleteNeedsReason { get; set; }
+    /// <summary>v2.30 这张单的删除归销售主管批（false = 归售后主管）</summary>
+    public bool DeleteBySales { get; set; }
     /// <summary>v2.30 有一条删除申请正在等审批</summary>
     public bool HasPendingDelete { get; set; }
     /// <summary>v2.30 这次操作把工单删掉了：客户端应离开详情页</summary>

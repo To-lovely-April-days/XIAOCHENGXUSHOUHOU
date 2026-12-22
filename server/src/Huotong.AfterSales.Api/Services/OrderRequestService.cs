@@ -279,10 +279,11 @@ public partial class OrderService
     /// <summary>主管同意申请（Hold 与 AddAssistant 共用）</summary>
     public async Task<OrderDetail> ApproveRequest(int id, int requestId, CurrentUser user)
     {
-        EnsureRole(user, Role.Supervisor, "只有主管可以审批申请");
+        if (!user.SalesManager) EnsureRole(user, Role.Supervisor, "只有主管可以审批申请");
         await using var tx = await WriteLock();
         var o = await Load(id);
         var req = await LoadRequest(id, requestId);
+        await EnsureCanDecide(o, req, user);
         EnsurePending(req);
         var me = await _view.LoadEmployee(user.Id);
         var now = _clock.Now;
@@ -366,10 +367,11 @@ public partial class OrderService
     /// <summary>主管驳回申请，工单状态不变</summary>
     public async Task<OrderDetail> RejectRequest(int id, int requestId, ReplyRequest r, CurrentUser user)
     {
-        EnsureRole(user, Role.Supervisor, "只有主管可以审批申请");
+        if (!user.SalesManager) EnsureRole(user, Role.Supervisor, "只有主管可以审批申请");
         var reply = Opt(r.Reply, "回复", 200);
         var o = await Load(id);
         var req = await LoadRequest(id, requestId);
+        await EnsureCanDecide(o, req, user);
         EnsurePending(req);
         var me = await _view.LoadEmployee(user.Id);
         var now = _clock.Now;

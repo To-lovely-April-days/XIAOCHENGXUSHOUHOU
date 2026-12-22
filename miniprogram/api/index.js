@@ -406,6 +406,13 @@ const orders = {
     return post('/api/orders/' + id + '/charge/confirm', { approve: approve, note: note || null }, opts);
   },
   /**
+   * GET /api/orders/delete-todos 等我（销售主管）审批的删除申请（v2.30；其他人恒为空）
+   * @returns {Promise<Array<{orderId:number,requestId:number,title:string,urgent:boolean,subtitle:string}>>}
+   */
+  deleteTodos(opts) {
+    return get('/api/orders/delete-todos', null, opts);
+  },
+  /**
    * GET /api/orders/charge-todos 等我处理的收费确认（工程师恒为空）
    * @returns {Promise<Array<{orderId:number,orderNo:string,customerName:string,urgent:boolean,step:'Quote'|'Review'|'Confirm',text:string}>>}
    */

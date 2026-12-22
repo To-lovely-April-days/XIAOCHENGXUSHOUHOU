@@ -329,6 +329,8 @@ public class HomeService
         // v2.30 删除工单的申请
         foreach (var r in pendingRequests.Where(r => r.Type == OrderRequestType.DeleteOrder))
         {
+            // 销售建的单归销售主管批，不出现在售后主管的待办里（管理员都看得到）
+            if (!OrderDeleteRules.InCharge(user, await OrderDeleteRules.SalesLine(_db, r.Requester?.Role, r.Order?.BranchId))) continue;
             dto.Todos.Add(new TodoDto
             {
                 Type = "DeleteRequest", OrderId = r.OrderId, RequestId = r.Id, Title = r.Order?.CustomerName ?? "",

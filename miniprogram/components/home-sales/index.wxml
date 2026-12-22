@@ -38,6 +38,24 @@
       </view>
     </block>
 
+    <!-- v2.30 销售主管：等我审批的删除申请 -->
+    <block wx:if="{{deleteTodos.length}}">
+      <view class="hs-charge" hover-class="btn-hover" bindtap="onDeleteBar" aria-role="button">
+        <ui-icon name="warning" color="#9A5B00" size="16" />
+        <view class="flex1"><text class="hs-charge-b">{{deleteTodos.length}} 条删除申请</text>等你审批</view>
+        <ui-icon name="{{deleteOpen ? 'up' : 'right'}}" color="#9A5B00" size="16" />
+      </view>
+      <view wx:if="{{deleteOpen}}" class="hs-charge-list">
+        <view wx:for="{{deleteTodos}}" wx:key="requestId" class="hs-charge-r" hover-class="row-hover" data-id="{{item.orderId}}" bindtap="toDetail" aria-role="button">
+          <view class="flex1">
+            <view class="hs-charge-n"><text class="ellipsis">{{item.title}}</text><text wx:if="{{item.urgent}}" class="hs-ug">紧急</text></view>
+            <view class="hs-charge-x">{{item.subtitle}}</view>
+          </view>
+          <view class="hs-go">审批<ui-icon name="right" color="#3D56C4" size="16" /></view>
+        </view>
+      </view>
+    </block>
+
     <scroll-view scroll-x enable-flex class="hs-tabs-s" show-scrollbar="{{false}}" aria-label="按状态筛选">
       <view class="hs-tabs">
         <view wx:for="{{filters}}" wx:key="key" class="hs-tab {{filter === item.key ? 'is-on' : ''}}" data-key="{{item.key}}" bindtap="onFilter" aria-role="button" aria-selected="{{filter === item.key}}">

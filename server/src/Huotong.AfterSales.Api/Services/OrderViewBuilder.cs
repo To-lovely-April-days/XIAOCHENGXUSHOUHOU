@@ -364,7 +364,9 @@ public class OrderViewBuilder
         d.HasPendingDeviceEdit = requests.Any(r => r.Type == OrderRequestType.EditDevice && r.Status == RequestStatus.Pending);
         d.HasPendingDelete = requests.Any(r => r.Type == OrderRequestType.DeleteOrder && r.Status == RequestStatus.Pending);
         d.DeleteNeedsReason = await OrderDeleteRules.Progressed(_db, o);
-        d.DeleteMode = OrderDeleteRules.ModeOf(o, user, d.DeleteNeedsReason).Mode switch
+        var salesLine = await OrderDeleteRules.SalesLine(_db, o.Creator?.Role, o.BranchId);
+        d.DeleteBySales = salesLine;
+        d.DeleteMode = OrderDeleteRules.ModeOf(o, user, d.DeleteNeedsReason, salesLine).Mode switch
         {
             OrderDeleteRules.Mode.Direct => "direct",
             OrderDeleteRules.Mode.Request => "request",
@@ -423,6 +425,9 @@ public class OrderViewBuilder
         }
 
         d.Requests = requests.Select(r => RequestToDto(r, user)).ToList();
+        // v2.30 删除申请由申请人对应的主管批，不一定是售后主管
+        foreach (var r in d.Requests.Where(r => r.Type == OrderRequestType.DeleteOrder && r.Status == RequestStatus.Pending))
+            r.CanDecide = OrderDeleteRules.InCharge(user, salesLine);
         d.Charge = await BuildCharge(o, user);
 
         // v2.1 每日工作内容

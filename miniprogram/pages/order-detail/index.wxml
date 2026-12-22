@@ -229,10 +229,10 @@
           <view class="nb-btn {{busy ? 'disabled' : ''}}" hover-class="btn-hover" data-id="{{item.id}}" bindtap="onApproveRequest" aria-role="button">同意</view>
         </view>
         <view wx:elif="{{item.canCancel}}" class="nb-act">
-          <text class="nb-wait">等待主管审批</text>
+          <text class="nb-wait">{{item.waitText}}</text>
           <view class="nb-btn ghost" hover-class="btn-hover" data-id="{{item.id}}" bindtap="onCancelRequest" aria-role="button">撤回</view>
         </view>
-        <view wx:else class="nb-act"><text class="nb-wait">等待主管审批</text></view>
+        <view wx:else class="nb-act"><text class="nb-wait">{{item.waitText}}</text></view>
       </view>
       <view wx:if="{{requestRejected}}" class="nb-row">
         <view class="nb-main">
