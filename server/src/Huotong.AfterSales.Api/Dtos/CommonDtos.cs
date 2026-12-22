@@ -420,6 +420,14 @@ public class OrderDetail : OrderListItem
     public string? DeviceEdit { get; set; }
     /// <summary>v2.29 有一条修改设备资料的申请正在等审批（这时不能再提新的）</summary>
     public bool HasPendingDeviceEdit { get; set; }
+    /// <summary>v2.30 当前登录人删除这张单的方式："direct" 直接删；"request" 要申请；null 不能删</summary>
+    public string? DeleteMode { get; set; }
+    /// <summary>v2.30 删除时必须写原因（工单已经走下去了）</summary>
+    public bool DeleteNeedsReason { get; set; }
+    /// <summary>v2.30 有一条删除申请正在等审批</summary>
+    public bool HasPendingDelete { get; set; }
+    /// <summary>v2.30 这次操作把工单删掉了：客户端应离开详情页</summary>
+    public bool Deleted { get; set; }
     /// <summary>设备清单，按 seq 正序</summary>
     public List<DeviceDto> Devices { get; set; } = new();
     /// <summary>本单全部转交记录（含已结束的），按 createdAt、id 正序</summary>

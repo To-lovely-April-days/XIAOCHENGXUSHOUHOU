@@ -41,7 +41,7 @@ public class AppDbContext : DbContext
         // 这里要跨过分公司过滤去找，但测试 / 正式的隔离不能跨
         var demo = DemoView;
         var ids = await Orders.IgnoreQueryFilters()
-            .Where(o => (demo == null || o.IsDemo == demo) && o.BranchId != b)
+            .Where(o => o.DeletedAt == null && (demo == null || o.IsDemo == demo) && o.BranchId != b)
             .Where(o => o.AssigneeId == userId || o.PendingTransferToId == userId
                         || o.Assistants.Any(a => a.EngineerId == userId)
                         || o.Exits.Any(x => x.EngineerId == userId)
@@ -77,9 +77,9 @@ public class AppDbContext : DbContext
     }
 
     // 跨过分公司过滤、但不跨测试 / 正式隔离的查询：只用在「算别的分公司工程师手上有多少活」这种只出数字的地方
-    public IQueryable<WorkOrder> OrdersAllBranches => Orders.IgnoreQueryFilters().Where(o => DemoView == null || o.IsDemo == DemoView);
-    public IQueryable<Punch> PunchesAllBranches => Punches.IgnoreQueryFilters().Where(p => DemoView == null || p.Order!.IsDemo == DemoView);
-    public IQueryable<OrderAssistant> AssistantsAllBranches => OrderAssistants.IgnoreQueryFilters().Where(a => DemoView == null || a.Order!.IsDemo == DemoView);
+    public IQueryable<WorkOrder> OrdersAllBranches => Orders.IgnoreQueryFilters().Where(o => o.DeletedAt == null && (DemoView == null || o.IsDemo == DemoView));
+    public IQueryable<Punch> PunchesAllBranches => Punches.IgnoreQueryFilters().Where(p => p.Order!.DeletedAt == null && (DemoView == null || p.Order!.IsDemo == DemoView));
+    public IQueryable<OrderAssistant> AssistantsAllBranches => OrderAssistants.IgnoreQueryFilters().Where(a => a.Order!.DeletedAt == null && (DemoView == null || a.Order!.IsDemo == DemoView));
 
     /// <summary>有分公司的人新建的工单 / 客户自动归到他的分公司（服务层已经写了的不动）</summary>
     private void StampBranch()
@@ -184,33 +184,34 @@ public class AppDbContext : DbContext
         b.Entity<Employee>().HasQueryFilter(x => DemoView == null || x.IsDemo == DemoView);
         // v2.28 测试分公司只有测试账号看得到（没登录的注册页另外在 BranchService.Options 里挡）
         b.Entity<Branch>().HasQueryFilter(x => DemoView == null || x.IsDemo == DemoView);
-        b.Entity<WorkOrder>().HasQueryFilter(x => (DemoView == null || x.IsDemo == DemoView)
+        // v2.30 已删除的工单（DeletedAt 有值）连同它的打卡、记录等一律看不到
+        b.Entity<WorkOrder>().HasQueryFilter(x => x.DeletedAt == null && (DemoView == null || x.IsDemo == DemoView)
             && (BranchScope == null || x.BranchId == BranchScope || ExtraOrderIds.Contains(x.Id)));
         b.Entity<Customer>().HasQueryFilter(x => (DemoView == null || x.IsDemo == DemoView)
             && (BranchScope == null || x.BranchId == BranchScope));
         b.Entity<Registration>().HasQueryFilter(x => DemoView != true
             && (BranchScope == null || x.BranchId == null || x.BranchId == BranchScope));
-        b.Entity<Punch>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+        b.Entity<Punch>().HasQueryFilter(x => x.Order!.DeletedAt == null && (DemoView == null || x.Order!.IsDemo == DemoView)
             && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
-        b.Entity<StatusLog>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+        b.Entity<StatusLog>().HasQueryFilter(x => x.Order!.DeletedAt == null && (DemoView == null || x.Order!.IsDemo == DemoView)
             && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
-        b.Entity<OrderAssistant>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+        b.Entity<OrderAssistant>().HasQueryFilter(x => x.Order!.DeletedAt == null && (DemoView == null || x.Order!.IsDemo == DemoView)
             && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
-        b.Entity<WorkLog>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+        b.Entity<WorkLog>().HasQueryFilter(x => x.Order!.DeletedAt == null && (DemoView == null || x.Order!.IsDemo == DemoView)
             && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
-        b.Entity<OrderRequest>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+        b.Entity<OrderRequest>().HasQueryFilter(x => x.Order!.DeletedAt == null && (DemoView == null || x.Order!.IsDemo == DemoView)
             && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
-        b.Entity<OrderCharge>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+        b.Entity<OrderCharge>().HasQueryFilter(x => x.Order!.DeletedAt == null && (DemoView == null || x.Order!.IsDemo == DemoView)
             && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
-        b.Entity<PriceSuggestion>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+        b.Entity<PriceSuggestion>().HasQueryFilter(x => x.Order!.DeletedAt == null && (DemoView == null || x.Order!.IsDemo == DemoView)
             && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
-        b.Entity<FactoryRecord>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+        b.Entity<FactoryRecord>().HasQueryFilter(x => x.Order!.DeletedAt == null && (DemoView == null || x.Order!.IsDemo == DemoView)
             && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
-        b.Entity<OrderDevice>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+        b.Entity<OrderDevice>().HasQueryFilter(x => x.Order!.DeletedAt == null && (DemoView == null || x.Order!.IsDemo == DemoView)
             && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
-        b.Entity<OrderTransfer>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+        b.Entity<OrderTransfer>().HasQueryFilter(x => x.Order!.DeletedAt == null && (DemoView == null || x.Order!.IsDemo == DemoView)
             && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
-        b.Entity<OrderExit>().HasQueryFilter(x => (DemoView == null || x.Order!.IsDemo == DemoView)
+        b.Entity<OrderExit>().HasQueryFilter(x => x.Order!.DeletedAt == null && (DemoView == null || x.Order!.IsDemo == DemoView)
             && (BranchScope == null || x.Order!.BranchId == BranchScope || ExtraOrderIds.Contains(x.OrderId)));
 
         b.Entity<Branch>(e =>

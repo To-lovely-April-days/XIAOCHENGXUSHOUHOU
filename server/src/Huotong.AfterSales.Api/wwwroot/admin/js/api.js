@@ -239,6 +239,8 @@ export const orders = {
     post(`/orders/${id}/assign`, Array.isArray(assistantIds) ? { engineerId, assistantIds } : { engineerId }),
   /** 调整协助人（最终全集，[] = 清空） @param {number} id @param {number[]} engineerIds */
   setAssistants: (id, engineerIds) => post(`/orders/${id}/assistants`, { engineerIds: engineerIds || [] }),
+  /** v2.30 删除工单（主管直接删；开始处理过的要写原因） @param {number} id @param {string} [reason] */
+  remove: (id, reason) => post(`/orders/${id}/delete`, { reason: reason || '' }),
   /** 作废 @param {number} id @param {string} [reason] */
   void: (id, reason) => post(`/orders/${id}/void`, { reason: reason || '' }),
   /** 暂停搁置 @param {number} id @param {'WaitCustomer'|'WaitParts'|'WaitThirdParty'|'Other'} reasonType @param {string} [note] 「其他」时必填 */

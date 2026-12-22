@@ -513,6 +513,9 @@ public partial class OrderService
         // v2.0 升级服务方式的申请：工单不在待启动 / 处理中了（暂停、提交完工、闭环、作废）就自动撤销
         if (!Active.Contains(o.Status))
             foreach (var r in pending.Where(r => r.Type == OrderRequestType.Escalate)) Cancel(r, "工单状态已变化");
+        // v2.30 删除申请：闭环后不能再删，自动撤销（作废的单还可以删）
+        if (o.Status == OrderStatus.Closed)
+            foreach (var r in pending.Where(r => r.Type == OrderRequestType.DeleteOrder)) Cancel(r, "工单已闭环");
         // v2.29 修改设备资料的申请：闭环 / 作废后不能再改，自动撤销
         if (o.Status is OrderStatus.Closed or OrderStatus.Voided)
             foreach (var r in pending.Where(r => r.Type == OrderRequestType.EditDevice)) Cancel(r, "工单状态已变化");

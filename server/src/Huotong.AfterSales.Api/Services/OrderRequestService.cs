@@ -309,6 +309,7 @@ public partial class OrderService
 
         if (req.Type == OrderRequestType.Escalate) return await ApproveEscalate(o, req, me, now, tx, user);
         if (req.Type == OrderRequestType.EditDevice) return await ApproveDeviceEdit(o, req, me, now, tx, user);
+        if (req.Type == OrderRequestType.DeleteOrder) return await ApproveDelete(o, req, me, now, tx, user);
 
         // AddAssistant
         if (!Doing.Contains(o.Status))
@@ -350,6 +351,7 @@ public partial class OrderService
         OrderRequestType.Hold => "暂停申请",
         OrderRequestType.Escalate => "升级服务方式申请",
         OrderRequestType.EditDevice => "设备资料修改申请",
+        OrderRequestType.DeleteOrder => "删除工单申请",
         _ => "协助人申请"
     };
 
@@ -379,6 +381,8 @@ public partial class OrderService
             AddLog(o, me, $"{me.Name} 驳回升级为{EscalateRules.TargetName(req.TargetServiceType)}的申请{suffix}", o.Status, now, LogKind.Info);
         else if (req.Type == OrderRequestType.EditDevice)
             AddLog(o, me, $"{me.Name} 驳回修改设备资料的申请{suffix}", o.Status, now, LogKind.Info);
+        else if (req.Type == OrderRequestType.DeleteOrder)
+            AddLog(o, me, $"{me.Name} 驳回删除工单的申请{suffix}", o.Status, now, LogKind.Info);
         else
             AddLog(o, me, $"{me.Name} 驳回添加协助人 {req.TargetEngineer?.Name}{suffix}", o.Status, now, LogKind.Assist);
         await _db.SaveChangesAsync();
@@ -387,7 +391,7 @@ public partial class OrderService
                 $"**{o.CustomerName}**（{o.OrderNo}）的{RequestName(req.Type)}被驳回" + (reply == null ? "" : $"：{reply}"),
                 new[] { req.Requester.Phone });
         await Push(o, me, now, req.Type == OrderRequestType.Hold ? "暂停申请被驳回" : req.Type == OrderRequestType.Escalate ? "升级申请被驳回"
-            : req.Type == OrderRequestType.EditDevice ? "设备资料修改被驳回" : "协助申请被驳回",
+            : req.Type == OrderRequestType.EditDevice ? "设备资料修改被驳回" : req.Type == OrderRequestType.DeleteOrder ? "删除申请被驳回" : "协助申请被驳回",
             reply == null ? $"{me.Name}驳回了你的申请" : $"驳回原因：{reply}", req.Requester);
         return await _view.BuildDetail(id, user);
     }
@@ -408,6 +412,8 @@ public partial class OrderService
             AddLog(o, me, $"{me.Name} 撤回升级服务方式的申请", o.Status, now, LogKind.Info);
         else if (req.Type == OrderRequestType.EditDevice)
             AddLog(o, me, $"{me.Name} 撤回修改设备资料的申请", o.Status, now, LogKind.Info);
+        else if (req.Type == OrderRequestType.DeleteOrder)
+            AddLog(o, me, $"{me.Name} 撤回删除工单的申请", o.Status, now, LogKind.Info);
         else
             AddLog(o, me, $"{me.Name} 撤回协助人申请（{req.TargetEngineer?.Name}）", o.Status, now, LogKind.Assist);
         await _db.SaveChangesAsync();

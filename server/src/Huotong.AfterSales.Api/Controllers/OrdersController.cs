@@ -203,6 +203,10 @@ public class OrdersController : ApiControllerBase
     [HttpPost("{id:int}/devices")]
     public async Task<ApiResponse<OrderDetail>> EditDevices(int id, [FromBody] DeviceEditRequest? req) => Ok(await _orders.EditDevices(id, req ?? new(), Me));
 
+    /// <summary>v2.30 删除工单：能直接删的人直接删；开始处理后建单人变成一条申请，等售后主管同意</summary>
+    [HttpPost("{id:int}/delete")]
+    public async Task<ApiResponse<OrderDetail>> Delete(int id, [FromBody] ReasonRequest? req) => Ok(await _orders.DeleteOrder(id, req ?? new(), Me));
+
     [HttpPost("{id:int}/sat")]
     public async Task<ApiResponse<OrderDetail>> SetSat(int id, [FromBody] SatRequest? req) => Ok(await _orders.SetSat(id, req ?? new(), Me));
 

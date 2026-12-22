@@ -495,6 +495,8 @@ export default {
     },
     /** 操作成功：用返回的 OrderDetail 刷新抽屉，并通知父级刷新列表/概况 */
     applied(d, msg) {
+      // v2.30 工单被删掉了：关抽屉、刷新列表
+      if (d && d.deleted) { toast('工单已删除', 'success'); this.$emit('changed'); this.$emit('close'); return; }
       if (d && d.id) this.setDetail(d); else this.load();
       toast(msg, 'success');
       this.$emit('changed');
@@ -543,6 +545,8 @@ export default {
         if (approve) {
           const effect = isHold ? '同意后工单进入「暂停搁置」，暂停原因取申请内容。'
             : r.type === 'Escalate' ? '同意后工单改为新的服务方式并回到「待启动」，原有记录、打卡和工时都保留。已定的价格不会变，请留意是否需要调整。'
+            : r.type === 'EditDevice' ? '同意后设备资料改成申请里的内容。'
+            : r.type === 'DeleteOrder' ? '同意后工单会被删除，所有人都看不到，它的打卡工时和收费也不再计入统计。'
             : `同意后 ${(r.engineer && r.engineer.name) || '该工程师'} 成为本单协助人。`;
           if (!(await confirm('同意' + req.title, line + '\n' + effect, { okText: '同意' }))) return;
           this.busy = 'req' + r.id;
@@ -556,6 +560,24 @@ export default {
           const res = await api.orders.rejectRequest(d.id, r.id, reply);
           this.applied(res, '已驳回' + req.title);
         }
+      } catch (e) {
+        this.failed(e);
+      } finally {
+        this.busy = '';
+      }
+    },
+
+    // ------------------------------------------------ 删除工单（v2.30）
+    async removeOrder() {
+      if (this.busy) return;
+      const d = this.d;
+      const need = !!d.deleteNeedsReason;
+      const reason = await confirm('删除工单', `确定删除 ${d.orderNo}（${d.customerName}）？删除后所有人都看不到这张工单` + (need ? '，它的打卡工时和收费也不再计入统计。' : '。'),
+        { input: true, multiline: true, inputLabel: '删除原因', placeholder: need ? '必填' : '选填', required: need, okText: '删除', danger: true, maxLength: 200 });
+      if (reason === null) return;
+      this.busy = 'remove';
+      try {
+        this.applied(await api.orders.remove(d.id, reason), d.deleteMode === 'request' ? '已提交删除申请' : '工单已删除');
       } catch (e) {
         this.failed(e);
       } finally {
@@ -1119,6 +1141,9 @@ export default {
         </li>
       </ol>
       <div v-if="!logs.length" class="orders-dr-empty">暂无状态记录</div>
+      <div v-if="d.deleteMode === 'direct'" style="margin-top:20px;text-align:center">
+        <button type="button" class="btn-link" style="color:#C81E2B" :disabled="!!busy" @click="removeOrder">删除工单</button>
+      </div>
     </template>
 
     <template v-if="d && buttons.length" #foot>

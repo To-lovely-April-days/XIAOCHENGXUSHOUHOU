@@ -612,6 +612,12 @@
       </block>
     </view>
 
+    <!-- 删除工单（v2.30）：没开始处理的建单人直接删；开始后要申请 -->
+    <view wx:if="{{del.mode}}" class="od-del">
+      <text wx:if="{{del.pending && del.mode === 'request'}}" class="od-del-wait">删除申请审批中</text>
+      <text wx:else class="od-del-btn" bindtap="onDelete" aria-role="button">{{del.mode === 'request' ? '申请删除工单' : '删除工单'}}</text>
+    </view>
+
     <view wx:if="{{buttons.length}}" class="footer-space"></view>
     <view wx:else class="safe-bottom"></view>
   </block>

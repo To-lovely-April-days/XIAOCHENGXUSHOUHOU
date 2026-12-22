@@ -695,3 +695,8 @@ page { --ac: #5B77F0; --acs: #EEF1FE; --ac-text: #3D56C4; }
 .od-dv-btn { margin-top: 28rpx; }
 .nb-lines { margin-top: 8rpx; padding: 12rpx 16rpx; border-radius: 12rpx; background: rgba(255, 255, 255, 0.7); }
 .nb-line { font-size: 24rpx; line-height: 38rpx; color: var(--text-2); word-break: break-all; }
+
+/* ---------- v2.30 删除工单 ---------- */
+.od-del { padding: 40rpx 0 24rpx; text-align: center; }
+.od-del-btn { display: inline-block; padding: 16rpx 40rpx; font-size: 28rpx; color: #C81E2B; }
+.od-del-wait { font-size: 26rpx; color: #8A5A07; }

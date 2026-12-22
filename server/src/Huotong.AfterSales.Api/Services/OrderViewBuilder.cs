@@ -318,6 +318,7 @@ public class OrderViewBuilder
     {
         OrderRequestType.Hold => EnumText.HoldText(r.HoldReasonType, r.Note),
         OrderRequestType.Escalate => $"升级为{EscalateRules.TargetName(r.TargetServiceType)}" + (string.IsNullOrEmpty(r.Note) ? "" : $"：{r.Note}"),
+        OrderRequestType.DeleteOrder => "删除工单" + (string.IsNullOrEmpty(r.Note) ? "" : $"：{r.Note}"),
         OrderRequestType.EditDevice => "修改设备资料" + (string.IsNullOrEmpty(r.Note) ? "" : $"：{r.Note}"),
         _ => $"添加协助人 {r.TargetEngineer?.Name}" + (string.IsNullOrEmpty(r.Note) ? "" : $"：{r.Note}")
     };
@@ -361,6 +362,14 @@ public class OrderViewBuilder
         d.ProductStage = o.SatSigned ? "老产品" : "新产品";
         d.CanEditSat = DeviceRules.SatEditDenied(o, user) == null;
         d.HasPendingDeviceEdit = requests.Any(r => r.Type == OrderRequestType.EditDevice && r.Status == RequestStatus.Pending);
+        d.HasPendingDelete = requests.Any(r => r.Type == OrderRequestType.DeleteOrder && r.Status == RequestStatus.Pending);
+        d.DeleteNeedsReason = await OrderDeleteRules.Progressed(_db, o);
+        d.DeleteMode = OrderDeleteRules.ModeOf(o, user, d.DeleteNeedsReason).Mode switch
+        {
+            OrderDeleteRules.Mode.Direct => "direct",
+            OrderDeleteRules.Mode.Request => "request",
+            _ => null
+        };
         d.DeviceEdit = DeviceRules.EditModeOf(o, user).Mode switch
         {
             DeviceRules.EditMode.Direct => "direct",

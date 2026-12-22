@@ -162,6 +162,11 @@ public class WorkOrder
     /// <summary>执行暂停的主管 id（普通整数列，无外键）</summary>
     public int? HoldById { get; set; }
     public string? VoidReason { get; set; }
+    /// <summary>v2.30 删除时间；不为 null = 已删除，全局过滤后所有页面和统计都看不到（数据还在，误删可以从库里恢复）</summary>
+    public DateTime? DeletedAt { get; set; }
+    /// <summary>执行删除 / 同意删除的人 id（普通整数列，无外键）</summary>
+    public int? DeletedById { get; set; }
+    public string? DeleteReason { get; set; }
 
     // 完工信息
     public string? FaultCause { get; set; }

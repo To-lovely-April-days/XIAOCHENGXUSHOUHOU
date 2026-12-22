@@ -541,7 +541,7 @@ function buildRequests(d, isEngineerView) {
   const list = all.filter((r) => r.status === 'Pending').map((r) => ({
     id: r.id,
     type: r.type,
-    icon: r.type === 'Hold' ? 'pause' : r.type === 'Escalate' ? 'upgrade' : r.type === 'EditDevice' ? 'edit' : 'team',
+    icon: r.type === 'Hold' ? 'pause' : r.type === 'Escalate' ? 'upgrade' : r.type === 'EditDevice' ? 'edit' : r.type === 'DeleteOrder' ? 'warning' : 'team',
     lines: r.type === 'EditDevice' ? (r.changes || []) : [], // v2.29 修改设备资料：一条条「原来 → 改成」
     title: enums.label(enums.REQUEST_TYPE, r.type),
     text: ((r.requester && r.requester.name) || '') + '：' + (r.text || ''),
@@ -551,9 +551,9 @@ function buildRequests(d, isEngineerView) {
   }));
   let rejected = '';
   const last0 = all[all.length - 1];
-  // v2.29 修改设备资料的申请谁都可能提（销售也行）：被驳回时提的人自己要看得到
+  // v2.29 修改设备资料、v2.30 删除工单的申请销售也会提：被驳回时提的人自己要看得到
   const me = auth.getUser() || {};
-  const myDeviceEdit = !!last0 && last0.type === 'EditDevice' && !!last0.requester && last0.requester.id === me.id
+  const myDeviceEdit = !!last0 && (last0.type === 'EditDevice' || last0.type === 'DeleteOrder') && !!last0.requester && last0.requester.id === me.id
     && ['Closed', 'Voided'].indexOf(d.status) < 0;
   if (myDeviceEdit || (isEngineerView && all.length && ['Accepted', 'InProgress', 'OnHold'].indexOf(d.status) >= 0)) {
     const last = all[all.length - 1];
@@ -959,6 +959,8 @@ Page(subscribe.bindTaps({
     satSheet: emptySatSheet(),
     // v2.29 修改设备资料：mode = 'direct' 直接改 / 'request' 要申请 / '' 不能改；pending = 已有一条申请在等审批
     deviceEdit: { mode: '', pending: false },
+    // v2.30 删除工单：mode = 'direct' 直接删 / 'request' 要申请 / '' 不能删
+    del: { mode: '', reason: false, pending: false },
     deviceSheet: { show: false, mode: '', projectNo: '', noOpt: false, devices: [], note: '' },
     holdBar: null,
     participants: [],
@@ -1070,6 +1072,8 @@ Page(subscribe.bindTaps({
       if (first) this.setData({ loading: false, error: msg });
       // 停在详情页期间失去了查看权（接手人：对方撤回了转交 / 主管改派了；大厅工单被别人认领）→ 带离页面
       else if (err && err.code === 40300) this.leavePage(afterActionError === true ? '' : '无权查看该工单', afterActionError === true ? 1500 : 700);
+      // v2.30 停在详情页期间工单被删了
+      else if (err && err.code === 40400) this.leavePage('工单已被删除', 900);
       else wx.showToast({ title: msg, icon: 'none' });
       return Promise.reject(err);
     });
@@ -1117,6 +1121,7 @@ Page(subscribe.bindTaps({
       chargeCard: buildCharge(d, isEngineerView),
       deviceCard: buildDeviceCard(d),
       deviceEdit: { mode: d.deviceEdit || '', pending: !!d.hasPendingDeviceEdit },
+      del: { mode: d.deleteMode || '', reason: !!d.deleteNeedsReason, pending: !!d.hasPendingDelete },
       holdBar: buildHoldBar(d),
       canAssistants: actions.indexOf('assistants') >= 0,
       canRequestAssistant: actions.indexOf('requestAssistant') >= 0,
@@ -1635,7 +1640,9 @@ Page(subscribe.bindTaps({
     this.setData({ busy: true });
     return promise.then((d) => {
       this.setData({ busy: false });
-      this.applyDetail(d);
+      // v2.30 这次操作把工单删掉了：不再刷新本页，提示后离开
+      if (d && d.deleted) this.leavePage('', 1000);
+      else this.applyDetail(d);
       wx.showToast({ title: okText, icon: 'success' });
       return d;
     }).catch((err) => {
@@ -1810,6 +1817,31 @@ Page(subscribe.bindTaps({
     });
   },
 
+  /* ---------------- 删除工单（v2.30；入口按 deleteMode） ---------------- */
+  onDelete() {
+    const e = this.data.del;
+    if (this.data.busy || !e.mode || (e.pending && e.mode === 'request')) return;
+    const request = e.mode === 'request';
+    const send = (reason) => {
+      if (reason.length > 200) {
+        wx.showToast({ title: '原因不能超过 200 个字', icon: 'none' });
+        return;
+      }
+      this.run(api.orders.deleteOrder(this.orderId, reason, { loading: '提交中' }), request ? '已提交申请' : '已删除', true);
+    };
+    if (e.reason) {
+      this.askReason(request ? '申请删除工单' : '删除工单', request ? '删除原因（必填），主管同意后删除' : '删除原因（必填）', request ? '提交' : '删除').then(send);
+      return;
+    }
+    wx.showModal({
+      title: '删除工单',
+      content: '删除后所有人都看不到这张工单，自己不能恢复。确定删除？',
+      confirmText: '删除',
+      confirmColor: enums.COLORS.red,
+      success: (res) => { if (res.confirm) send(''); }
+    });
+  },
+
   /* ---------------- 修改设备资料（v2.29；入口按 deviceEdit） ---------------- */
   openDeviceSheet() {
     const d = this.detail;
@@ -1927,8 +1959,9 @@ Page(subscribe.bindTaps({
     this.confirm('同意' + r.title, r.text + (r.type === 'Hold' ? '\n同意后工单进入「暂停搁置」。'
       : r.type === 'Escalate' ? '\n同意后工单改为新的服务方式并回到「待启动」，原有记录和工时保留。'
         : r.type === 'EditDevice' ? '\n' + (r.lines || []).join('\n') + '\n同意后设备资料改成申请里的内容。'
-          : '\n同意后对方成为本单协助人。'), '同意').then(() => {
-      this.run(api.orders.approveRequest(this.orderId, r.id, { loading: '提交中' }), '已同意');
+          : r.type === 'DeleteOrder' ? '\n同意后工单会被删除，所有人都看不到，它的打卡工时和收费也不再计入统计。'
+            : '\n同意后对方成为本单协助人。'), r.type === 'DeleteOrder' ? '同意删除' : '同意').then(() => {
+      this.run(api.orders.approveRequest(this.orderId, r.id, { loading: '提交中' }), r.type === 'DeleteOrder' ? '已删除' : '已同意');
     });
   },
 
@@ -1938,7 +1971,7 @@ Page(subscribe.bindTaps({
     wx.showModal({
       title: '驳回' + r.title,
       editable: true,
-      placeholderText: r.type === 'EditDevice' ? '驳回原因（选填），如：合同上就是这个型号' : '回复（选填），如：备件明天到，先别停',
+      placeholderText: r.type === 'EditDevice' ? '驳回原因（选填），如：合同上就是这个型号' : r.type === 'DeleteOrder' ? '驳回原因（选填）' : '回复（选填），如：备件明天到，先别停',
       confirmText: '驳回',
       confirmColor: enums.COLORS.red,
       success: (res) => {

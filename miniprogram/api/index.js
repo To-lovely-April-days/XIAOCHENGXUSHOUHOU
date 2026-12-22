@@ -330,6 +330,15 @@ const orders = {
     return post('/api/orders/' + id + '/assistant-requests', { engineerId: engineerId, note: note || null }, opts);
   },
   /**
+   * POST /api/orders/{id}/delete 删除工单（v2.30）
+   * 详情里 deleteMode = 'direct' 直接删（返回的 deleted = true）；'request' 变成一条申请，等售后主管同意
+   * @param {string} [reason] 详情 deleteNeedsReason = true 时必填
+   * @returns {Promise<OrderDetail>}
+   */
+  deleteOrder(id, reason, opts) {
+    return post('/api/orders/' + id + '/delete', { reason: reason || '' }, opts);
+  },
+  /**
    * POST /api/orders/{id}/void 作废（Supervisor，Pending/Accepted）
    * @param {number} id
    * @param {string} reason
