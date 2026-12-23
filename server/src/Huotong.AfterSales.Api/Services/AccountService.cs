@@ -136,7 +136,7 @@ public class AccountService
     }
 
     /// <summary>v1.8 有新的注册申请：提醒开了「注册审批权限」的人（只有管理员权限、没单独开的人不提醒）</summary>
-    private async Task NotifyApprovers(Registration reg)
+    private async Task NotifyApprovers(Registration reg, int waited = 0)
     {
         try
         {
@@ -147,13 +147,19 @@ public class AccountService
             if (to.Count == 0) return;
             await _subscribe.NotifyRegistrationAsync(to, new SubscribeSlots(
                 Title: "新的注册申请", OrderNo: reg.Phone, Customer: reg.Name,
-                Content: $"{reg.Name} 申请注册账号，请审批", Time: reg.SubmittedAt, Operator: reg.Name, Status: "待审批", Device: ""));
+                Content: waited > 0 ? $"已等 {waited} 天：{reg.Name} 申请注册账号" : $"{reg.Name} 申请注册账号，请审批", Time: reg.SubmittedAt, Operator: reg.Name, Status: "待审批", Device: ""));
         }
         catch (Exception ex)
         {
             _log.LogWarning("注册申请提醒发送失败（不影响注册）：{Message}", ex.Message);
         }
     }
+
+    /// <summary>v2.31 注册申请满 3 天没审批，再提醒一次审批人（之后每 3 天一次）</summary>
+    public async Task<int> RemindPending() =>
+        await ReviewReminders.Run(_db, "register",
+            (await _db.Registrations.AsNoTracking().Where(r => r.Status == RegistrationStatus.Pending).OrderBy(r => r.Id).ToListAsync())
+            .Select(r => new ReviewReminders.Item($"reg:{r.Id}", r.SubmittedAt, days => NotifyApprovers(r, days))).ToList(), _clock.Now);
 
     /// <summary>v1.8 申请人提交注册时要申请订阅的「审批结果」模板（公开，登录前就要用）</summary>
     public IReadOnlyList<string> ResultTemplateIds => _subscribe.ResultTemplateIds;

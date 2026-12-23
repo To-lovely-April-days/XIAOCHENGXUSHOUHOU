@@ -173,6 +173,7 @@ public class AppDbContext : DbContext
     public DbSet<WorkLog> WorkLogs => Set<WorkLog>();
     public DbSet<OrderCharge> OrderCharges => Set<OrderCharge>();
     public DbSet<InboxItem> Inbox => Set<InboxItem>();
+    public DbSet<ReviewReminder> ReviewReminders => Set<ReviewReminder>();
     public DbSet<Customer> Customers => Set<Customer>();
 
     protected override void OnModelCreating(ModelBuilder b)
@@ -418,6 +419,13 @@ public class AppDbContext : DbContext
             e.HasIndex(x => new { x.OrderId, x.Node }).IsUnique();
             e.HasOne(x => x.Order).WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.Operator).WithMany().HasForeignKey(x => x.OperatorId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<ReviewReminder>(e =>
+        {
+            e.Property(x => x.Scope).HasMaxLength(20);
+            e.Property(x => x.Key).HasMaxLength(60);
+            e.HasIndex(x => new { x.Scope, x.Key }).IsUnique();
         });
 
         // ---------- v1.3 ----------

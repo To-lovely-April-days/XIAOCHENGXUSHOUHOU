@@ -79,6 +79,7 @@ builder.Services.AddScoped<PasswordService>();
 builder.Services.AddSingleton<LoginThrottle>();
 builder.Services.AddSingleton<RegisterThrottle>();
 builder.Services.AddScoped<AccountService>();
+builder.Services.AddHostedService<ReviewReminderWorker>(); // v2.31 3 天没处理再提醒
 builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<StatsService>();
 builder.Services.AddScoped<BranchService>();

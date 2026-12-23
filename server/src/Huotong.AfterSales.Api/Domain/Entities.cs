@@ -426,6 +426,19 @@ public class OrderExit
     public DateTime ExitedAt { get; set; }
 }
 
+/// <summary>v2.31 「3 天没处理再提醒」的记账：一件停在某一环节的事一行</summary>
+public class ReviewReminder
+{
+    public int Id { get; set; }
+    public string Scope { get; set; } = "";
+    public string Key { get; set; } = "";
+    /// <summary>什么时候停到这一环节的</summary>
+    public DateTime Since { get; set; }
+    /// <summary>最近一次再提醒的时间；null = 还没提醒过</summary>
+    public DateTime? LastAt { get; set; }
+    public int Count { get; set; }
+}
+
 /// <summary>
 /// v2.6 站内提醒：小程序首页铃铛点进去看到的那一条条。
 /// 每次工单动作要发微信提醒时，同样的内容给每位收件人存一条（不管他有没有开微信提醒）；规则同微信提醒：不含价格、受限附件名。
