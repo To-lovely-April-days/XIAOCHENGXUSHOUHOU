@@ -48,6 +48,9 @@ function homeSales(d, s) {
       }).join('') + '</div>';
     }
   }
+  if (d.delTodos && d.delTodos.length) {
+    html += '<div class="hs-charge" data-t="del-bar">' + ico('warning', '#9A5B00', 16) + '<div class="flex1"><span class="hs-charge-b">' + d.delTodos.length + ' 条删除申请</span>等你审批</div>' + ico('right', '#9A5B00', 16) + '</div>';
+  }
   html += '<div class="hs-tabs-s mp-sx"><div class="hs-tabs">' + d.filters.map(function (f) {
     return '<div class="hs-tab ' + (filter === f[0] ? 'is-on' : '') + '" data-t="hf-' + f[0] + '">' + f[1] + '<span class="hs-tab-n">' + f[2] + '</span></div>';
   }).join('') + '</div></div></div></div>';
@@ -175,9 +178,9 @@ function odInfo(o) {
   return '<div class="od-card" data-t="info-card"><div class="od-h3">故障情况</div><div class="od-quote">“' + i.symptom + '”</div>' +
     i.rows.map(function (r) { return kv(r[0], r[1]); }).join('') +
     kv('客户联系人', i.contact + ' · <span class="num-font">' + i.phone + '</span>') + (o.addr ? kv('客户地址', o.addr) : '') + '</div>' +
-    '<div class="od-card mt-card"><div class="row-between od-h3"><span>设备资料</span></div>' + kv('项目编号', i.projectNo, true) +
+    '<div class="od-card mt-card"><div class="row-between od-h3"><span>设备资料</span>' + OD.devLinks(o.edit) + '</div>' + kv('项目编号', i.projectNo, true) +
     '<div class="od-dev-title">设备 1</div>' + i.dev.map(function (r, j) {
-      return '<div class="od-kv od-dev-kv ' + (j === i.dev.length - 1 ? 'last' : '') + '"><span class="od-kv-label">' + r[0] + '</span><span class="od-kv-value">' + r[1] + '</span></div>';
+      return '<div class="od-kv od-dev-kv ' + (j === i.dev.length - 1 ? 'last" data-t="dev-last' : '') + '"><span class="od-kv-label">' + r[0] + '</span><span class="od-kv-value">' + r[1] + '</span></div>';
     }).join('') + kv('是否已完成 SAT', i.sat) + kv(i.satLabel, i.satDate || '未填写', false, i.satDate ? 'num-font' : 'muted') + '</div>' +
     (i.people.length ? '<div class="od-card mt-card"><div class="row-between od-h3"><span>处理人员</span></div>' + i.people.map(function (p, j) {
       return '<div class="od-person ' + (j === 0 ? 'first' : '') + '">' + avatar({ name: p[0] }, 32) + '<div class="flex1 row od-person-main"><span class="od-person-name ellipsis">' + p[0] + '</span>' +
@@ -218,7 +221,7 @@ function odPage(o, s) {
     '</div>' +
     (o.suggest ? '<div class="od-suggest plain" data-t="suggest"><span class="flex1 od-suggest-text">' + o.suggest[0] + '</span>' + (o.suggest[1] ? '<span class="tag tag-sm tag-amber od-suggest-tag">' + o.suggest[1] + '</span>' : '') + '</div>' : '') +
     '</div>' +
-    (c ? odCharge(c) : '') +
+    OD.notices(o.notices) + (c ? odCharge(c) : '') +
     '<div class="od-tabs">' + [['progress', '进度'], ['info', '信息'], ['files', '附件资料']].map(function (t) {
       return '<div class="od-tab ' + (tab === t[0] ? 'on' : '') + '" data-t="dt-' + t[0] + '">' + t[1] + '</div>';
     }).join('') + '</div><div class="od-main">';
@@ -232,7 +235,8 @@ function odPage(o, s) {
   } else if (tab === 'info') {
     html += odInfo(o);
   }
-  html += '</div><div class="safe-bottom"></div></div>';
+  html += '</div>' + OD.del(o.del) + '<div class="safe-bottom"></div></div>';
+  if (s.sheet === 'dev') html += OD.devSheet(s, o.edit, o.dv);
 
   /* 价格建议（销售） */
   if (s.sheet === 'price') {
@@ -264,6 +268,9 @@ function odPage(o, s) {
       '<div class="od-charge-two"><div class="od-charge-back" data-t="sheet-back">退回销售</div><div class="od-charge-go " data-t="sheet-ok">同意，转售后主管</div></div></div>';
   }
   html += '</div>';
+  if (s.modal === 'del') html += OD.delModal();
+  if (s.modal === 'ask') html += OD.ask(s, 'reason', o.ask[0], o.ask[1], o.ask[2]);
+  if (s.modal === 'req') html += WX.modal(o.req[0], o.req[1], o.req[2], '取消', '#1D1D1F');
   if (s.modal === 'free') html += WX.modal('不收费', '确认这张单不收费？工程师会收到提醒并继续处理。', '不收费', '取消', '#1D1D1F');
   if (s.toast === 'loading') html += WX.toast('loading', '提交中');
   else if (s.toast) html += s.toast.charAt(0) === '!' ? WX.toast('none', s.toast.slice(1)) : WX.toast('ok', s.toast);
@@ -295,7 +302,7 @@ var NOTE_SHARE = { title: '工单分享给你', body: '周明把这张工单分�
 /* 首页（pages/home + components/home-sales）
  * s.before = 还没建苏州启衡那张单、也还没收到分享的时候；s.note = 顶上的通知卡片（'closed' 收着 / 'open' 展开） */
 GUIDE.screen('sal-home', function (s) {
-  var items = ORDERS.filter(function (o) { return !s.before || (o.id !== 'A' && o.id !== 'C'); });
+  var items = ORDERS.filter(function (o) { return o.id !== s.gone && (!s.before || (o.id !== 'A' && o.id !== 'C')); });
   var n = function (g) { return items.filter(function (o) { return o.group === g; }).length; };
   return homeSales({
     user: ME, sub: '12月8日 周二 · 销售部门', total: items.length,
@@ -439,14 +446,46 @@ var INFO_A = {
   people: [['周明', '1:25', 1]],
   order: [['工单来源', '销售转报'], ['问题类型', '设备故障'], ['维修类型', '现场'], ['紧急程度', '紧急'], ['建单时间', '今天 09:05 · 陈静']]
 };
-function orderA(v) {
+/* 建单时编号最后两位写反了：01 → 10 */
+var DEV_LINE = '设备 1 编号 「HTR500-24031801」 → 「HTR500-24031810」', DEV_WHY = '编号抄错了，以铭牌为准', DEL_WHY = '重复建单，和前一张是同一个问题';
+var INFO_A2 = Object.assign({}, INFO_A, { dev: [['名称', '高压反应釜'], ['编号', 'HTR500-24031810'], ['型号', 'HTR-500']] });
+var DV_A = { dvProject: 'HT-2024-0318', dvName: '高压反应釜', dvModel: 'HTR-500', dvSn: 'HTR500-24031801' };
+/* v = new 待认领 / suggested / priced / dev 修改设备资料 / del 删除；x = 这件事走到哪：fixed 改好了 / wait 等审批 / no 被驳回 */
+function orderA(v, x) {
   var o = { no: 'SH-20261208-003', name: '苏州启衡生物科技有限公司', urgent: true, onsite: true, device: '高压反应釜 HTR-500', addr: ADDR_A, canAdd: true,
     creator: ['销售', '陈静'], price: ['未定价', 'muted-3 unpriced', '提建议'], info: INFO_A };
   if (v === 'new') {
     // 刚提交：还在工单大厅里等人认领
-    return Object.assign(o, { status: 'Pending', logs: LOG_A.slice(0, 1), info: Object.assign({}, INFO_A, { people: [] }) });
+    return Object.assign(o, { status: 'Pending', logs: LOG_A.slice(0, 1).concat(x === 'fixed' ? [{ hm: '09:12', title: '修改设备资料：' + DEV_LINE, meta: '陈静' }] : []),
+      info: Object.assign({}, x === 'fixed' ? INFO_A2 : INFO_A, { people: [] }), edit: 'direct', del: 'direct', dv: DV_A });
   }
   Object.assign(o, { status: 'InProgress', who: '周明 · 12月8日 09:17 认领', firstArrive: '12月8日 10:35', hours: '1:25', onSite: true, logs: LOG_A.slice() });
+  o.edit = 'request'; o.del = 'request'; o.dv = DV_A;
+  o.ask = ['申请删除工单', '删除原因（必填），主管同意后删除', '提交'];
+  if (v === 'dev' && x) {
+    o.logs.push({ hm: '12:05', title: '申请修改设备资料：' + DEV_LINE + '（' + DEV_WHY + '）', meta: '陈静' });
+    if (x === 'wait') {
+      o.edit = 'wait';
+      o.notices = OD.notice({ icon: 'edit', title: '设备资料修改申请', time: '今天 12:05', text: '陈静：修改设备资料：' + DEV_WHY, lines: [DEV_LINE], act: 'wait', wait: '等待主管审批' });
+    } else {
+      o.info = INFO_A2;
+      o.logs.push({ hm: '12:20', title: '同意修改设备资料：' + DEV_LINE, meta: '何立新' });
+    }
+  }
+  if (v === 'del') {
+    // 工程师已经离场：还有人在现场计时的单不能删
+    o.onSite = false; o.hours = '1:35';
+    o.info = Object.assign({}, INFO_A, { people: [['周明', '1:35']] });
+    o.logs.push({ hm: '12:10', title: '离场打卡', meta: '周明 · 当天现场 1:35 · 距客户 90 m · 在范围内 · 查看照片' });
+    if (x) o.logs.push({ hm: '12:30', title: '申请删除工单（' + DEL_WHY + '）', meta: '陈静' });
+    if (x === 'wait') {
+      o.del = 'wait';
+      o.notices = OD.notice({ icon: 'warning', title: '删除工单申请', time: '今天 12:30', text: '陈静：删除工单：' + DEL_WHY, act: 'wait', wait: '等待销售主管审批' });
+    } else if (x === 'no') {
+      o.notices = OD.rejected('删除工单申请已被许文博驳回：客户说还要修，先留着（删除工单：' + DEL_WHY + '）');
+      o.logs.push({ hm: '12:50', title: '驳回删除工单申请（客户说还要修，先留着）', meta: '许文博' });
+    }
+  }
   if (v === 'suggested' || v === 'priced') {
     o.suggest = ['我方建议 ¥2,800 · 老客户，建议优惠', v === 'suggested' ? '待主管确认' : ''];
     o.logs.push({ hm: '12:02', title: '建议价格 ¥2,800（老客户，建议优惠）', meta: '陈静' });
@@ -456,6 +495,12 @@ function orderA(v) {
     o.logs.push({ hm: '13:40', title: '定价 ¥2,800', meta: '何立新' });
   }
   return o;
+}
+/* 还没人认领的单：可以直接删 */
+function orderB() {
+  return { no: 'SH-20261207-004', name: '南京衡远检测中心', onsite: true, device: '平行反应器 HTP-6', addr: '江苏省南京市江北新区星火路 20 号', canAdd: true, status: 'Pending',
+    creator: ['销售', '陈静'], price: ['未定价', 'muted-3 unpriced', '提建议'], edit: 'direct', del: 'direct',
+    logs: [{ day: '12月7日 周一', hm: '16:40', title: '建单', meta: '陈静 · 销售转报', st: 'Pending' }] };
 }
 function orderC() {
   return { no: 'SH-20261208-005', name: '无锡康瑞医药科技有限公司', onsite: false, device: '控制柜 HTC-200', status: 'Accepted', who: '周明 · 12月8日 11:52 认领',
@@ -470,7 +515,7 @@ function orderC() {
 var REASON_F = '设备已过保，需更换加热管和温控模块';
 function orderF(v) {
   var o = { no: 'SH-20261207-001', name: '上海辰曜新能源材料有限公司', onsite: true, device: '高压反应釜 HTR-2000', addr: '上海市闵行区紫星路 588 号', canAdd: true,
-    status: 'Accepted', who: '吴海涛 · 12月7日 09:30 认领', creator: ['销售', '陈静'], price: ['未定价', 'muted-3 unpriced', '提建议'],
+    status: 'Accepted', who: '吴海涛 · 12月7日 09:30 认领', creator: ['销售', '陈静'], price: ['未定价', 'muted-3 unpriced', '提建议'], del: 'request',
     logs: [
       { day: '12月7日 周一', hm: '08:50', title: '建单', meta: '陈静 · 销售转报', st: 'Pending' },
       { hm: '09:30', title: '认领', meta: '吴海涛', st: 'Accepted' },
@@ -508,7 +553,7 @@ function orderF(v) {
 /* 工单详情（pages/order-detail）。s.o = 哪张单：A-new / A / A-suggested / A-priced / C / F-quote / F-review / F-confirm / F-done */
 GUIDE.screen('sal-detail', function (s) {
   var k = (s.o || 'A').split('-');
-  return odPage(k[0] === 'C' ? orderC() : k[0] === 'F' ? orderF(k[1]) : orderA(k[1]), s);
+  return odPage(k[0] === 'C' ? orderC() : k[0] === 'F' ? orderF(k[1]) : k[0] === 'B' ? orderB() : orderA(k[1], k[2]), s);
 });
 
 /* 我的（pages/me） */

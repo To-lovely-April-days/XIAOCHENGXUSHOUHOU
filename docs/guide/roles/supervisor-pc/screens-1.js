@@ -63,6 +63,15 @@ function pcDialog(title, message, okText, danger) {
     '<div class="modal-foot"><button type="button" class="btn btn-secondary" data-t="dlg-cancel">取消</button>' +
     '<button type="button" class="btn ' + (danger ? 'btn-danger' : 'btn-primary') + '" data-t="dlg-ok">' + okText + '</button></div></div></div>';
 }
+/** confirm({ input: true, multiline: true })：带原因输入框的确认弹窗 */
+function pcAsk(s, key, title, message, label, ph, okText, danger) {
+  return '<div class="modal-mask"><div class="modal" role="alertdialog" aria-label="' + title + '" style="width: 420px">' +
+    '<div class="modal-head"><span class="modal-title">' + title + '</span></div>' +
+    '<div class="modal-body"><p class="dialog-msg">' + message + '</p><label class="field"><span class="field-label">' + label + '</span>' +
+    '<textarea class="textarea' + (s.focus === key ? ' is-focus' : '') + '" rows="3" data-t="' + key + '" placeholder="' + ph + '">' + h(s[key] || '') + '</textarea></label></div>' +
+    '<div class="modal-foot"><button type="button" class="btn btn-secondary" data-t="dlg-cancel">取消</button>' +
+    '<button type="button" class="btn ' + (danger ? 'btn-danger' : 'btn-primary') + '" data-t="dlg-ok">' + okText + '</button></div></div></div>';
+}
 /** 输入框：data-t=key，显示 s[key]；正在输入时带上和 :focus 一样的描边 */
 function pcInput(s, key, attrs, cls) {
   return '<input class="' + (cls || 'input') + (s.focus === key ? ' is-focus' : '') + '" data-t="' + key + '" value="' + h(s[key] || '') + '" ' + (attrs || '') + '>';
@@ -202,7 +211,7 @@ function pcShell(s, active, crumbs, topRight, page, after, over) {
   var regs = 2 - (s.reg1 ? 1 : 0) - (s.reg2 ? 1 : 0);
   var nav = [['/orders', '工单', 'orders', 5], ['/punches', '打卡记录', 'camera', 0], ['/hours', '工时统计', 'clock', 0], ['/files', '文件', 'folder', 0], ['/accounts', '账号管理', 'users', regs],
     ['/branches', '分公司', 'building', 0]];
-  var quick = [['缺卡待补录', '#C81E2B', s.fixed ? 0 : 1], ['打卡距离异常', '#D18A00', 1], ['待验收', '#18181B', 2], ['待审批申请', '#D18A00', 1], ['未定价', '#C81E2B', 3]];
+  var quick = [['缺卡待补录', '#C81E2B', s.fixed ? 0 : 1], ['打卡距离异常', '#D18A00', 1], ['待验收', '#18181B', 2], ['待审批申请', '#D18A00', pcReqCount(s)], ['未定价', '#C81E2B', s.gone === 1 ? 2 : 3]];
   return '<div class="pc"><div class="app"><aside class="sidebar">' +
     '<div class="brand"><img class="brand-mark" src="' + PC_LOGO.mark + '" alt="HTLAB"><div class="brand-text"><div class="brand-name">霍桐售后</div><div class="brand-sub">主管后台</div></div></div>' +
     '<nav class="nav" aria-label="后台菜单">' + nav.map(function (n) {
@@ -247,7 +256,14 @@ GUIDE.screen('pc-login', function (s) {
 }, { device: 'laptop', where: '电脑后台' });
 
 /* ---------------------------------------------------------------- 工单（views/orders.js + orders-drawer.js + orders-export.js） */
-/** 抽屉里那张工单的详情（OrderDetail）。只做了演示要点开的两张：1 = 刚被认领的紧急单，8 = 有缺卡的单 */
+/** 待审批的申请还剩几条（左边栏和台账上面那排用同一个数） */
+function pcReqCount(s) { return (s.ok6 ? 0 : 1) + (s.reqs && !s.no9 && s.gone !== 9 ? 1 : 0); }
+/* 两条待审批的申请：6 = 周明申请修改设备资料，9 = 贺彬申请删除自己建的单 */
+var PC_REQ = {
+  6: { title: '设备资料修改申请', who: '周明', text: '修改设备资料：现场铭牌上的编号和工单不一致（设备 1 编号 「HTP12-2605-031」 → 「HTP12-2605-013」）', time: '12月8日 09:20', effect: '同意后设备资料改成申请里的内容。' },
+  9: { title: '删除工单申请', who: '贺彬', text: '删除工单：重复建单，和前一张是同一个问题', time: '12月8日 09:35', effect: '同意后工单会被删除，所有人都看不到，它的打卡工时和收费也不再计入统计。' }
+};
+/** 抽屉里那张工单的详情（OrderDetail）。只做了演示要点开的几张：1 = 刚被认领的紧急单，6 / 9 = 有申请待审批，8 = 有缺卡的单 */
 function pcOrderDetail(id, s) {
   if (id === 1) {
     return {
@@ -259,6 +275,27 @@ function pcOrderDetail(id, s) {
       files: [{ badge: '图', name: '面板报错照片.jpg', tag: '建单照片', meta: '1.8 MB · 陆佳 · 12-8 09:26' }],
       punches: [], emptyPunch: '尚未打卡',
       logs: [['陆佳 建单 · 紧急', '12月8日 09:26'], ['周明 认领 → 待启动', '12月8日 09:41']],
+      buttons: [['作废', 'btn-secondary'], ['标为暂停搁置', 'btn-secondary'], ['改派', 'btn-primary']]
+    };
+  }
+  if (id === 6) {
+    return {
+      no: 'SH-20261207-001', st: 'InProgress', step: 3, c: '昆山瑞格精密机械有限公司', sub: '平行反应器 HTP-12 · 现场',
+      price: '¥2,600', priceCls: '', priceLink: '改价', hours: '8:48', hoursAll: 1, who: '周明', creator: '陆佳',
+      symptom: '6 号位加热不升温', projectNo: 'HT-P2602', satDate: '2026-06-20', req: s.ok6 ? null : PC_REQ[6],
+      devices: [['平行反应器', s.ok6 ? 'HTP12-2605-013' : 'HTP12-2605-031', 'HTP-12']], alerts: [], people: [{ name: '周明', hours: '8:48' }, { name: '贺彬', hours: '0:00', assist: 1 }], plus: 1, files: [],
+      punches: [{ time: '12月7日 09:00', kind: '到场', who: '周明', note: '距客户 74 m', dur: '' }, { time: '12月7日 17:48', kind: '离场', who: '周明', note: '距客户 81 m', dur: '8:48' }],
+      logs: [['陆佳 建单', '12月7日 08:30'], ['周明 认领 → 待启动', '12月7日 08:42'], ['周明 申请修改设备资料（现场铭牌上的编号和工单不一致）', '12月8日 09:20']],
+      buttons: [['标为暂停搁置', 'btn-secondary'], ['改派', 'btn-primary']]
+    };
+  }
+  if (id === 9) {
+    return {
+      no: 'SH-20261203-002', st: 'Accepted', step: 2, c: '扬州景泰新能源有限公司', sub: '控制柜 HTC-200 · 远程',
+      price: '保内免费', priceCls: 'text-success', priceLink: '改价', hours: '—', who: '贺彬', creator: '贺彬', creatorLabel: '建单人',
+      symptom: '触摸屏偶尔黑屏，重启后恢复', projectNo: 'HT-P2350', satDate: '2025-11-05', req: s.no9 ? null : PC_REQ[9],
+      devices: [['控制柜', 'HTC200-2510-006', 'HTC-200']], alerts: [], people: [{ name: '贺彬', hours: '—' }], files: [], punches: [], emptyPunch: '远程工单无需打卡',
+      logs: [['贺彬 建单', '12月3日 14:10'], ['贺彬 认领 → 待启动', '12月3日 14:12'], ['贺彬 申请删除工单（重复建单，和前一张是同一个问题）', '12月8日 09:35']],
       buttons: [['作废', 'btn-secondary'], ['标为暂停搁置', 'btn-secondary'], ['改派', 'btn-primary']]
     };
   }
@@ -298,15 +335,18 @@ function pcOrderDrawer(id, s) {
     }).join('') + '</div>' +
     '<dl class="kv">' +
     '<div><dt>服务价格</dt><dd><span' + (d.priceCls ? ' class="' + d.priceCls + '"' : '') + '>' + d.price + '</span><button type="button" class="btn-link orders-dr-link">' + d.priceLink + '</button></dd></div>' +
-    '<div><dt>累计现场工时</dt><dd>' + d.hours + '</dd></div>' +
-    '<div><dt>负责人</dt><dd>' + d.who + '</dd></div>' +
-    '<div><dt>销售</dt><dd>' + d.creator + '</dd></div>' +
+    '<div><dt>累计现场工时' + (d.hoursAll ? '（合计）' : '') + '</dt><dd>' + d.hours + '</dd></div>' +
+    '<div><dt>负责人</dt><dd>' + d.who + (d.plus ? '<span class="orders-dr-plus" title="协助人：贺彬">+' + d.plus + ' 协助</span>' : '') + '</dd></div>' +
+    '<div><dt>' + (d.creatorLabel || '销售') + '</dt><dd>' + d.creator + '</dd></div>' +
     '<div class="span-2"><dt>故障现象</dt><dd class="orders-dr-text">' + d.symptom + '</dd></div></dl>' +
     '<h3 class="section-title orders-dr-sec">设备资料</h3>' +
     '<dl class="kv dev-kv"><div><dt>项目编号</dt><dd>' + d.projectNo + '</dd></div><div><dt>是否已完成 SAT</dt><dd>已完成</dd></div><div><dt>SAT 完成时间</dt><dd>' + d.satDate + '</dd></div></dl>' +
     '<table class="dev-list"><thead><tr><th class="dev-col-no">#</th><th>设备名称</th><th>设备编号</th><th>设备型号</th></tr></thead><tbody>' + d.devices.map(function (v, i) {
       return '<tr><td class="dev-col-no num">' + (i + 1) + '</td><td>' + v[0] + '</td><td class="mono">' + v[1] + '</td><td>' + v[2] + '</td></tr>';
     }).join('') + '</tbody></table>' +
+    (d.req ? '<div class="alert alert-warn orders-dr-req" role="note" data-t="req"><div class="orders-dr-req-head"><span class="orders-dr-req-title">' + d.req.title + '</span>' + pcTag('warn', '待审批') +
+      '<span class="orders-dr-req-time num">' + d.req.time + '</span></div><div class="orders-dr-req-text">' + d.req.who + '：' + d.req.text + '</div>' +
+      '<div class="alert-actions"><button type="button" class="btn btn-primary" data-t="req-yes">同意</button><button type="button" class="btn btn-secondary" data-t="req-no">驳回</button></div></div>' : '') +
     d.alerts.map(function (text) {
       return '<div class="alert alert-danger" role="note" data-t="alert-missing"><div class="alert-row">' + pcIcon('alert', 15, 2) + '<span>' + text + '</span></div>' +
         (!s.supp ? '<button type="button" class="btn btn-primary orders-dr-supp-btn" data-t="supp-btn">补录离场时间</button>'
@@ -317,7 +357,7 @@ function pcOrderDrawer(id, s) {
     }).join('') +
     '<h3 class="section-title orders-dr-sec">处理人员<button type="button" class="btn-link orders-dr-link">调整协助人</button></h3>' +
     d.people.map(function (p) {
-      return '<div class="orders-dr-person">' + pcAvatar(p.name, 24) + '<span class="orders-dr-person-name ellipsis">' + p.name + '</span>' + pcTag('dark', '负责人') +
+      return '<div class="orders-dr-person">' + pcAvatar(p.name, 24) + '<span class="orders-dr-person-name ellipsis">' + p.name + '</span>' + pcTag(p.assist ? 'neutral' : 'dark', p.assist ? '协助人' : '负责人') +
         (p.missing ? pcTag('missing', '缺卡') : '') + '<span class="orders-dr-person-hours num" title="此人在本单的累计现场工时">' + p.hours + '</span></div>';
     }).join('') +
     '<h3 class="section-title orders-dr-sec"><span>附件<span class="att-count num">（' + d.files.length + '）</span></span><span class="att-head-links"><button type="button" class="btn-link orders-dr-link">全部文件</button></span></h3>' +
@@ -341,7 +381,7 @@ function pcOrderDrawer(id, s) {
     }).join('')) +
     '<h3 class="section-title">状态记录</h3><ol class="log-list">' + d.logs.map(function (l) {
       return '<li class="log-item"><span class="dot"></span><span class="log-text">' + l[0] + '</span><span class="log-time">' + l[1] + '</span></li>';
-    }).join('') + '</ol>';
+    }).join('') + '</ol><div style="margin-top:20px;text-align:center"><button type="button" class="btn-link" style="color:#C81E2B" data-t="dr-del">删除工单</button></div>';
   return '<aside class="drawer" role="dialog" aria-label="工单详情" style="width:440px"><div class="drawer-head"><span class="mono orders-dr-no">' + d.no + '</span>' + pcDot(st[1], st[0]) +
     '<button type="button" class="icon-btn drawer-close" aria-label="关闭详情" data-t="drawer-x">' + pcIcon('close', 16, 2) + '</button></div>' +
     '<div class="drawer-body"' + bodyStyle + '>' + body + '</div>' +
@@ -374,12 +414,13 @@ GUIDE.screen('pc-orders', function (s) {
   var status = s.status || '', kw = (s.keyword || '').trim();
   var rows = PC_ORDERS.filter(function (o) {
     var missing = o.missing && !s.fixed;
-    return (!status || o.st === status) && (!s.assignee || o.who === s.assignee) && (!kw || o.no.indexOf(kw) >= 0 || o.c.indexOf(kw) >= 0 || o.dev.indexOf(kw) >= 0) && (!s.abnormal || missing || o.far);
+    return o.id !== s.gone && (!status || o.st === status) && (!s.assignee || o.who === s.assignee) && (!kw || o.no.indexOf(kw) >= 0 || o.c.indexOf(kw) >= 0 || o.dev.indexOf(kw) >= 0) && (!s.abnormal || missing || o.far);
   });
-  var tabs = [['', '全部', 14], ['Pending', '待认领', 3], ['Accepted', '待启动', 2], ['InProgress', '处理中', 4], ['Submitted', '待验收', 2], ['Closed', '已闭环', 2], ['OnHold', '暂停搁置', 1], ['Voided', '已作废', '']];
+  var gone = s.gone ? 1 : 0;   // 演示里删掉的都是「待启动」的单
+  var tabs = [['', '全部', 14 - gone], ['Pending', '待认领', 3], ['Accepted', '待启动', 2 - gone], ['InProgress', '处理中', 4], ['Submitted', '待验收', 2], ['Closed', '已闭环', 2], ['OnHold', '暂停搁置', 1], ['Voided', '已作废', '']];
   var crumb = status ? PC_ST[status][0] : '全部工单';
   var stats = [['待认领', '3', '紧急 1', 1], ['处理中', '4', '2 人在现场'], ['待验收', '2', '需确认闭环'], ['本周闭环', '1', '件'], ['本周现场工时', '14.1', '小时']];
-  var extra = [['暂停搁置', 1, '', 1], ['待审批申请', 1, 'warn', 1], ['未定价', 3, 'danger', 1], ['价格建议', 1, 'warn', 0]];
+  var extra = [['暂停搁置', 1, '', 1], ['待审批申请', pcReqCount(s), 'warn', 1], ['未定价', s.gone === 1 ? 2 : 3, 'danger', 1], ['价格建议', 1, 'warn', 0]];
   var dd = function (name, label, on, items) {
     return '<div class="dropdown"><button type="button" class="btn btn-secondary switch-btn" aria-checked="' + (on ? 'true' : 'false') + '" aria-haspopup="menu" aria-expanded="' + (s.menu === name ? 'true' : 'false') +
       '" data-t="f-' + name + '">' + label + pcIcon('chevronDown', 14) + '</button>' + (s.menu === name ? '<div class="menu orders-menu" role="menu">' + items + '</div>' : '') + '</div>';
@@ -417,7 +458,7 @@ GUIDE.screen('pc-orders', function (s) {
         '<span role="cell" class="cell-no">' + o.no + '</span>' +
         '<span role="cell" style="min-width: 0"><span class="cell-title"><span class="cell-title-text">' + o.c + '</span>' + (o.urgent ? pcTag('urgent', '紧急') : '') +
         (missing ? '<span class="tag" style="background:#FEF2F2;color:#B91C1C">缺卡</span>' : '') + (o.far ? '<span class="tag" style="background:#FFFBEB;color:#B45309">距离异常</span>' : '') +
-        (o.req ? '<span class="tag tag-warn" title="有 1 条申请待审批">待审批</span>' : '') + '</span><span class="cell-sub" title="' + h(o.dev) + '">' + o.dev + '</span></span>' +
+        ((o.id === 6 && !s.ok6) || (o.id === 9 && s.reqs && !s.no9) ? '<span class="tag tag-warn" title="有 1 条申请待审批">待审批</span>' : '') + '</span><span class="cell-sub" title="' + h(o.dev) + '">' + o.dev + '</span></span>' +
         '<span role="cell" class="orders-type">' + o.type + (o.ft ? '<span class="cell-sub" title="返厂进度：' + o.ft + '">' + o.ft + '</span>' : '') + '</span>' +
         '<span role="cell" class="cell-user' + (o.who ? '' : ' unassigned') + '">' + (o.who ? pcAvatar(o.who, 20) : '') + '<span class="ellipsis">' + (o.who || '未分配') + '</span>' +
         (o.plus ? '<span class="orders-plus num" title="协助人：贺彬">+' + o.plus + '</span>' : '') + '</span>' +
@@ -430,7 +471,10 @@ GUIDE.screen('pc-orders', function (s) {
     pcSearch(s, 'keyword', '搜索工单号、客户、项目编号、设备') +
     '<button type="button" class="btn btn-secondary" data-t="btn-export">' + pcIcon('download', 15) + '导出台账</button>' +
     '<button type="button" class="btn btn-primary">' + pcIcon('plus', 15, 2.2) + '新建工单</button>',
-    page, s.drawer ? pcOrderDrawer(s.drawer, s) : '', (s.modal === 'export' ? pcOrdersExport(s) : '') + pcToast(s.toast));
+    page, s.drawer ? pcOrderDrawer(s.drawer, s) : '', (s.modal === 'export' ? pcOrdersExport(s) : '') +
+    (s.dialog === 'yes' ? pcDialog('同意' + PC_REQ[s.drawer].title, PC_REQ[s.drawer].who + '：' + PC_REQ[s.drawer].text + '<br>' + PC_REQ[s.drawer].effect, '同意') : '') +
+    (s.dialog === 'no' ? pcAsk(s, 'reply', '驳回' + PC_REQ[s.drawer].title, PC_REQ[s.drawer].who + '：' + PC_REQ[s.drawer].text, '回复', '选填，会写入状态记录并通知申请人', '驳回') : '') +
+    (s.dialog === 'del' ? pcAsk(s, 'reason', '删除工单', '确定删除 SH-20261208-003（苏州启衡生物科技有限公司）？删除后所有人都看不到这张工单。', '删除原因', '选填', '删除', true) : '') + pcToast(s.toast));
 }, { device: 'laptop', where: '电脑后台' });
 
 /* ---------------------------------------------------------------- 账号管理（views/accounts.js） */

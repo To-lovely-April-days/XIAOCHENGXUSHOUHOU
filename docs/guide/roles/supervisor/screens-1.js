@@ -4,6 +4,7 @@
  * 人名、客户、单号都是编的。演示里的「今天」是 12月8日 周二，下午两点半左右。
  */
 var SUP_ME = { name: '林岚' };
+var SUP_DEV_WHY = '现场铭牌上的编号和工单不一致', SUP_DEL_WHY = '重复建单，和前一张是同一个问题';
 var SUP_ENG = [
   { id: 1, name: '周明', load: '处理中 2 单 · 常州市', on: true, st: '在现场' },
   { id: 2, name: '郑凯', load: '处理中 1 单、待启动 1 单、待验收 1 单 · 镇江市', st: '已离场' },
@@ -111,13 +112,15 @@ GUIDE.screen('sup-home', function (s) {
       : row('assign', 'r', '无锡澄源制药有限公司', '待认领 · 已发布 3 小时，暂无人认领', '指派', true)]],
     ['待验收', [row('accept', 'v', '镇江科蒙仪器有限公司', '郑凯 今天提交完工，资料已上传', '查看')]],
     ['申请', (s.holdDone ? [] : [row('hold', 'a', '常州德朗新材料有限公司', '周明 申请暂停 · 等备件：加热管缺货，预计周四到', '审批', false, '暂停申请')])
-      .concat([row('ast', 'a', '南通瑞柏化工有限公司', '郑凯 申请添加协助人 罗毅：需要两人抬设备', '审批', false, '协助人申请')])],
+      .concat([row('ast', 'a', '南通瑞柏化工有限公司', '郑凯 申请添加协助人 罗毅：需要两人抬设备', '审批', false, '协助人申请')])
+      .concat(s.dev ? [row('dev', 'a', '湖州安衡生物技术有限公司', '周明 申请修改设备资料：' + SUP_DEV_WHY, '审批', false, '设备资料修改')] : [])
+      .concat(s.del ? [row('del', 'a', '嘉兴博远新材料有限公司', '吴涛 申请删除工单：' + SUP_DEL_WHY, '审批', false, '删除工单申请')] : [])],
     ['收费确认', [row('charge', 'a', '泰州恒川生物工程有限公司', '陈静 已报价，等你确认', '确认')]],
     ['价格建议', [row('price', 'a', '扬州汇川精细化工有限公司', '陈静 建议价格 ¥2,400（老客户，按上次价格）', '定价')]],
     ['打卡异常', [row('miss', 'r', '何川 · 缺离场卡', '12月7日 南京宁昇检测技术有限公司，当天未计工时', '去补录'),
       row('dist', 'r', '何川 · 打卡距离异常', '南京宁昇检测技术有限公司 08:52 到场，距客户 3.2 km', '看照片')]]
   ];
-  var todoCount = 8 - (s.assigned ? 1 : 0) - (s.holdDone ? 1 : 0);
+  var todoCount = 8 - (s.assigned ? 1 : 0) - (s.holdDone ? 1 : 0) + (s.dev ? 1 : 0) + (s.del ? 1 : 0);
   var people = SUP_ENG.map(function (e) {
     // 没打过卡、手上又有待启动的单：服务器给的是「已指派<客户> · 待启动」
     var st = s.assigned && e.name === s.assigned && !e.on && e.st === '今日无打卡' ? '已指派无锡澄源制药有限公司 · 待启动' : e.st;
@@ -308,7 +311,7 @@ function supDetail(o, s) {
   // 待审批的申请
   var notices = o.request ? '<div class="nb-card od-notices" data-t="notice"><div class="nb-row"><div class="nb-main"><div class="nb-ic todo">' + ico(o.request.icon, '#8A5A07', 20) + '</div>' +
     '<div class="nb-body"><div class="nb-head"><span class="nb-title">' + o.request.title + '</span><span class="nb-time num-font">' + o.request.time + '</span></div>' +
-    '<div class="nb-text">' + o.request.text + '</div></div></div>' +
+    '<div class="nb-text">' + o.request.text + '</div>' + (o.request.lines ? '<div class="nb-lines">' + o.request.lines.map(function (l) { return '<div class="nb-line">' + l + '</div>'; }).join('') + '</div>' : '') + '</div></div>' +
     '<div class="nb-act"><div class="nb-btn ghost" data-t="req-no">驳回</div><div class="nb-btn" data-t="req-yes">同意</div></div></div></div>' : '';
   // 收费确认卡片
   var charge = '';
@@ -332,7 +335,7 @@ function supDetail(o, s) {
     : (tab === 'info' ? o.info : o.files);
   var buttons = supButtons(o);
   return '<div class="pg-order-detail">' + navBar(o.no, true) + '<div class="page od">' + head + supProg(o) + grid + iss + notices + charge + tabs +
-    '<div class="od-main">' + main + '</div>' + (buttons ? '<div class="footer-space"></div>' : '<div class="safe-bottom"></div>') + '</div>' + buttons + (o.extra || '') + '</div>' + supToast(s.toast);
+    '<div class="od-main">' + main + '</div>' + OD.del(o.del) + (buttons ? '<div class="footer-space"></div>' : '<div class="safe-bottom"></div>') + '</div>' + buttons + (o.extra || '') + '</div>' + supToast(s.toast);
 }
 
 /* 1 指派和改派：无锡澄源（已经改派给郑凯，罗毅协助），待启动 */
@@ -360,6 +363,47 @@ GUIDE.screen('sup-d-req', function (s) {
     tl: tl,
     extra: (s.modal === 'reject' ? supAsk(s, 'reply', '驳回协助人申请', '回复（选填），如：备件明天到，先别停', '驳回', '#C81E2B') : '') +
       (s.modal === 'approve' ? WX.modal('同意协助人申请', '郑凯：添加协助人 罗毅：需要两人抬设备<br>同意后对方成为本单协助人。', '同意', null, '#1D1D1F') : '')
+  }, s);
+});
+
+/* 2b 修改设备资料：湖州安衡，周明申请改编号。state.st = '' 等审批 / 'ok' 同意了 / 'no' 驳回了 / 'self' 没人申请，主管自己改 / 'self-ok' 改好了 */
+var SUP_DEV_LINE = '设备 1 编号 「HTP6-24090206」 → 「HTP6-24090260」';
+GUIDE.screen('sup-d-dev', function (s) {
+  var st = s.st || '', self = st.slice(0, 4) === 'self', done = st === 'ok' || st === 'self-ok', sn = done ? 'HTP6-24090260' : 'HTP6-24090206';
+  var tl = [['12月7日 周一', '09:20', '建单', 'Pending', '陈静 · 销售转报'], ['', '09:48', '认领', 'Accepted', '周明'],
+    ['12月8日 周二', '10:05', '到场打卡', 'InProgress', '周明 · 距客户 75 m · 在范围内 · 查看照片'], ['', '11:40', '离场打卡', '', '周明 · 当天现场 1:35 · 距客户 80 m · 在范围内 · 查看照片']];
+  if (!self) tl.push(['', '11:45', '申请修改设备资料：' + SUP_DEV_LINE + '（' + SUP_DEV_WHY + '）', '', '周明']);
+  if (done) tl.push(['', '14:35', (self ? '' : '同意') + '修改设备资料：' + SUP_DEV_LINE, '', '林岚']);
+  if (st === 'no') tl.push(['', '14:35', '驳回设备资料修改申请（' + (s.reply || '') + '）', '', '林岚']);
+  var info = '<div class="od-card"><div class="od-h3">故障情况</div><div class="od-quote">“2 号位压力读数一直偏高，和现场压力表对不上”</div>' + supKv('发生时间', '12月7日 上午') + supKv('客户已尝试', '重新校零一次') + '</div>' +
+    '<div class="od-card mt-card"><div class="row-between od-h3"><span>设备资料</span>' + OD.devLinks('direct', '<span class="od-link">修改 SAT</span>') + '</div>' + supKv('项目编号', 'HT-2024-0902', true) +
+    '<div class="od-dev-title">设备 1</div>' + [['名称', '平行反应器'], ['编号', sn], ['型号', 'HTP-6']].map(function (r, i) {
+      return '<div class="od-kv od-dev-kv ' + (i === 2 ? 'last" data-t="dev-last' : '') + '"><span class="od-kv-label">' + r[0] + '</span><span class="od-kv-value">' + r[1] + '</span></div>';
+    }).join('') + supKv('是否已完成 SAT', '已完成') + supKv('SAT 完成时间', '2024-10-15') + '</div>';
+  return supDetail({
+    no: 'SH-20261207-003', name: '湖州安衡生物技术有限公司', device: '平行反应器 HTP-6', addr: '浙江省湖州市吴兴区科创路 90 号',
+    status: 'InProgress', who: '周明 · 12月7日 09:48 认领', arrive: '12月8日 10:05', hours: '1:35', price: ['未定价', 'red unpriced', '定价'],
+    request: st ? null : { icon: 'edit', title: '设备资料修改申请', time: '今天 11:45', text: '周明：修改设备资料：' + SUP_DEV_WHY, lines: [SUP_DEV_LINE] },
+    tl: tl, info: info,
+    extra: (s.modal === 'approve' ? WX.modal('同意设备资料修改申请', '周明：修改设备资料：' + SUP_DEV_WHY + '<br>' + SUP_DEV_LINE + '<br>同意后设备资料改成申请里的内容。', '同意', null, '#1D1D1F') : '') +
+      (s.modal === 'reject' ? supAsk(s, 'reply', '驳回设备资料修改申请', '驳回原因（选填），如：合同上就是这个型号', '驳回', '#C81E2B') : '') +
+      (s.sheet === 'dev' ? OD.devSheet(s, 'direct', { dvProject: 'HT-2024-0902', dvName: '平行反应器', dvModel: 'HTP-6', dvSn: sn }) : '')
+  }, s);
+});
+
+/* 2c 删除工单：嘉兴博远，吴涛自己建的单，申请删除。state.st = '' 等审批 / 'self' 没人申请，主管自己删 */
+GUIDE.screen('sup-d-del', function (s) {
+  var self = s.st === 'self';
+  var tl = [['12月8日 周二', '09:10', '建单', 'Pending', '吴涛 · 客户直联'], ['', '09:12', '认领', 'Accepted', '吴涛'], ['', '10:20', '到场打卡', 'InProgress', '吴涛 · 距客户 64 m · 在范围内 · 查看照片'],
+    ['', '11:05', '离场打卡', '', '吴涛 · 当天现场 0:45 · 距客户 70 m · 在范围内 · 查看照片']];
+  if (!self) tl.push(['', '11:20', '申请删除工单（' + SUP_DEL_WHY + '）', '', '吴涛']);
+  return supDetail({
+    no: 'SH-20261208-002', name: '嘉兴博远新材料有限公司', device: '控制柜 HTC-200', addr: '浙江省嘉兴市经济技术开发区昌盛路 35 号',
+    status: 'InProgress', who: '吴涛 · 12月8日 09:12 认领', arrive: '12月8日 10:20', hours: '0:45', price: ['未定价', 'red unpriced', '定价'], creatorLabel: '建单人', creator: '吴涛', share: true, del: 'direct',
+    request: self ? null : { icon: 'warning', title: '删除工单申请', time: '今天 11:20', text: '吴涛：删除工单：' + SUP_DEL_WHY },
+    tl: tl,
+    extra: (s.modal === 'approve' ? WX.modal('同意删除工单申请', '吴涛：删除工单：' + SUP_DEL_WHY + '<br>同意后工单会被删除，所有人都看不到，它的打卡工时和收费也不再计入统计。', '同意删除', null, '#1D1D1F') : '') +
+      (s.modal === 'delete' ? OD.ask(s, 'reason', '删除工单', '删除原因（必填）', '删除') : '')
   }, s);
 });
 
@@ -400,7 +444,7 @@ GUIDE.screen('sup-d-accept', function (s) {
   var info = '<div class="od-card"><div class="od-h3">故障情况</div><div class="od-quote">“2 号位升温慢，到 150℃ 要一个多小时，以前二十分钟”</div>' +
     supKv('发生时间', '2026-12-06 下午') + supKv('客户已尝试', '断电重启、换过电源插座') + supKv('现场环境', '通风橱内，220V 单相电') +
     supKv('客户联系人', '蒋工 · <span class="num-font">138 0000 5521</span>') + supKv('客户地址', '江苏省镇江市京口区学府路 301 号') + '</div>' +
-    '<div class="od-card mt-card"><div class="row-between od-h3"><span>设备资料</span></div>' + supKv('项目编号', 'HT-2025-046', true) +
+    '<div class="od-card mt-card"><div class="row-between od-h3"><span>设备资料</span>' + OD.devLinks('direct') + '</div>' + supKv('项目编号', 'HT-2025-046', true) +
     '<div class="od-dev-title">设备 1</div><div class="od-kv od-dev-kv"><span class="od-kv-label">名称</span><span class="od-kv-value">平行反应器</span></div>' +
     '<div class="od-kv od-dev-kv"><span class="od-kv-label">编号</span><span class="od-kv-value">HTP6-250318</span></div>' +
     '<div class="od-kv od-dev-kv last"><span class="od-kv-label">型号</span><span class="od-kv-value">HTP-6</span></div>' +
@@ -508,7 +552,7 @@ GUIDE.screen('sup-d-punch', function (s) {
 GUIDE.screen('sup-d-install', function (s) {
   return supDetail({
     no: 'SH-20261208-005', name: '昆山朗科新能源有限公司', typeText: '安装调试', device: '未填设备', addr: '江苏省苏州市昆山市玉山镇元丰路 88 号',
-    status: 'Accepted', who: '罗毅 · 12月8日 14:40 认领', hours: '0:00', price: ['不收费', 'green', '改价'], creatorLabel: '建单人', creator: '林岚', share: true,
+    status: 'Accepted', who: '罗毅 · 12月8日 14:40 认领', hours: '0:00', price: ['不收费', 'green', '改价'], creatorLabel: '建单人', creator: '林岚', share: true, del: 'direct',
     forms: [{ title: '验收报告（客户签字版）', tip: '调试完成、客户签字后拍照上传；提交完工前必须有', btn: '上传验收报告' }, { title: '送货单', tip: '选填，随时可以补传', btn: '上传送货单', opt: true }],
     tl: [['12月8日 周二', '14:40', '建单（安装调试），由 罗毅 负责', 'Accepted', '林岚 · 销售转报']]
   }, s);

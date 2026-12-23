@@ -3762,7 +3762,7 @@ a.g-eyebrow { text-decoration: none; }
   <header>
     <a class="g-eyebrow" href="index.html">‹ 霍桐售后工单 · 使用教程</a>
     <h1>销售主管怎么用</h1>
-    <p class="g-lede">销售能做的你都能做（看「销售」那一页），这里是销售主管多出来的：审核收费、管销售团队。</p>
+    <p class="g-lede">销售能做的你都能做（看「销售」那一页），这里是销售主管多出来的：审核收费、审批删除工单、管销售团队。</p>
   </header>
   <div class="g-tabs" role="tablist" aria-label="选择要看的操作" id="tabs"></div>
   <section class="g-demo" aria-label="操作演示">
@@ -4001,6 +4001,64 @@ function tabbar(role, on) {
   }).join('') + '</div></div>';
 }
 
+/* ---------- 工单详情里「修改设备资料」「删除工单」用到的几块（pages/order-detail，v2.29 / v2.30），各角色共用 ---------- */
+var OD = {
+  caret: '<i style="display:inline-block;width:2px;height:1.15em;margin-left:1px;background:#5B77F0;vertical-align:-0.18em"></i>',
+  val: function (s, key, ph, phCls) {
+    var v = s[key] || '', on = s.focus === key;
+    return (v ? h(v) : (on ? '' : '<span class="' + phCls + '">' + ph + '</span>')) + (on ? OD.caret : '');
+  },
+  /** 「设备资料」标题右边的链接：mode = 'direct' | 'request' | 'wait'（修改申请审批中）| ''；more = 后面还有的链接 */
+  devLinks: function (mode, more) {
+    return '<div class="od-links">' + (mode === 'wait' ? '<span class="od-link-wait">修改申请审批中</span>'
+      : mode ? '<span class="od-link" data-t="dev-edit">' + (mode === 'direct' ? '修改资料' : '申请修改') + '</span>' : '') + (more || '') + '</div>';
+  },
+  /** 修改设备资料的底部面板。输入框：dvProject / dvName / dvModel / dvSn / dvNote，没改过的显示 d 里原来的 */
+  devSheet: function (s, mode, d) {
+    var req = mode === 'request', st = Object.assign({}, d, s);
+    var row = function (label, key, ph) {
+      return '<div class="od-dv-row"><span class="od-dv-label">' + label + '</span><div class="od-dv-input" data-t="' + key + '" style="line-height:44px;white-space:nowrap;overflow:hidden">' + OD.val(st, key, ph, 'placeholder') + '</div></div>';
+    };
+    var box = function (key, ph) {
+      return '<div class="od-sheet-input" data-t="' + key + '" style="display:flex;align-items:center;white-space:nowrap;overflow:hidden"><span>' + OD.val(st, key, ph, 'placeholder') + '</span></div>';
+    };
+    return '<div class="mask"></div><div class="sheet od-appt"><div class="sheet-handle"></div><div class="row-between od-appt-head"><span class="od-appt-title">' + (req ? '申请修改设备资料' : '修改设备资料') + '</span><span class="muted od-appt-cancel">取消</span></div>' +
+      '<div class="od-appt-sub muted">' + (req ? '提交后由售后主管审批，同意后才会改；驳回则保持原样。' : '改完马上生效，工单记录里会留一条「原来 → 改成」。') + '</div>' +
+      '<div class="od-dv-scroll" style="overflow:hidden"><div class="od-sheet-label od-dv-first">项目编号</div>' + box('dvProject', '请填写项目编号') +
+      '<div class="od-dv"><div class="row-between od-dv-head"><span class="od-dv-title">设备 1</span><span class="od-dv-del">删除</span></div>' +
+      row('名称', 'dvName', '如：高压反应釜') + row('型号', 'dvModel', '如：HTR-250') + row('编号', 'dvSn', '选填') + '</div>' +
+      '<div class="od-dv-add" data-t="dv-add">' + ico('plus', '#3D56C4', 16) + '<span>加一台设备</span></div>' +
+      (req ? '<div class="od-sheet-label">修改原因<span class="od-sheet-opt">（必填）</span></div>' + box('dvNote', '如：现场铭牌上的型号和工单不一致') : '') +
+      '<div class="od-dv-pad"></div></div><div class="btn-primary od-appt-btn od-dv-btn" data-t="dv-ok">' + (req ? '提交申请' : '保存') + '</div></div>';
+  },
+  /** wx.showModal({ editable: true })，红色确定键 */
+  ask: function (s, key, title, ph, ok) {
+    return '<div class="wx-mask"><div class="wx-modal"><h4>' + title + '</h4><div class="wx-modal-input" data-t="' + key + '">' + OD.val(s, key, ph, 'wx-modal-ph') + '</div>' +
+      '<div class="bt"><div data-t="modal-cancel">取消</div><div data-t="modal-ok" style="color:#C81E2B">' + ok + '</div></div></div></div>';
+  },
+  /** 直接删除时的确认框 */
+  delModal: function () { return WX.modal('删除工单', '删除后所有人都看不到这张工单，自己不能恢复。确定删除？', '删除', '取消', '#C81E2B'); },
+  /** 申请提示里的一行。r = { icon, title, time, text, lines, act: 'decide' | 'wait', wait } */
+  notice: function (r) {
+    return '<div class="nb-row"><div class="nb-main"><div class="nb-ic todo">' + ico(r.icon, '#8A5A07', 20) + '</div><div class="nb-body">' +
+      '<div class="nb-head"><span class="nb-title">' + r.title + '</span><span class="nb-time num-font">' + r.time + '</span></div><div class="nb-text">' + r.text + '</div>' +
+      (r.lines ? '<div class="nb-lines">' + r.lines.map(function (l) { return '<div class="nb-line">' + l + '</div>'; }).join('') + '</div>' : '') + '</div></div>' +
+      (r.act === 'decide' ? '<div class="nb-act"><div class="nb-btn ghost" data-t="req-no">驳回</div><div class="nb-btn" data-t="req-yes">同意</div></div>'
+        : '<div class="nb-act"><span class="nb-wait">' + r.wait + '</span><div class="nb-btn ghost" data-t="req-cancel">撤回</div></div>') + '</div>';
+  },
+  /** 被驳回以后，提的人看到的那一行 */
+  rejected: function (text) {
+    return '<div class="nb-row"><div class="nb-main"><div class="nb-ic">' + ico('info', '#1D1D1F', 20) + '</div><div class="nb-body"><div class="nb-text od-nb-plain">' + text + '</div></div></div></div>';
+  },
+  notices: function (html) { return html ? '<div class="nb-card od-notices" data-t="notices">' + html + '</div>' : ''; },
+  /** 页面最下面的删除入口：mode = 'direct' | 'request' | 'wait' | '' */
+  del: function (mode) {
+    if (!mode) return '';
+    return '<div class="od-del">' + (mode === 'wait' ? '<span class="od-del-wait" data-t="del-btn">删除申请审批中</span>'
+      : '<span class="od-del-btn" data-t="del-btn">' + (mode === 'request' ? '申请删除工单' : '删除工单') + '</span>') + '</div>';
+  }
+};
+
 /* 销售主管 · 画面：首页、工单详情（审核收费）、我的、人员管理、销售转接
  * 销售主管 = 角色是销售、岗位是「销售主管」的人。人名、公司、单号都是编的；演示里的「今天」是 12 月 8 日周二。 */
 
@@ -4050,6 +4108,9 @@ function homeSales(d, s) {
           '<div class="hs-charge-x">' + t.text + '</div></div><div class="hs-go">' + t.btn + ico('right', '#3D56C4', 16) + '</div></div>';
       }).join('') + '</div>';
     }
+  }
+  if (d.delTodos && d.delTodos.length) {
+    html += '<div class="hs-charge" data-t="del-bar">' + ico('warning', '#9A5B00', 16) + '<div class="flex1"><span class="hs-charge-b">' + d.delTodos.length + ' 条删除申请</span>等你审批</div>' + ico('right', '#9A5B00', 16) + '</div>';
   }
   html += '<div class="hs-tabs-s mp-sx"><div class="hs-tabs">' + d.filters.map(function (f) {
     return '<div class="hs-tab ' + (filter === f[0] ? 'is-on' : '') + '" data-t="hf-' + f[0] + '">' + f[1] + '<span class="hs-tab-n">' + f[2] + '</span></div>';
@@ -4178,9 +4239,9 @@ function odInfo(o) {
   return '<div class="od-card" data-t="info-card"><div class="od-h3">故障情况</div><div class="od-quote">“' + i.symptom + '”</div>' +
     i.rows.map(function (r) { return kv(r[0], r[1]); }).join('') +
     kv('客户联系人', i.contact + ' · <span class="num-font">' + i.phone + '</span>') + (o.addr ? kv('客户地址', o.addr) : '') + '</div>' +
-    '<div class="od-card mt-card"><div class="row-between od-h3"><span>设备资料</span></div>' + kv('项目编号', i.projectNo, true) +
+    '<div class="od-card mt-card"><div class="row-between od-h3"><span>设备资料</span>' + OD.devLinks(o.edit) + '</div>' + kv('项目编号', i.projectNo, true) +
     '<div class="od-dev-title">设备 1</div>' + i.dev.map(function (r, j) {
-      return '<div class="od-kv od-dev-kv ' + (j === i.dev.length - 1 ? 'last' : '') + '"><span class="od-kv-label">' + r[0] + '</span><span class="od-kv-value">' + r[1] + '</span></div>';
+      return '<div class="od-kv od-dev-kv ' + (j === i.dev.length - 1 ? 'last" data-t="dev-last' : '') + '"><span class="od-kv-label">' + r[0] + '</span><span class="od-kv-value">' + r[1] + '</span></div>';
     }).join('') + kv('是否已完成 SAT', i.sat) + kv(i.satLabel, i.satDate || '未填写', false, i.satDate ? 'num-font' : 'muted') + '</div>' +
     (i.people.length ? '<div class="od-card mt-card"><div class="row-between od-h3"><span>处理人员</span></div>' + i.people.map(function (p, j) {
       return '<div class="od-person ' + (j === 0 ? 'first' : '') + '">' + avatar({ name: p[0] }, 32) + '<div class="flex1 row od-person-main"><span class="od-person-name ellipsis">' + p[0] + '</span>' +
@@ -4221,7 +4282,7 @@ function odPage(o, s) {
     '</div>' +
     (o.suggest ? '<div class="od-suggest plain" data-t="suggest"><span class="flex1 od-suggest-text">' + o.suggest[0] + '</span>' + (o.suggest[1] ? '<span class="tag tag-sm tag-amber od-suggest-tag">' + o.suggest[1] + '</span>' : '') + '</div>' : '') +
     '</div>' +
-    (c ? odCharge(c) : '') +
+    OD.notices(o.notices) + (c ? odCharge(c) : '') +
     '<div class="od-tabs">' + [['progress', '进度'], ['info', '信息'], ['files', '附件资料']].map(function (t) {
       return '<div class="od-tab ' + (tab === t[0] ? 'on' : '') + '" data-t="dt-' + t[0] + '">' + t[1] + '</div>';
     }).join('') + '</div><div class="od-main">';
@@ -4235,7 +4296,8 @@ function odPage(o, s) {
   } else if (tab === 'info') {
     html += odInfo(o);
   }
-  html += '</div><div class="safe-bottom"></div></div>';
+  html += '</div>' + OD.del(o.del) + '<div class="safe-bottom"></div></div>';
+  if (s.sheet === 'dev') html += OD.devSheet(s, o.edit, o.dv);
 
   /* 价格建议（销售） */
   if (s.sheet === 'price') {
@@ -4267,6 +4329,9 @@ function odPage(o, s) {
       '<div class="od-charge-two"><div class="od-charge-back" data-t="sheet-back">退回销售</div><div class="od-charge-go " data-t="sheet-ok">同意，转售后主管</div></div></div>';
   }
   html += '</div>';
+  if (s.modal === 'del') html += OD.delModal();
+  if (s.modal === 'ask') html += OD.ask(s, 'reason', o.ask[0], o.ask[1], o.ask[2]);
+  if (s.modal === 'req') html += WX.modal(o.req[0], o.req[1], o.req[2], '取消', '#1D1D1F');
   if (s.modal === 'free') html += WX.modal('不收费', '确认这张单不收费？工程师会收到提醒并继续处理。', '不收费', '取消', '#1D1D1F');
   if (s.toast === 'loading') html += WX.toast('loading', '提交中');
   else if (s.toast) html += s.toast.charAt(0) === '!' ? WX.toast('none', s.toast.slice(1)) : WX.toast('ok', s.toast);
@@ -4289,20 +4354,36 @@ var ORDERS = [
 /* 首页（pages/home + components/home-sales）。s.chargeOpen = 收费提示展开着 */
 GUIDE.screen('sm-home', function (s) {
   return homeSales({
-    user: ME, sub: '12月8日 周二 · 销售部门', total: 43,
+    user: ME, sub: '12月8日 周二 · 销售部门', total: s.gone ? 42 : 43,
+    delTodos: s.delReq ? [1] : [],
     recent: ['绍兴天禾制药有限公司', '南通瑞邦化学有限公司'],
     todos: [{ name: '上海辰曜新能源材料有限公司', text: '陈静 已报价，等你审核', btn: '审核' }, { name: '宁波海川精细化工有限公司', text: '方蕾 已报价，等你审核', btn: '审核' }],
-    filters: [['all', '全部', 43], ['wait', '待认领', 4], ['doing', '进行中', 9], ['check', '待验收', 2], ['closed', '已闭环', 28]],
-    items: ORDERS
+    filters: [['all', '全部', s.gone ? 42 : 43], ['wait', '待认领', 4], ['doing', '进行中', s.gone ? 8 : 9], ['check', '待验收', 2], ['closed', '已闭环', 28]],
+    items: ORDERS.filter(function (o) { return o.id !== s.gone; })
   }, s) + tabbar('Sales', 'home');
 });
 
 /* 工单详情（pages/order-detail）：陈静报了价的那张单，销售主管看到的样子。
  * s.o = review 等我审核 / confirm 我同意了，等售后主管 / returned 我退回了 / done 售后主管确认了 */
 var REASON_F = '设备已过保，需更换加热管和温控模块';
+/* 陈静申请删除的那张单。v = del 等我审批 / del-no 我驳回了 / del-self 没人申请，我自己来删 */
+var DEL_WHY = '重复建单，和前一张是同一个问题';
+function orderDel(v) {
+  var o = { no: 'SH-20261208-003', name: '苏州启衡生物科技有限公司', urgent: true, onsite: true, device: '高压反应釜 HTR-500', addr: '江苏省苏州市工业园区星湖街 218 号', canAdd: false,
+    creator: ['销售', '陈静'], price: ['未定价', 'muted-3 unpriced', '提建议'], status: 'InProgress', who: '周明 · 12月8日 09:17 认领', firstArrive: '12月8日 10:35', hours: '1:35', del: 'direct',
+    logs: [{ day: '12月8日 周二', hm: '09:05', title: '建单 · 紧急', meta: '陈静 · 销售转报', st: 'Pending' }, { hm: '09:17', title: '认领', meta: '周明', st: 'Accepted' },
+      { hm: '10:35', title: '到场打卡', meta: '周明 · 距客户 86 m · 在范围内 · 查看照片', st: 'InProgress' }, { hm: '12:10', title: '离场打卡', meta: '周明 · 当天现场 1:35 · 距客户 90 m · 在范围内 · 查看照片' }] };
+  if (v !== 'del-self') o.logs.push({ hm: '12:30', title: '申请删除工单（' + DEL_WHY + '）', meta: '陈静' });
+  if (v === 'del') o.notices = OD.notice({ icon: 'warning', title: '删除工单申请', time: '今天 12:30', text: '陈静：删除工单：' + DEL_WHY, act: 'decide' });
+  if (v === 'del-no') o.logs.push({ hm: '12:50', title: '驳回删除工单申请（客户说还要修，先留着）', meta: '许文博' });
+  o.req = ['同意删除工单申请', '陈静：删除工单：' + DEL_WHY + '<br>同意后工单会被删除，所有人都看不到，它的打卡工时和收费也不再计入统计。', '同意删除'];
+  o.ask = v === 'del' ? ['驳回删除工单申请', '驳回原因（选填）', '驳回'] : ['删除工单', '删除原因（必填）', '删除'];
+  return o;
+}
 GUIDE.screen('sm-detail', function (s) {
   var v = s.o || 'review';
-  var o = { no: 'SH-20261207-001', name: '上海辰曜新能源材料有限公司', onsite: true, device: '高压反应釜 HTR-2000', addr: '上海市闵行区紫星路 588 号', canAdd: false,
+  if (v.slice(0, 3) === 'del') return odPage(orderDel(v), s);
+  var o = { no: 'SH-20261207-001', name: '上海辰曜新能源材料有限公司', onsite: true, device: '高压反应釜 HTR-2000', addr: '上海市闵行区紫星路 588 号', canAdd: false, del: 'direct',
     status: 'Accepted', who: '吴海涛 · 12月7日 09:30 认领', creator: ['销售', '陈静'], price: ['未定价', 'muted-3 unpriced', '提建议'],
     logs: [
       { day: '12月7日 周一', hm: '08:50', title: '建单', meta: '陈静 · 销售转报', st: 'Pending' },
@@ -4419,7 +4500,7 @@ GUIDE.screen('sm-handover', function (s) {
     (s.toast === 'loading' ? WX.toast('loading', '转接中') : '');
 });
 
-/* 销售主管 · 教程：审核收费、人员管理和转单 */
+/* 销售主管 · 教程：审核收费、审批删除工单、人员管理和转单 */
 
 GUIDE.flow('review', '审核收费', '销售报了价，你来把关', [
   { title: '首页出现「2 笔收费等你处理」，点开', desc: '销售报完价后会交给你审核（界面上写的「销售总监」就是你这个岗位），你会收到提醒，首页多一条淡黄色的提示。点它展开，看是哪几张单、谁报的价，再点其中一笔的「审核」。只有一笔时点提示会直接打开那张工单。',
@@ -4436,6 +4517,21 @@ GUIDE.flow('review', '审核收费', '销售报了价，你来把关', [
       T('note', '配件按新价目表重算，金额偏低'), W(500), P('sheet-back'), X({ toast: 'loading' }), W(700), X({ sheet: '', toast: '已退回', o: 'returned' }), W(1300), X({ toast: '' }), W(1600)] },
   { title: '你同意以后：售后主管确认，收费定下来', who: '售后主管', desc: '售后主管确认后，卡片变成绿色的「已确认收费」，「服务价格」记成报价的金额，工单回到工程师手上继续处理。售后主管也可以退回，退回的话会再回到你这里重新审核。',
     ops: [S('sm-detail', { o: 'done' }), R('charge'), W(2600)] }
+]);
+
+GUIDE.flow('delete', '审批删除工单', '销售要删已经开始处理的单', [
+  { title: '首页出现「1 条删除申请等你审批」，点它', desc: '销售建的单已经走下去了还想删，就要你同意。你会收到提醒，首页多一条淡黄色的提示。只有一条时点它直接打开那张工单；有好几条时先展开清单，再点其中一条的「审批」。',
+    ops: [S('sm-home', { delReq: true }), W(1800), P('del-bar'), S('sm-detail', { o: 'del' }), W(1400)] },
+  { title: '看清楚是谁申请的、为什么要删', desc: '工单上方的黄色卡片写着申请人和原因。拿不准的话，往下看看这张单做到哪一步了、有没有工时和收费，再决定。',
+    ops: [S('sm-detail', { o: 'del' }), W(600), R('notices'), W(1800), R('timeline'), W(1600)] },
+  { title: '同意：点「同意」，再点「同意删除」', desc: '同意后工单马上删掉，所有人都看不到，它的打卡工时和收费也不再算进统计，小程序和电脑后台里都没有恢复的按钮，所以要看清楚再点。还有工程师在现场计时的时候删不了，要等他离场打卡。',
+    ops: [S('sm-detail', { o: 'del' }), R('notices'), W(700), P('req-yes'), X({ modal: 'req' }), W(2200), P('modal-ok'), X({ modal: '', toast: 'loading' }), W(700), X({ toast: '已删除' }), W(1100), S('sm-home', { gone: 'A' }), W(1500)] },
+  { title: '不同意：点「驳回」，可以写一句原因', desc: '原因选填，写了申请人能看到。驳回后工单照旧，该怎么处理还怎么处理。',
+    ops: [S('sm-detail', { o: 'del' }), R('notices'), W(700), P('req-no'), X({ modal: 'ask' }), W(900), T('reason', '客户说还要修，先留着'), W(600), P('modal-ok'), X({ modal: '', toast: 'loading' }), W(700), X({ o: 'del-no', toast: '已驳回' }), W(1200), X({ toast: '' }), W(1200)] },
+  { title: '一直没处理，每 3 天会再提醒你一次', desc: '一条申请满 3 天没处理，系统会再提醒你，之后每 3 天一次，直到你同意或驳回。等你审核的收费也是这样。',
+    ops: [S('sm-home', { delReq: true }), W(2600)] },
+  { title: '你也可以直接删销售建的单', desc: '不用等谁申请：打开销售建的那张单，拉到最下面点「删除工单」。已经走下去的单要写原因。售后同事建的单不归你管，由售后主管来删；已经闭环的单谁都不能删。',
+    ops: [S('sm-detail', { o: 'del-self' }), W(700), R('del-btn'), W(1100), P('del-btn'), X({ modal: 'ask' }), W(2200)] }
 ]);
 
 GUIDE.flow('team', '人员管理和转单', '销售离职或换岗时，把他的单转给别人', [
@@ -4519,6 +4615,11 @@ GUIDE.flow('team', '人员管理和转单', '销售离职或换岗时，把他�
     hideFinger();
     screenEl.dataset.name = '';
     draw();
+    // 直接跳到这一步时，也把这一步讲的那块滚到看得见（最后一次 R(...) 指的地方）
+    var sel = '';
+    step.ops.forEach(function (o) { if (o.op === 'screen') sel = ''; else if (o.op === 'reveal') sel = o.sel; });
+    var el = sel && screenEl.querySelector('[data-t="' + sel + '"]');
+    if (el) reveal(el);
   }
   function reveal(el) {
     // 只滚动设备屏幕内部，不能带着整个网页一起滚；量出来的距离要除以手机的缩放比例

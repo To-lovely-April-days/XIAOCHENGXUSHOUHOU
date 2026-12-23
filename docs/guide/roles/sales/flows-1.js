@@ -118,3 +118,40 @@ GUIDE.flow('customers', '客户', '客户资料和报修记录', [
   { title: '客户报修时：点「给这个客户新建工单」', desc: '在客户页点「给这个客户新建工单」，客户、联系人、地址、项目编号和设备都带过去了，你只要选类型、写这次的故障，就可以提交到工单大厅。',
     ops: [S('sal-customer', {}), W(900), P('cd-new-order'), S('sal-new', mix(PRE, { dev2: true, satDate: '2024-06-18' })), W(1500), R('sec-device'), W(1700)] }
 ]);
+
+/* ---------- 修改设备资料、删除工单（v2.29 / v2.30） ---------- */
+GUIDE.flow('device', '修改设备资料', '型号、编号填错了', [
+  { title: '打开工单，点「信息」，找到「设备资料」', desc: '建单时把型号、编号或项目编号填错了，不用重新建单。打开这张工单，点「信息」，往下找到「设备资料」这张卡片。',
+    ops: [S('sal-detail', { o: 'A-new' }), W(700), P('dt-info'), X({ tab: 'info' }), W(600), R('dev-last'), W(1500)] },
+  { title: '还没开始处理的单：点「修改资料」，改完就生效', desc: '自己建的单，在「待认领」「待启动」的时候可以直接改。点「修改资料」，改好点「保存」，马上就是新的。一个项目有几台设备，可以点「加一台设备」补上。',
+    ops: [S('sal-detail', { o: 'A-new', tab: 'info' }), R('dev-edit'), W(500), P('dev-edit'), X({ sheet: 'dev' }), W(1200), T('dvSn', 'HTR500-24031810'), W(600), P('dv-ok'), X({ toast: 'loading' }), W(700),
+      X({ sheet: '', o: 'A-new-fixed', toast: '已修改' }), W(1200), X({ toast: '' }), R('dev-last'), W(1400)] },
+  { title: '改了什么，「进度」里都有记录', desc: '点「进度」往下看，会多一条「修改设备资料」，写着谁改的、原来是什么、改成了什么。',
+    ops: [S('sal-detail', { o: 'A-new-fixed', tab: 'info' }), R('dt-progress'), W(500), P('dt-progress'), X({ tab: 'progress' }), W(600), R('timeline'), W(2200)] },
+  { title: '工程师开始处理以后：点「申请修改」', desc: '工程师已经到场或开始处理了，就不能直接改，按钮会变成「申请修改」。售后分享给你的单，也是走申请。',
+    ops: [S('sal-detail', { o: 'A-dev' }), W(500), P('dt-info'), X({ tab: 'info' }), W(500), R('dev-edit'), W(900), P('dev-edit'), X({ sheet: 'dev' }), W(1600)] },
+  { title: '改好内容，写明修改原因，点「提交申请」', desc: '把错的地方改对，「修改原因」必填，写一句为什么要改。提交后由售后主管审批，同意之前工单上还是原来的资料。',
+    ops: [S('sal-detail', { o: 'A-dev', tab: 'info', sheet: 'dev' }), R('dev-edit'), W(500), T('dvSn', 'HTR500-24031810'), T('dvNote', DEV_WHY), W(700), P('dv-ok'), X({ toast: 'loading' }), W(700),
+      X({ sheet: '', o: 'A-dev-wait', toast: '已提交申请' }), W(1200), X({ toast: '' }), R('notices'), W(1000)] },
+  { title: '等售后主管审批；不想改了可以「撤回」', desc: '工单上方多一张黄色卡片，写着你申请把什么改成什么。主管满 3 天没处理，系统会再提醒他，之后每 3 天提醒一次，不用你去催。一张单同时只能有一条修改申请。',
+    ops: [S('sal-detail', { o: 'A-dev-wait' }), W(600), R('notices'), W(2600)] },
+  { title: '主管同意后，资料就变成新的', who: '售后主管', desc: '同意后你会收到提醒，「设备资料」变成新的内容。主管驳回的话保持原样，工单上方会写明驳回的原因。已经闭环或作废的单不能再改。',
+    ops: [S('sal-detail', { o: 'A-dev-ok', tab: 'info' }), W(500), R('dev-last'), W(2400)] }
+]);
+
+GUIDE.flow('delete', '删除工单', '建错了、重复了', [
+  { title: '打开工单，拉到最下面', desc: '只能删自己建的单。打开那张工单，一直往下拉，最下面有红色的「删除工单」。',
+    ops: [S('sal-home', {}), W(900), P('card-B'), S('sal-detail', { o: 'B' }), W(900), R('del-btn'), W(1500)] },
+  { title: '还没开始处理的单：点「删除工单」，直接删', desc: '还没走下去的单（没人开始处理，也没有打卡和收费），点一下，看清楚提示再点「删除」就删掉了，不用谁同意。删掉以后所有人都看不到，自己不能恢复。',
+    ops: [S('sal-detail', { o: 'B' }), R('del-btn'), W(700), P('del-btn'), X({ modal: 'del' }), W(1800), P('modal-ok'), X({ modal: '', toast: 'loading' }), W(700), X({ toast: '已删除' }), W(1100), S('sal-home', { gone: 'B' }), W(1500)] },
+  { title: '已经走下去的单：点「申请删除工单」', desc: '工程师已经开始处理，或者有了打卡、工作内容、收费记录，就不能直接删了，最下面会变成「申请删除工单」。',
+    ops: [S('sal-detail', { o: 'A-del' }), W(700), R('del-btn'), W(1200), P('del-btn'), X({ modal: 'ask' }), W(1500)] },
+  { title: '写明删除原因，点「提交」', desc: '原因必填，写清楚为什么要删，比如重复建单。提交后，由你的主管（销售主管）来审批。',
+    ops: [S('sal-detail', { o: 'A-del', modal: 'ask' }), R('del-btn'), W(500), T('reason', DEL_WHY), W(700), P('modal-ok'), X({ modal: '', toast: 'loading' }), W(700), X({ o: 'A-del-wait', toast: '已提交申请' }), W(1200), X({ toast: '' }), R('notices'), W(1200)] },
+  { title: '等销售主管审批；反悔了可以「撤回」', desc: '同意之前工单照常进行，工程师该干什么还干什么。主管满 3 天没处理，系统会再提醒他，之后每 3 天提醒一次。不想删了就点「撤回」。',
+    ops: [S('sal-detail', { o: 'A-del-wait' }), W(600), R('notices'), W(2500)] },
+  { title: '主管同意，工单就删掉了', who: '销售主管', desc: '同意后你会收到提醒，这张单从列表里消失，所有人都看不到，它的打卡工时和收费也不再算进统计。',
+    ops: [S('sal-home', { gone: 'A' }), W(2600)] },
+  { title: '主管驳回，工单照旧', who: '销售主管', desc: '驳回的话工单保持原样，上方会写明是谁驳回的、为什么。已经闭环的单不能删。',
+    ops: [S('sal-detail', { o: 'A-del-no' }), W(600), R('notices'), W(2500)] }
+]);

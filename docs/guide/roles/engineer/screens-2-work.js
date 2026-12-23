@@ -220,7 +220,7 @@ GUIDE.screen('eng2-detail', function (s) {
       '<div class="od-card mt-card"><div class="od-h3">客户</div><div class="od-contact row"><div class="flex1"><div class="od-contact-name">' + E2.contact + '</div>' +
       '<div class="od-contact-phone num-font">' + E2.phone + '</div></div><div class="od-circle">' + ico('phone', '#1D1D1F', 20) + '</div></div>' +
       '<div class="od-addr row"><div class="flex1 od-addr-text">' + o.addr + '</div><div class="od-circle">' + ico('location', '#1D1D1F', 20) + '</div></div></div>' +
-      '<div class="od-card mt-card"><div class="row-between od-h3"><span>设备资料</span><span class="od-link">修改 SAT</span></div>' +
+      '<div class="od-card mt-card"><div class="row-between od-h3"><span>设备资料</span>' + OD.devLinks('request', '<span class="od-link">修改 SAT</span>') + '</div>' +
       '<div class="od-kv first"><span class="od-kv-label">项目编号</span><span class="od-kv-value">HT-2025-0312</span></div>' +
       '<div class="od-dev-title">设备 1</div>' +
       '<div class="od-kv od-dev-kv "><span class="od-kv-label">名称</span><span class="od-kv-value">高压反应釜</span></div>' +

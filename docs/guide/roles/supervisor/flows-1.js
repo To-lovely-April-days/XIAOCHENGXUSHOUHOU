@@ -1,4 +1,4 @@
-/* 售后主管 · 教程（一）：指派和改派、审批、定价、验收、确认收费、补卡、统计、建安装调试单 */
+/* 售后主管 · 教程（一）：指派和改派、审批、审批改资料和删除、定价、验收、确认收费、补卡、统计、建安装调试单 */
 
 /* 1 指派和改派 */
 var SUP_SH0 = { cur: 0, pick: 0, ast: [] };
@@ -48,6 +48,38 @@ GUIDE.flow('requests', '审批暂停和协助人', '工程师的申请', [
     desc: '工单上方有一张黄色的申请卡片，写着谁申请、申请什么。同意就点「同意」；不同意点「驳回」，可以写一句回复（选填），工程师会看到。',
     ops: [S('sup-d-req'), W(600), R('notice'), W(1200), P('req-no'), X({ modal: 'reject' }), W(900), T('reply', '罗毅明天有安装，我让吴涛过去'), W(700), P('modal-ok'),
       X({ modal: null, toast: ['loading', '提交中'] }), W(700), X({ toast: ['ok', '已驳回'], rejected: true }), W(1500), X({ toast: null })] }
+]);
+
+/* 2b 修改设备资料、删除工单的审批（v2.29 / v2.30） */
+GUIDE.flow('changes', '审批改资料和删除', '修改设备资料、删除工单', [
+  { title: '首页「待处理」的「申请」里，点「审批」',
+    desc: '有人申请修改设备资料或者删除工单，都在「申请」这一组，右边的小标签写着是哪一种。点「审批」进这张工单。',
+    ops: [S('sup-home', { dev: true, del: true }), W(700), R('row-del'), W(1800), P('go-dev'), S('sup-d-dev'), W(600), R('notice'), W(1200)] },
+  { title: '改设备资料：看清楚把什么改成什么，点「同意」',
+    desc: '黄色卡片里写着谁申请、为什么，下面一行一行列出「原来 → 改成」。没问题就点「同意」，再确认一次。',
+    ops: [S('sup-d-dev'), W(500), R('notice'), W(1600), P('req-yes'), X({ modal: 'approve' }), W(2000), P('modal-ok'), X({ modal: null, toast: ['loading', '提交中'] }), W(700),
+      X({ st: 'ok', toast: ['ok', '已同意'] }), W(1200), X({ toast: null }), W(600)] },
+  { title: '同意后资料马上变，谁改的都有记录',
+    desc: '「信息」里的「设备资料」已经是新的，「进度」里也留了一条「原来 → 改成」。申请人会收到提醒。',
+    ops: [S('sup-d-dev', { st: 'ok' }), R('tab-info'), W(500), P('tab-info'), X({ tab: 'info' }), W(600), R('dev-last'), W(2200)] },
+  { title: '不该改的：点「驳回」，可以写一句原因',
+    desc: '原因选填，写了申请人能看到。驳回以后资料保持原样。',
+    ops: [S('sup-d-dev'), R('notice'), W(600), P('req-no'), X({ modal: 'reject' }), W(900), T('reply', '合同上就是这个编号，先别改'), W(600), P('modal-ok'), X({ modal: null, toast: ['loading', '提交中'] }), W(700),
+      X({ st: 'no', toast: ['ok', '已驳回'] }), W(1200), X({ toast: null }), R('tab-info'), W(1200)] },
+  { title: '你自己要改：点「修改资料」，不用申请',
+    desc: '售后主管可以直接改。在「信息」里找到「设备资料」，点「修改资料」，改好点「保存」就生效。已经闭环或作废的单不能改。',
+    ops: [S('sup-d-dev', { st: 'self', tab: 'info' }), R('dev-edit'), W(700), P('dev-edit'), X({ sheet: 'dev' }), W(1000), T('dvSn', 'HTP6-24090260'), W(500), P('dv-ok'), X({ toast: ['loading', '提交中'] }), W(700),
+      X({ sheet: null, st: 'self-ok', toast: ['ok', '已修改'] }), W(1200), X({ toast: null }), R('dev-last'), W(1300)] },
+  { title: '删除工单的申请：看清楚原因，再点「同意删除」',
+    desc: '售后同事建的单已经走下去了还想删，由你来批；销售建的单归销售主管批。同意后工单马上删掉，所有人都看不到，它的打卡工时和收费也不再算进统计，小程序和电脑后台里都没有恢复的按钮。不该删就点「驳回」。',
+    ops: [S('sup-d-del'), W(600), R('notice'), W(1500), P('req-yes'), X({ modal: 'approve' }), W(2400), P('modal-ok'), X({ modal: null, toast: ['loading', '提交中'] }), W(700), X({ toast: ['ok', '已删除'] }), W(1100),
+      S('sup-home', {}), W(1200)] },
+  { title: '你也可以直接删售后建的单',
+    desc: '打开工单拉到最下面，点「删除工单」。已经走下去的单要写原因，还没开始处理的不用写。有人正在现场计时的时候删不了，要先离场打卡；已经闭环的单不能删。',
+    ops: [S('sup-d-del', { st: 'self' }), W(700), R('del-btn'), W(1000), P('del-btn'), X({ modal: 'delete' }), W(2200)] },
+  { title: '一直没处理，每 3 天会再提醒你一次',
+    desc: '一条申请满 3 天没处理，系统会再提醒你，之后每 3 天一次，直到你同意或驳回。暂停、协助人、升级服务方式的申请，等你确认的收费，等你验收的工单，都是这样。',
+    ops: [S('sup-home', { dev: true, del: true }), W(700), R('row-del'), W(2600)] }
 ]);
 
 /* 3 定价 */

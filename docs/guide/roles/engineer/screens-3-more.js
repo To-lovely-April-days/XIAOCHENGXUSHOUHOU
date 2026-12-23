@@ -293,9 +293,9 @@
       '<div class="od-card mt-card"><div class="od-h3">客户</div><div class="od-contact row"><div class="flex1"><div class="od-contact-name">' + o.contact + '</div>' +
       '<div class="od-contact-phone num-font">' + o.phone + '</div></div><div class="od-circle">' + ico('phone', '#1D1D1F', 20) + '</div></div>' +
       '<div class="od-addr row"><div class="flex1 od-addr-text">' + (o.addr || '—') + '</div>' + (o.addr ? '<div class="od-circle">' + ico('location', '#1D1D1F', 20) + '</div>' : '') + '</div></div>' +
-      '<div class="od-card mt-card"><div class="row-between od-h3"><span>设备资料</span><span class="od-link">修改 SAT</span></div>' +
+      '<div class="od-card mt-card"><div class="row-between od-h3"><span>设备资料</span>' + OD.devLinks(o.edit === undefined ? 'request' : o.edit, '<span class="od-link">修改 SAT</span>') + '</div>' +
       kv('项目编号', o.projectNo, 'first') + '<div class="od-dev-title">设备 1</div>' +
-      kv('名称', o.dev[0], 'od-dev-kv') + kv('编号', o.dev[1], 'od-dev-kv') + kv('型号', o.dev[2], 'od-dev-kv last') +
+      kv('名称', o.dev[0], 'od-dev-kv') + kv('编号', o.dev[1], 'od-dev-kv') + kv('型号', o.dev[2], 'od-dev-kv last" data-t="dev-last') +
       kv('是否已完成 SAT', '已完成') + kv('SAT 完成时间', o.satDate || '未填写', '', o.satDate ? 'num-font' : 'muted') + '</div>' +
       (people && people.length ? '<div class="od-card mt-card" data-t="people"><div class="row-between od-h3"><span>处理人员</span>' +
         (peopleLink ? '<span class="od-link" data-t="req-assistant">申请协助人</span>' : '') + '</div>' +
@@ -330,7 +330,7 @@
   function detail(o, over) {
     return '<div class="pg-order-detail">' + navBar(o.no, true) + '<div class="page od">' + head(o) + prog(o.prog) + grid(o) +
       (o.notices ? '<div class="nb-card od-notices" data-t="notices">' + o.notices + '</div>' : '') + (o.charge || '') +
-      tabs(o.tabs, o.tab) + '<div class="od-main">' + o.main + '</div><div class="footer-space"></div></div>' + o.foot.html + (over || '') + '</div>';
+      tabs(o.tabs, o.tab) + '<div class="od-main">' + o.main + '</div>' + OD.del(o.del) + '<div class="footer-space"></div></div>' + o.foot.html + (over || '') + '</div>';
   }
 
   /* ---------- 底部弹层 ---------- */
@@ -392,7 +392,7 @@
     rows: [['工单来源', '客户直联'], ['问题类型', '设备故障'], ['维修类型', '现场'], ['紧急程度', '紧急'], ['建单时间', '今天 09:36 · 周明']]
   };
   GUIDE.screen('eng3-new-done', function (s) {
-    var o = Object.assign({}, NEWO, {
+    var o = Object.assign({}, NEWO, { edit: 'direct', del: 'direct',
       prog: { tone: 'gy', icon: 'orders', title: '待认领', line: '等待认领或主管指派', steps: [
         ['cur', 'orders', '认领', '还没有人接，等待认领或主管指派'], ['no', 'location', '到场', '工程师上门，到场打卡'],
         ['no', 'edit', '处理', '现场维修，离场打卡计工时'], ['no', 'check', '完工', '上传照片和签字件，主管验收']] },
@@ -414,6 +414,42 @@
     contact: '邵工', phone: '138 0000 5521', projectNo: 'HT-2024-1127', dev: ['高压反应釜', 'HTR500-24112703', 'HTR-500'], satDate: '2025-01-16',
     rows: [['工单来源', '销售转报'], ['问题类型', '设备故障'], ['维修类型', '现场'], ['紧急程度', '一般'], ['建单时间', '12月5日 16:20 · 林晓']]
   };
+  /* 修改设备资料、删除工单：s.x = new（自己建的，还没人认领）/ help（别人建的，我负责，处理中）/ own（自己建的，已经开始处理）
+   * s.st = fixed 改好了 / wait 等审批 / no 被驳回；s.sheet = 'dev'；s.modal = 'del' | 'ask' */
+  var DEL_WHY3 = '重复建单，和前一张是同一个问题';
+  GUIDE.screen('eng3-edit', function (s) {
+    var x = s.x || 'help', o = Object.assign({}, x === 'help' ? HELP : NEWO), sn = o.dev[1];
+    var fixedSn = sn.slice(0, -2) + sn.slice(-1) + sn.slice(-2, -1), line = '设备 1 编号 「' + sn + '」 → 「' + fixedSn + '」';
+    var dv = { dvProject: o.projectNo, dvName: o.dev[0], dvModel: o.dev[2], dvSn: sn };
+    if (s.st === 'fixed') o.dev = [o.dev[0], fixedSn, o.dev[2]];
+    o.edit = x === 'new' ? 'direct' : 'request'; o.del = x === 'new' ? 'direct' : x === 'own' ? 'request' : '';
+    o.tabs = ['信息', '打卡记录', '附件资料']; o.tab = '信息';
+    if (x === 'new') {
+      o.prog = { tone: 'gy', icon: 'orders', title: '待认领', line: '等待认领或主管指派', steps: [
+        ['cur', 'orders', '认领', '还没有人接，等待认领或主管指派'], ['no', 'location', '到场', '工程师上门，到场打卡'],
+        ['no', 'edit', '处理', '现场维修，离场打卡计工时'], ['no', 'check', '完工', '上传照片和签字件，主管验收']] };
+      o.foot = footer([['claim', '认领']]);
+      o.main = infoTab(o, null);
+    } else {
+      var hrs = x === 'own' ? '1:20' : '3:20';
+      o.prog = { tone: 'or', icon: 'flash', title: '处理中', line: '累计现场 ' + hrs, steps: [
+        ['done', 'orders', '认领', x === 'own' ? '周明 · 今天 09:40 认领' : '周明 · 12月7日 09:40 认领'], ['done', 'location', '到场', x === 'own' ? '12月8日 13:30 首次到场' : '12月7日 13:35 首次到场'],
+        ['cur', 'edit', '处理', '现场 ' + hrs + ' · 当前不在现场'], ['no', 'check', '完工', '上传照片和签字件，主管验收']] };
+      if (s.st === 'wait') {
+        if (x === 'own') o.del = 'wait'; else o.edit = 'wait';
+        o.notices = OD.notice(x === 'own'
+          ? { icon: 'warning', title: '删除工单申请', time: '今天 15:05', text: '周明：删除工单：' + DEL_WHY3, act: 'wait', wait: '等待售后主管审批' }
+          : { icon: 'edit', title: '设备资料修改申请', time: '今天 10:20', text: '周明：修改设备资料：现场铭牌上的编号和工单不一致', lines: [line], act: 'wait', wait: '等待主管审批' });
+      }
+      if (s.st === 'no') o.notices = OD.rejected('删除工单申请已被高远驳回：这张先留着，把前一张作废（删除工单：' + DEL_WHY3 + '）');
+      o.charge = chargeCard('free').replace('12月7日 09:45', x === 'own' ? '今天 09:45' : '12月7日 09:45');
+      o.foot = footer([['transfer', '转交'], ['requestEscalate', '升级服务方式'], ['requestHold', '申请暂停'], ['appoint', '设置预约'], ['checkin', '打卡'], ['complete', '提交完工']]);
+      o.main = workCard(x === 'own' ? null : ['12月7日 周一', '拆检釜盖密封面，发现密封槽有划痕；已报备件，等到货后更换。']) + infoTab(o, [['周明', '负责人', hrs]], true);
+    }
+    return detail(o, (s.sheet === 'dev' ? OD.devSheet(s, o.edit, dv) : '') + (s.modal === 'del' ? OD.delModal() : '') +
+      (s.modal === 'ask' ? OD.ask(s, 'reason', '申请删除工单', '删除原因（必填），主管同意后删除', '提交') : '') + toast(s));
+  });
+
   var HOLD_TEXT = '等备件：温控模块缺货，预计周四到';
   GUIDE.screen('eng3-help', function (s) {
     var req = s.req || [], o = Object.assign({}, HELP);

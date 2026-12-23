@@ -60,6 +60,11 @@
     hideFinger();
     screenEl.dataset.name = '';
     draw();
+    // 直接跳到这一步时，也把这一步讲的那块滚到看得见（最后一次 R(...) 指的地方）
+    var sel = '';
+    step.ops.forEach(function (o) { if (o.op === 'screen') sel = ''; else if (o.op === 'reveal') sel = o.sel; });
+    var el = sel && screenEl.querySelector('[data-t="' + sel + '"]');
+    if (el) reveal(el);
   }
   function reveal(el) {
     // 只滚动设备屏幕内部，不能带着整个网页一起滚；量出来的距离要除以手机的缩放比例
