@@ -1,9 +1,24 @@
-/* 播放引擎：一步一步自己操作；可以暂停、上一步 / 下一步、点步骤直接跳。地址后面加 ?gallery 会把每一步结束时的样子全部摆出来（核对用）。 */
+/* 播放引擎：一步一步自己操作；可以暂停、上一步 / 下一步、点步骤或进度条直接跳。地址后面加 ?gallery 会把每一步结束时的样子全部摆出来（核对用）。
+   页面上的东西（左边的目录、播放条、步骤清单、「新」「更新」标签、下一段）也是这里画的；版式在 page.css。 */
 (function () {
-  var SCREENS = GUIDE.screens, FLOWS = {}, ORDER = [];
+  var SCREENS = GUIDE.screens, FLOWS = {}, ORDER = [], INFO = GUIDE_PAGE;
   GUIDE.flows.forEach(function (f) { FLOWS[f.key] = f.steps; ORDER.push(f); });
   var $ = function (id) { return document.getElementById(id); };
   var esc = h;
+  function ic(n) { return '<svg class="m-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + INFO.icons[n] + '"/></svg>'; }
+
+  /* 最近的更新：哪几段带「新」「更新」，哪几步是新加的 */
+  function fresh(s) { var p = s.split('-'), n = (Date.now() - new Date(+p[0], p[1] - 1, +p[2]).getTime()) / 864e5; return n >= 0 && n < INFO.days; }
+  function md(s) { var p = s.split('-'); return (+p[1]) + '月' + (+p[2]) + '日'; }
+  var tags = {}, newSteps = {}, news = [];
+  INFO.updates.forEach(function (u) {
+    if (!fresh(u.date)) return;
+    var mine = u.items.filter(function (it) { return it.role === INFO.role && FLOWS[it.flow]; });
+    mine.forEach(function (it) { if (!tags[it.flow]) { tags[it.flow] = { kind: it.kind, date: u.date }; newSteps[it.flow] = it.steps || []; } });
+    if (mine.length) news.push({ date: u.date, items: mine });
+  });
+  function badge(kind) { return '<span class="m-badge ' + (kind === 'new' ? 'new' : 'upd') + '">' + (kind === 'new' ? '新' : '更新') + '</span>'; }
+  function label(k) { for (var i = 0; i < ORDER.length; i++) if (ORDER[i].key === k) return ORDER[i].label; return k; }
 
   function render(view) {
     return '<div class="mp">' + (GUIDE.meta[view.name].device === 'laptop' ? '' : WX.status()) + SCREENS[view.name](view.state) + '</div>';
@@ -18,6 +33,11 @@
     v.state.focus = '';
     return v;
   }
+  function stepMs(st) {   // 这一步自己播完大约多久（进度条用）
+    var d = 1700;
+    st.ops.forEach(function (o) { d += o.op === 'wait' ? o.ms : o.op === 'tap' ? 1020 : o.op === 'type' ? 1300 + o.text.length * (o.text.length > 24 ? 35 : 70) : o.op === 'reveal' ? 450 : o.op === 'screen' ? 350 : 0; });
+    return d;
+  }
 
   /* ---------- 核对用：全部摆出来 ---------- */
   if (window.GUIDE_GALLERY || /[?&]gallery/.test(location.search)) {
@@ -31,8 +51,17 @@
     return;
   }
 
-  $('tabs').innerHTML = ORDER.map(function (f) {
-    return '<button class="g-tab" role="tab" data-flow="' + f.key + '" aria-selected="false">' + esc(f.label) + (f.small ? '<small>' + esc(f.small) + '</small>' : '') + '</button>';
+  $('tabs').innerHTML = '<div class="p-nav-t">这个岗位的教程 · ' + ORDER.length + ' 段</div>' + ORDER.map(function (f) {
+    var t = tags[f.key];
+    return '<button class="p-tab" role="tab" data-flow="' + f.key + '" aria-selected="false"><span><b>' + esc(f.label) + '</b>' + (f.small ? '<small>' + esc(f.small) + '</small>' : '') + '</span>' +
+      (t ? badge(t.kind) : '<em>' + f.steps.length + ' 步</em>') + '</button>';
+  }).join('');
+  $('news').innerHTML = news.slice(0, 2).map(function (n) {
+    var added = n.items.filter(function (it) { return it.kind === 'new'; }), changed = n.items.filter(function (it) { return it.kind !== 'new'; });
+    var link = function (it) { return '<button type="button" data-go="' + it.flow + '">' + esc(label(it.flow)) + '</button>'; };
+    return '<span class="p-news-i">' + '<span class="m-badge new">' + md(n.date) + '</span>' +
+      (added.length ? '<span>新增</span>' + added.map(link).join('<span>、</span>') : '') + (added.length && changed.length ? '<span>；</span>' : '') +
+      (changed.length ? changed.map(link).join('<span>、</span>') + '<span>有改动</span>' : '') + '</span>';
   }).join('');
 
   var screenEl = $('screen'), finger = $('finger'), device = $('device');
@@ -43,7 +72,6 @@
   function draw() {
     var m = GUIDE.meta[view.name] || {};
     device.className = 'g-device ' + (m.device === 'laptop' ? 'g-laptop' : 'g-phone');
-    // 电脑后台的画面宽：改成上面一整排电脑、下面是说明和步骤
     document.querySelector('.g-demo').classList.toggle('is-wide', m.device === 'laptop');
     $('where').textContent = m.where || (m.device === 'laptop' ? '电脑后台' : '小程序');
     var keep = screenEl.scrollTop, same = screenEl.dataset.name === view.name;
@@ -53,21 +81,17 @@
   }
   function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function hideFinger() { finger.className = 'g-finger'; }
-
-  /** 把一步的操作瞬间做完，显示这一步结束时的样子（暂停、跳步、减少动效时用） */
   function settle(step) {
     view = applyAll(step);
     hideFinger();
     screenEl.dataset.name = '';
     draw();
-    // 直接跳到这一步时，也把这一步讲的那块滚到看得见（最后一次 R(...) 指的地方）
     var sel = '';
     step.ops.forEach(function (o) { if (o.op === 'screen') sel = ''; else if (o.op === 'reveal') sel = o.sel; });
     var el = sel && screenEl.querySelector('[data-t="' + sel + '"]');
     if (el) reveal(el);
   }
   function reveal(el) {
-    // 只滚动设备屏幕内部，不能带着整个网页一起滚；量出来的距离要除以手机的缩放比例
     var z = screenEl.getBoundingClientRect().width / screenEl.offsetWidth || 1;
     var sr = screenEl.getBoundingClientRect(), er = el.getBoundingClientRect();
     if (er.bottom > sr.bottom - 90 * z) screenEl.scrollTop += (er.bottom - sr.bottom) / z + 110;
@@ -107,20 +131,28 @@
   }
 
   function meta() {
-    var steps = FLOWS[flow], st = steps[cur], who = st.who || '你';
-    $('count').textContent = '第 ' + (cur + 1) + ' 步，共 ' + steps.length + ' 步';
+    var steps = FLOWS[flow], st = steps[cur], who = st.who || '你', last = cur === steps.length - 1, fresh = newSteps[flow] || [];
+    $('count').textContent = '第 ' + (cur + 1) + ' 步 · 共 ' + steps.length + ' 步';
+    $('count2').textContent = (cur + 1) + ' / ' + steps.length;
     $('stepTitle').textContent = st.title;
     $('stepDesc').textContent = st.desc;
-    $('who').textContent = '由' + who + '操作';
-    $('who').className = 'g-who' + (who === '你' ? '' : ' sup');
+    $('who').innerHTML = ic('person') + (who === '你' ? '你来操作' : '由' + esc(who) + '操作');
+    $('who').className = 'p-who' + (who === '你' ? '' : ' sup');
     $('prev').disabled = cur === 0;
-    $('next').disabled = cur === steps.length - 1;
-    $('toggle').textContent = playing ? '暂停' : (cur === steps.length - 1 ? '从头播放' : '继续播放');
-    $('steps').innerHTML = steps.map(function (s, i) {
-      return '<li><button type="button" class="g-step' + (i === cur ? ' cur' : (i < cur ? ' done' : '')) + '" data-i="' + i + '"' +
-        (i === cur ? ' aria-current="step"' : '') + '><span>' + esc(s.title) + '</span></button></li>';
+    $('next').disabled = last;
+    $('toggle').innerHTML = playing ? ic('pause') + '暂停' : (last ? ic('replay') + '从头播放' : ic('play_arrow') + '继续播放');
+    $('seg').innerHTML = steps.map(function (s, i) {
+      return '<button type="button" class="' + (i < cur ? 'done' : i === cur ? 'cur' + (playing ? ' run' : '') : '') + '" data-i="' + i + '" style="--d:' + stepMs(s) + 'ms" aria-label="第 ' + (i + 1) + ' 步" title="' + esc(s.title) + '"></button>';
     }).join('');
-    Array.prototype.forEach.call(document.querySelectorAll('.g-tab'), function (t) { t.setAttribute('aria-selected', t.dataset.flow === flow ? 'true' : 'false'); });
+    $('steps').innerHTML = steps.map(function (s, i) {
+      return '<li><button type="button" class="p-step' + (i === cur ? ' cur' : (i < cur ? ' done' : '')) + '" data-i="' + i + '"' + (i === cur ? ' aria-current="step"' : '') + '>' +
+        '<i>' + (i < cur ? ic('check') : i + 1) + '</i><span>' + esc(s.title) + '</span>' + (fresh.indexOf(i + 1) >= 0 ? badge('new') : '') + '</button></li>';
+    }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('.p-tab'), function (t) { t.setAttribute('aria-selected', t.dataset.flow === flow ? 'true' : 'false'); });
+    var idx = 0; ORDER.forEach(function (f, i) { if (f.key === flow) idx = i; });
+    var nx = ORDER[idx + 1], nb = $('nextFlow');
+    nb.dataset.go = nx ? nx.key : '';
+    nb.innerHTML = '<span><small>' + (nx ? '看完了？下一段' : '这个岗位的教程看完了') + '</small><b>' + (nx ? esc(nx.label) : '回到全部教程') + '</b></span><u>' + ic('arrow_forward') + '</u>';
   }
 
   async function play(i) {
@@ -136,6 +168,15 @@
     else { playing = false; hideFinger(); meta(); }
   }
   function show(i) { token++; playing = false; cur = i; settle(FLOWS[flow][i]); meta(); }
+  function go(k) {
+    if (!FLOWS[k]) return;
+    flow = k;
+    try { history.replaceState(null, '', '#' + flow); } catch (err) { /* 本地文件打开时可能不让改地址 */ }
+    screenEl.dataset.name = '';
+    if (reduced) show(0); else play(0);
+    var t = document.querySelector('.p-tab[data-flow="' + k + '"]');
+    if (t && t.scrollIntoView && window.innerWidth <= 1160) t.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }
 
   $('toggle').addEventListener('click', function () {
     if (playing) show(cur);
@@ -143,19 +184,20 @@
   });
   $('prev').addEventListener('click', function () { if (cur > 0) show(cur - 1); });
   $('next').addEventListener('click', function () { if (cur < FLOWS[flow].length - 1) show(cur + 1); });
-  $('steps').addEventListener('click', function (e) {
-    var b = e.target.closest('.g-step');
-    if (b) show(Number(b.dataset.i));
+  function jump(e) { var b = e.target.closest('[data-i]'); if (b) show(Number(b.dataset.i)); }
+  $('steps').addEventListener('click', jump);
+  $('seg').addEventListener('click', jump);
+  $('tabs').addEventListener('click', function (e) { var t = e.target.closest('.p-tab'); if (t) go(t.dataset.flow); });
+  $('news').addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (b) { go(b.dataset.go); $('demo').scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+  $('nextFlow').addEventListener('click', function () {
+    if (this.dataset.go) { go(this.dataset.go); window.scrollTo({ top: $('demo').getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' }); }
+    else location.href = 'index.html#' + INFO.role;
   });
-  $('tabs').addEventListener('click', function (e) {
-    var t = e.target.closest('.g-tab');
-    if (!t) return;
-    flow = t.dataset.flow;
-    try { history.replaceState(null, '', '#' + flow); } catch (err) { /* 本地文件打开时可能不让改地址 */ }
-    screenEl.dataset.name = '';
-    if (reduced) show(0); else play(0);
-  });
+  var bar = document.querySelector('.m-bar');
+  window.addEventListener('scroll', function () { bar.classList.toggle('is-stuck', window.scrollY > 4); }, { passive: true });
 
   draw(); meta();
+  var sel0 = document.querySelector('.p-tab[aria-selected="true"]');   // 窄屏上目录是一排横着滑的，把选中的那一段滑到看得见
+  if (sel0 && window.innerWidth <= 1160) { var nav = $('tabs'); nav.scrollLeft = Math.max(0, sel0.offsetLeft - nav.offsetLeft - 16); }
   if (playing) play(0);
 })();

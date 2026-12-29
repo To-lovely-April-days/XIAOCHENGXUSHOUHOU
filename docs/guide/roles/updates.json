@@ -47,17 +47,29 @@
    {
     "role": "engineer",
     "flow": "hours",
-    "kind": "update"
+    "kind": "update",
+    "steps": [
+     5,
+     6
+    ]
    },
    {
     "role": "supervisor",
     "flow": "punch",
-    "kind": "update"
+    "kind": "update",
+    "steps": [
+     6,
+     7,
+     8
+    ]
    },
    {
     "role": "supervisor-pc",
     "flow": "hours",
-    "kind": "update"
+    "kind": "update",
+    "steps": [
+     8
+    ]
    },
    {
     "role": "common",

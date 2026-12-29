@@ -118,26 +118,44 @@ def roles():
     return sorted(out, key=lambda d: d.get('order', 99))
 
 
+def logo_html():
+    f = HERE / 'supervisor-pc/screens-0-logo.js'
+    m = re.search(r"mark:\s*'([^']+)'", f.read_text(encoding='utf-8')) if f.exists() else None
+    return '<img alt="" src="%s">' % m.group(1) if m else ''
+
+
+def load_updates():
+    return sorted(json.loads(read('updates.json')), key=lambda u: u['date'], reverse=True) if (HERE / 'updates.json').exists() else []
+
+
 def build_role(d, css):
     folder = HERE / d['key']
+    # 页面上「新」「更新」标签、哪几步是新加的、用到的图标，交给 engine.js
+    info = {'role': d['key'], 'days': TAG_DAYS, 'icons': {k: ICONS[k] for k in ('play_arrow', 'pause', 'replay', 'check', 'arrow_forward', 'person')},
+            'updates': [{'date': u['date'], 'items': [it for it in u['items'] if it['role'] == d['key']]} for u in load_updates()]}
+    info['updates'] = [u for u in info['updates'] if u['items']]
     js = [icons_js(), assets_js(), read('common.js')]
     js += [f.read_text(encoding='utf-8') for f in sorted(folder.glob('screens*.js'))]
     js += [f.read_text(encoding='utf-8') for f in sorted(folder.glob('flows*.js'))]
+    js.append('var GUIDE_PAGE = %s;' % json.dumps(info, ensure_ascii=False))
     js.append(read('engine.js'))
     faq = ''
     if (folder / 'faq.json').exists():
-        import html as _h
         items = json.loads((folder / 'faq.json').read_text(encoding='utf-8'))
-        faq = ('<section class="g-faq" id="faq" aria-label="常见情况"><h2>常见情况</h2><dl>' +
-               ''.join('<div><dt>%s</dt><dd>%s</dd></div>' % (_h.escape(x['q']), _h.escape(x['a'])) for x in items) + '</dl></section>')
-    html = (read('page.html').replace('/*CSS*/', css).replace('<!--TITLE-->', d['title']).replace('<!--LEDE-->', d['lede']).replace('<!--FAQ-->', faq)
+        faq = ('  <section class="p-faq" id="faq" aria-label="常见问题"><h2>常见问题</h2><div class="p-faq-l">' +
+               ''.join('<details><summary><span>%s</span>%s</summary><p>%s</p></details>' % (_html.escape(x['q']), svg('expand_more'), _html.escape(x['a'])) for x in items) + '</div></section>')
+    page = read('page.html')
+    for name in ICONS:
+        page = page.replace('<!--ic:%s-->' % name, svg(name))
+    page = (page.replace('/*CSS*/', css + '\n' + read('index.css') + '\n' + read('page.css')).replace('<!--LOGO-->', logo_html()).replace('<!--ROLE-->', d['key'])
+            .replace('<!--NAME-->', _html.escape(d['name'])).replace('<!--LEDE-->', _html.escape(d['lede'])).replace('<!--FAQ-->', faq)
             .replace('/*JS*/', '\n'.join(js).replace('</script', '<\\/script')))
     out = HERE / 'out'
     out.mkdir(exist_ok=True)
-    (out / (d['key'] + '.html')).write_text(html, encoding='utf-8')
+    (out / (d['key'] + '.html')).write_text(page, encoding='utf-8')
     # 核对用：每一步结束时的样子全部摆出来
-    (out / (d['key'] + '-gallery.html')).write_text(html.replace('<script>', '<script>window.GUIDE_GALLERY = true;', 1), encoding='utf-8')
-    print('written', d['key'] + '.html', len(html) // 1024, 'KB')
+    (out / (d['key'] + '-gallery.html')).write_text(page.replace('<script>', '<script>window.GUIDE_GALLERY = true;', 1), encoding='utf-8')
+    print('written', d['key'] + '.html', len(page) // 1024, 'KB')
 
 
 # ---------------------------------------------------------------- 目录页
@@ -151,6 +169,13 @@ ICONS = {
     'close': 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
     'history': 'M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z',
     'expand_more': 'M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z',
+    'arrow_back': 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+    'chevron_right': 'M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z',
+    'skip_previous': 'M6 6h2v12H6zm3.5 6l8.5 6V6z',
+    'skip_next': 'M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z',
+    'pause': 'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
+    'replay': 'M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z',
+    'person': 'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z',
 }
 TAG_DAYS = 30          # 「新」「更新」标签保留几天
 LOG_SHOWN = 3          # 更新记录先显示几条，再早的收起来
@@ -259,7 +284,7 @@ def build_index(all_roles, css):
     names = {d['key']: d['name'] for d in all_roles}
     labels = {(k, f['key']): f['label'] for k, fl in data.items() for f in fl}
     labels[('common', 'faq')] = '常见问题'
-    updates = sorted(json.loads(read('updates.json')), key=lambda u: u['date'], reverse=True)
+    updates = load_updates()
     for u in updates:
         for it in u['items']:
             if (it['role'], it['flow']) not in labels:
@@ -331,10 +356,7 @@ def build_index(all_roles, css):
         more = '<button type="button" class="m-tbtn m-more" id="more">更早的更新%s</button>' % svg('expand_more') if len(updates) > LOG_SHOWN else ''
         log = '  <section class="m-log" id="log"><h2>更新记录</h2><ol>%s</ol>%s</section>' % (lis, more)
 
-    logo = ''
-    m = re.search(r"mark:\s*'([^']+)'", read('supervisor-pc/screens-0-logo.js')) if (HERE / 'supervisor-pc/screens-0-logo.js').exists() else None
-    if m:
-        logo = '<img alt="" src="%s">' % m.group(1)
+    logo = logo_html()
     dir_data = {'days': TAG_DAYS, 'first': all_roles[0]['key'], 'who': {d['key']: d.get('who', '') for d in all_roles}, 'covers': cover_urls,
                 'updates': [{'date': u['date'], 'items': [{'role': it['role'], 'flow': it['flow'], 'kind': it['kind']} for it in u['items']]} for u in updates]}
     page = read('index.html')

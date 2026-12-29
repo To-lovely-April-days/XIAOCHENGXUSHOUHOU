@@ -1,20 +1,21 @@
 # 按角色的操作教程 · 怎么写
 
-教程是一个会自己操作的手机：左边手机里是小程序的画面，右边是步骤。**画面必须和现在的小程序一模一样**——
+教程是一个会自己操作的手机：左边选看哪一段，中间手机里是小程序的画面，右边是这一步的说明和步骤。**画面必须和现在的小程序一模一样**——
 样式不用写，`build.py` 会把 `miniprogram/**/*.wxss` 全部转成网页样式；你要做的是照着 wxml 把结构和类名原样拼出来。
 
 ## 目录
 
 ```
 common.js      共用的小工具：GUIDE.screen / GUIDE.flow、S W P T X R、h、ico、avatar、urgency、WX.*、navBar、tabbar
-engine.js      播放引擎（不用改）
-chrome.css     网页本身的版式（不用改）
+engine.js      播放引擎，岗位页上的目录、播放条、步骤清单、标签也是它画的（不用改）
+page.html / page.css   岗位页的模板和版式（Google Material 的样子；不用改）
+chrome.css     手机 / 电脑外框、手指、核对页（不用改）
 frame.css      手机外框、微信自带的弹窗等（缺什么微信原生的东西可以加在这里）
 <角色>/meta.json、screens-*.js、flows-*.js
 out/<角色>.html          成品
 out/<角色>-gallery.html  每一步结束时的样子全部摆出来（核对用）
-index.html / index.css / index.js   目录页（Google Material 的样子，和各角色的教程页不是一套版式）
-updates.json   更新记录：目录页上的「新」「更新」标签、最上面的大卡片、最下面的「更新记录」都从这里来
+index.html / index.css / index.js   目录页；index.css 里的颜色、顶栏、标签（--m-*、.m-bar、.m-badge…）岗位页也在用
+updates.json   更新记录：目录页和岗位页上的「新」「更新」标签、目录页最上面的大卡片和最下面的「更新记录」都从这里来
 covers.json    目录页每段教程的封面用哪一步的画面（不写就自动挑）
 out/index.html、out/covers-<角色>.js   目录页成品和它的封面（一个角色一个文件，点到哪个岗位才加载哪个）
 ```
@@ -26,13 +27,14 @@ out/index.html、out/covers-<角色>.js   目录页成品和它的封面（一�
 ```json
 { "date": "2026-12-29", "title": "一句话说改了什么", "desc": "再补一句说明（可以不写）",
   "items": [ { "role": "engineer", "flow": "supp", "kind": "new" },        // 新增的一段 → 「新」
-             { "role": "supervisor", "flow": "punch", "kind": "update" },   // 步骤有增减、做法变了 → 「更新」
+             { "role": "supervisor", "flow": "punch", "kind": "update", "steps": [6, 7, 8] },   // 步骤有增减、做法变了 → 「更新」；steps = 哪几步是新加的（从 1 数，可以不写）
              { "role": "common", "flow": "faq", "kind": "update" } ] }       // 常见问题用 flow: "faq"
 ```
 
 - `role` 是角色文件夹的名字，`flow` 是 `GUIDE.flow('这个名字', …)`；写错了生成时会报错。
 - 标签是打开页面时按日期算的：从 `date` 起保留 30 天（build.py 的 `TAG_DAYS`），到期自己消失，不用回来删。更新记录里那一条一直留着。
 - 只改了措辞、步骤没变的不用写进来，免得满页都是标签。
+- 岗位页上：左边目录里这一段带同样的标签，标题下面有一行「哪天新增 / 改了什么」，`steps` 里写的那几步在右边步骤清单上带「新」。
 - 想让这次更新占最上面那张浅蓝色的大卡片，就给它加 `feature`（标题两行、一句说明、最多两个按钮、最多两部手机；手机用哪一段的第几步、滚到哪个 `data-t`）。照 `updates.json` 里现成的那条抄。大卡片始终显示最新一条带 `feature` 的更新。
 - 封面默认从每段中间那一步往两边找一个没有弹窗盖着的画面。想指定就在 `covers.json` 里写：`{ "engineer/claim": { "step": 2, "sel": "tab-orders" } }`（`step` 从 1 数，和教程页上的「第几步」一样；`sel` 是要滚到眼前的那个 `data-t`，可以不写）。
 - 封面是把画面代码真的跑一遍得到的，用 macOS 自带的 `osascript`。在别的系统上生成，目录页照样出来，只是没有封面。
@@ -79,7 +81,7 @@ GUIDE.flow('claim', '接单', '在大厅认领工单', [
 
 ## 不要做的事
 
-- 不要改 `miniprogram/`、`server/` 下的任何文件，不要改 common.js / engine.js / build.py / chrome.css / index.*（需要共用的新工具，写在自己的 screens 文件里；确实要加微信原生样式可以在 frame.css **末尾追加**）。
+- 不要改 `miniprogram/`、`server/` 下的任何文件，不要改 common.js / engine.js / build.py / chrome.css / page.* / index.*（需要共用的新工具，写在自己的 screens 文件里；确实要加微信原生样式可以在 frame.css **末尾追加**）。
 - 不要 git commit / push，不要打开浏览器。
 - 写完跑 `python3 docs/guide/roles/build.py <角色>`，再用下面的命令检查脚本语法（没有 node）：
   `osascript -l JavaScript -e 'ObjC.import("Foundation"); var s=$.NSString.stringWithContentsOfFileEncodingError("<文件绝对路径>",4,null).js; try{new Function(s); "ok"}catch(e){"BAD "+e}'`
