@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex">
+<title>设计稿 · 教程目录页</title><style>/* 网页本身的版式：跟小程序一个风格——浅灰底、白色圆角卡片、蓝色强调、深色文字 */
+:root { --g-bg: #F6F6F4; --g-card: #FFFFFF; --g-ink: #1D1D1F; --g-ink2: #6E6E73; --g-ink3: #8A8A8E; --g-line: #E6E8EE; --g-blue: #5B77F0; --g-blue-t: #3D56C4; --g-blue-s: #EEF1FE; --g-green: #2FA35A; }
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--g-bg); color: var(--g-ink); font-family: -apple-system, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif; font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.g-wrap { max-width: 1120px; margin: 0 auto; padding: 36px 24px 72px; }
+.g-eyebrow { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 8px; background: var(--g-blue-s); color: var(--g-blue-t); font-size: 13px; font-weight: 600; }
+h1 { margin: 14px 0 6px; font-size: 30px; line-height: 1.3; font-weight: 700; letter-spacing: 0; }
+.g-lede { margin: 0; max-width: 640px; color: var(--g-ink2); font-size: 15px; }
+
+/* 选要看哪一段：和小程序里「维修工单 / 安装调试」那种页签一个样子 */
+.g-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 20px; }
+.g-tab { height: 44px; padding: 0 18px; border: 0; border-radius: 12px; background: transparent; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: #3A3A3C; }
+.g-tab small { font-size: 12px; color: var(--g-ink3); font-weight: 400; }
+.g-tab[aria-selected="true"] { background: var(--g-card); font-weight: 600; color: var(--g-ink); box-shadow: inset 0 0 0 1px #DCDCE0, 0 1px 2px rgba(0, 0, 0, .05); }
+
+.g-demo { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 24px; align-items: start; }
+.g-stage { position: relative; border-radius: 28px; background: #ECECEA; padding: 20px 16px 28px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.g-where { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 14px; border-radius: 15px; background: var(--g-card); font-size: 13px; font-weight: 600; color: var(--g-ink); }
+.g-where i { width: 8px; height: 8px; border-radius: 50%; background: var(--g-blue); }
+
+/* 手机 */
+.g-device { position: relative; flex: none; }
+.g-phone { width: 393px; height: 798px; border-radius: 52px; padding: 9px; background: #1D1D1F; box-shadow: 0 24px 60px rgba(20, 30, 60, .22), 0 2px 6px rgba(20, 30, 60, .12); zoom: .95; }
+.g-screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 44px; background: #F6F6F4; transform: translateZ(0); font-size: 14px; }
+.g-scroll { height: 100%; overflow-y: auto; scrollbar-width: none; }
+.g-scroll::-webkit-scrollbar { display: none; }
+.g-finger { position: absolute; z-index: 4000; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; pointer-events: none; background: rgba(91, 119, 240, .22); border: 2px solid rgba(91, 119, 240, .85); opacity: 0;
+  transition: left .55s cubic-bezier(.3, .7, .2, 1), top .55s cubic-bezier(.3, .7, .2, 1), opacity .2s; }
+.g-finger.on { opacity: 1; }
+.g-finger.press { animation: gpress .38s ease; }
+@keyframes gpress { 40% { transform: scale(.62); background: rgba(91, 119, 240, .5); } }
+
+/* 右边：这一步的说明（白卡片）、播放控制、步骤清单 */
+.g-side { position: sticky; top: 20px; display: flex; flex-direction: column; gap: 14px; }
+.g-now { background: var(--g-card); border-radius: 24px; padding: 22px 24px; box-shadow: 0 1px 3px rgba(20, 30, 60, .08), inset 0 0 0 1px var(--g-line); }
+.g-now-count { font-size: 13px; font-weight: 600; color: var(--g-blue-t); }
+.g-now h2 { margin: 6px 0 8px; font-size: 21px; line-height: 1.4; font-weight: 700; }
+.g-now p { margin: 0; color: #3A3A3C; font-size: 15px; line-height: 1.7; }
+.g-who { display: inline-flex; align-items: center; height: 26px; margin-top: 14px; padding: 0 10px; border-radius: 8px; background: #E6F6EA; color: #1E7A3C; font-size: 12px; font-weight: 600; }
+.g-who.sup { background: #FDF0DC; color: #9A5B00; }
+.g-controls { display: flex; gap: 10px; }
+.g-btn { flex: 1; height: 48px; border: 0; border-radius: 14px; background: var(--g-card); box-shadow: inset 0 0 0 1px #DCDCE0; font-size: 15px; font-weight: 600; color: var(--g-ink); }
+.g-btn.main { flex: 1.6; background: var(--g-blue); color: #FFFFFF; box-shadow: none; }
+.g-btn:disabled { opacity: .4; cursor: default; }
+.g-btn:not(:disabled):hover { opacity: .88; }
+
+/* 步骤清单：和工单详情里「处理步骤」一个样子——左边圆点连线，右边一步一张卡片 */
+.g-steps { list-style: none; margin: 4px 0 0; padding: 0; counter-reset: gs; }
+.g-steps li { position: relative; padding-left: 40px; counter-increment: gs; }
+.g-steps li + li { margin-top: 8px; }
+.g-steps li::before { content: counter(gs); position: absolute; left: 4px; top: 12px; width: 24px; height: 24px; border-radius: 50%; background: #E3E3E1; color: #6E6E73; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; z-index: 1; }
+.g-steps li::after { content: ""; position: absolute; left: 15px; top: 36px; bottom: -20px; width: 2px; background: #E3E3E1; }
+.g-steps li:last-child::after { display: none; }
+.g-steps li:has(.done)::before { content: "✓"; background: var(--g-green); color: #FFFFFF; }
+.g-steps li:has(.done)::after { background: var(--g-green); opacity: .45; }
+.g-steps li:has(.cur)::before { background: var(--g-blue); color: #FFFFFF; box-shadow: 0 0 0 4px var(--g-blue-s); }
+.g-step { width: 100%; min-height: 48px; padding: 12px 16px; border: 0; border-radius: 16px; background: var(--g-card); box-shadow: inset 0 0 0 1px var(--g-line); text-align: left; font-size: 14px; line-height: 1.5; color: #3A3A3C; display: block; }
+.g-step.cur { background: var(--g-blue-s); box-shadow: inset 0 0 0 1.5px var(--g-blue); color: var(--g-ink); font-weight: 600; }
+.g-step.done { color: var(--g-ink2); }
+.g-step:hover { background: #FAFBFD; }
+.g-step.cur:hover { background: var(--g-blue-s); }
+
+@media (max-width: 960px) {
+  .g-demo { grid-template-columns: minmax(0, 1fr); }
+  .g-side { position: static; }
+}
+@media (max-width: 440px) {
+  .g-wrap { padding: 24px 12px 56px; }
+  .g-stage { padding: 14px 4px 20px; border-radius: 24px; }
+  .g-phone { zoom: .86; }
+  h1 { font-size: 25px; }
+}
+@media (max-width: 380px) { .g-phone { zoom: .78; } }
+
+a.g-eyebrow { text-decoration: none; }
+/* 电脑后台的外框 */
+.g-laptop { width: 100%; max-width: 760px; border-radius: 16px; background: #1D1D1F; padding: 30px 8px 8px; box-shadow: 0 24px 60px rgba(20, 30, 60, .22); }
+.g-laptop::before { content: "shouhou.sh-htlab.com/admin"; position: absolute; top: 8px; left: 16px; right: 16px; font-size: 11px; color: #9A9AA0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.g-laptop .g-screen { border-radius: 10px; height: 470px; background: #FFFFFF; }
+/* 目录页 */
+.g-roles { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 28px; }
+.g-role { display: flex; flex-direction: column; gap: 6px; padding: 22px 24px; border-radius: 24px; background: var(--g-card); box-shadow: 0 1px 3px rgba(20, 30, 60, .08), inset 0 0 0 1px var(--g-line); text-decoration: none; color: var(--g-ink); }
+.g-role b { font-size: 19px; }
+.g-role span { color: var(--g-ink2); font-size: 14px; line-height: 1.6; flex: 1; }
+.g-role i { font-style: normal; font-size: 14px; font-weight: 600; color: var(--g-blue-t); margin-top: 8px; }
+.g-role:hover { box-shadow: 0 6px 18px rgba(20, 30, 60, .12), inset 0 0 0 1px var(--g-blue); }
+/* 核对用：全部摆出来 */
+.g-gallery { padding: 20px; }
+.g-gallery h2 { font-size: 18px; margin: 28px 0 10px; }
+.g-gallery-row { display: flex; flex-wrap: wrap; gap: 18px; }
+.g-gallery figure { margin: 0; width: 216px; }
+.g-gallery .g-phone { zoom: .55; }
+.g-gallery .g-laptop { zoom: .55; max-width: none; width: 760px; }
+.g-gallery figure:has(.g-laptop) { width: 430px; }
+.g-gallery figcaption { margin-top: 6px; font-size: 12px; line-height: 1.4; color: #3A3A3C; }
+
+/* 常见情况 */
+.g-faq { margin-top: 40px; }
+.g-faq h2 { font-size: 21px; margin: 0 0 14px; }
+.g-faq dl { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.g-faq dl > div { background: var(--g-card); border-radius: 20px; padding: 18px 20px; box-shadow: inset 0 0 0 1px var(--g-line); }
+.g-faq dt { font-weight: 600; font-size: 15px; }
+.g-faq dd { margin: 6px 0 0; color: #3A3A3C; font-size: 14px; line-height: 1.7; }
+
+/* ===== 这次设计新加的 ===== */
+.g-tag { flex: none; display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 6px; font-size: 12px; line-height: 1; font-weight: 600; font-style: normal; letter-spacing: 0; white-space: nowrap; }
+.g-tag.new { background: var(--g-blue); color: #FFFFFF; }
+.g-tag.upd { background: var(--g-blue-s); color: var(--g-blue-t); }
+.g-tag.sm { height: 18px; padding: 0 6px; font-size: 11px; vertical-align: 1px; margin-left: 4px; }
+/* 最近更新 */
+.g-news { margin-top: 28px; padding: 20px 24px 6px; border-radius: 24px; background: var(--g-card); box-shadow: 0 1px 3px rgba(20, 30, 60, .08), inset 0 0 0 1px var(--g-line); }
+.g-news-h { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+.g-news-h h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.g-news-h span { font-size: 12px; color: var(--g-ink3); }
+.g-news-row { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 4px 12px; padding: 14px 0; border-top: 1px solid var(--g-line); }
+.g-news-row:first-of-type { border-top: 0; }
+.g-news-row time { font-size: 14px; font-weight: 600; color: var(--g-ink); font-variant-numeric: tabular-nums; line-height: 24px; }
+.g-news-row p { margin: 0; font-size: 15px; line-height: 24px; color: var(--g-ink); }
+.g-news-l { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; }
+.g-news-l a { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 600; color: var(--g-blue-t); text-decoration: none; line-height: 24px; }
+.g-news-l a small { font-size: 13px; font-weight: 400; color: var(--g-ink3); }
+.g-news-l a small::after { content: " ·"; }
+.g-news-l a i { font-style: normal; color: var(--g-ink3); font-weight: 400; }
+.g-news-l a:hover { text-decoration: underline; }
+.g-news-more { display: block; padding: 12px 0; border-top: 1px solid var(--g-line); font-size: 14px; color: var(--g-ink2); text-decoration: none; }
+/* 目录：一个岗位一块，里面一行一段教程 */
+.g-dir-t { margin: 32px 0 14px; font-size: 21px; font-weight: 700; }
+.g-dir { columns: 2; column-gap: 16px; }
+.g-dirp { break-inside: avoid; margin: 0 0 16px; padding: 6px 24px 8px; border-radius: 24px; background: var(--g-card); box-shadow: 0 1px 3px rgba(20, 30, 60, .08), inset 0 0 0 1px var(--g-line); }
+.g-dirp-h { display: flex; align-items: center; gap: 12px; padding: 16px 0 14px; text-decoration: none; color: var(--g-ink); }
+.g-dirp-h > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.g-dirp-h b { font-size: 19px; line-height: 1.4; }
+.g-dirp-h small { font-size: 13px; color: var(--g-ink2); }
+.g-dirp-h em { flex: none; display: inline-flex; align-items: center; gap: 6px; font-style: normal; font-size: 13px; font-weight: 600; color: var(--g-blue-t); font-variant-numeric: tabular-nums; }
+.g-dirp-h em u { width: 7px; height: 7px; border-radius: 50%; background: var(--g-blue); }
+.g-sec { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 0; border-top: 1px solid var(--g-line); text-decoration: none; color: var(--g-ink); }
+.g-sec-m { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.g-sec-m b { font-size: 15px; font-weight: 600; }
+.g-sec-m small { font-size: 13px; color: var(--g-ink3); }
+.g-sec-n { flex: none; width: 40px; text-align: right; font-size: 13px; color: var(--g-ink3); font-variant-numeric: tabular-nums; }
+.g-sec i { flex: none; font-style: normal; color: #B4B4B9; font-size: 16px; }
+.g-sec:hover b { color: var(--g-blue-t); }
+@media (max-width: 800px) { .g-dir { columns: 1; } .g-news-row { grid-template-columns: minmax(0, 1fr); } .g-news, .g-dirp { padding-left: 18px; padding-right: 18px; } }
+/* 岗位页：页签上的标签 */
+.g-tab .g-tag { margin-left: 2px; }
+.g-note-line { margin: 14px 0 0; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 14px; border-radius: 12px; background: var(--g-card); box-shadow: inset 0 0 0 1px var(--g-line); font-size: 14px; color: #3A3A3C; }
+.g-note-line time { font-weight: 600; color: var(--g-ink); font-variant-numeric: tabular-nums; }
+.g-note-line a { color: var(--g-blue-t); font-weight: 600; text-decoration: none; }
+/* ===== 只是设计稿用的：分隔和说明，不会出现在页面上 ===== */
+.d-sep { margin: 72px 0 0; padding: 20px 0 0; border-top: 2px dashed #C9C9CE; }
+.d-sep h3 { margin: 0 0 4px; font-size: 16px; }
+.d-sep p { margin: 0 0 18px; color: var(--g-ink2); font-size: 14px; max-width: 760px; }
+.d-bar { background: #1D1D1F; color: #FFFFFF; font-size: 13px; padding: 8px 24px; }
+.d-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.d-opt { padding: 4px 20px 10px; border-radius: 20px; background: var(--g-card); box-shadow: inset 0 0 0 1px var(--g-line); }
+.d-opt h4 { margin: 14px 0 2px; font-size: 15px; }
+.d-opt > p { margin: 0 0 10px; font-size: 13px; color: var(--g-ink2); max-width: none; }
+.g-tag.dot { background: none; padding: 0; color: var(--g-blue-t); gap: 5px; }
+.g-tag.dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--g-blue); }
+.g-tag.dot.old::before { background: none; box-shadow: inset 0 0 0 1.5px var(--g-blue); }
+.g-tag.dated { background: var(--g-blue-s); color: var(--g-blue-t); font-variant-numeric: tabular-nums; }
+@media (max-width: 800px) { .d-opts { grid-template-columns: minmax(0, 1fr); } }
+</style></head><body>
+<div class="d-bar">设计稿 · 教程目录页（还没做进线上）。虚线以上是目录页本身，虚线以下是岗位页里的样子和标签样式备选。</div>
+<div class="g-wrap">
+  <header>
+    <div class="g-eyebrow">霍桐售后工单 · 使用教程</div>
+    <h1>你是哪个岗位？</h1>
+    <p class="g-lede">找到自己的岗位，点要看的那一段。里面的手机会把操作自己演示一遍，界面和你手机里的小程序一样。</p>
+  </header>
+  
+<section class="g-news" aria-label="最近更新">
+  <div class="g-news-h"><h2>最近更新</h2><span>标签保留 30 天，之后自动消失</span></div>
+  <div class="g-news-row"><time>12月29日</time><div><p>忘了打离场卡，工程师可以自己申请补卡，售后主管审批。</p><div class="g-news-l"><a href="../out/engineer.html#supp"><small>售后工程师</small>申请补卡<i>›</i></a><a href="../out/engineer.html#hours"><small>售后工程师</small>看我的工时<i>›</i></a><a href="../out/supervisor.html#punch"><small>售后主管</small>打卡异常和补卡<i>›</i></a><a href="../out/supervisor-pc.html#hours"><small>电脑后台</small>工时、打卡和导出<i>›</i></a><a href="../out/common.html#"><small>所有人先看</small>常见问题<i>›</i></a></div></div></div>
+  <div class="g-news-row"><time>12月23日</time><div><p>修改设备资料、删除工单要申请和审批；申请满 3 天没处理，系统会再提醒。</p><div class="g-news-l"><a href="../out/engineer.html#device"><small>售后工程师</small>修改设备资料<i>›</i></a><a href="../out/engineer.html#delete"><small>售后工程师</small>删除工单<i>›</i></a><a href="../out/sales.html#device"><small>销售</small>修改设备资料<i>›</i></a><a href="../out/sales.html#delete"><small>销售</small>删除工单<i>›</i></a><a href="../out/sales-manager.html#delete"><small>销售主管</small>审批删除工单<i>›</i></a><a href="../out/supervisor.html#changes"><small>售后主管</small>审批改资料和删除<i>›</i></a><a href="../out/supervisor-pc.html#changes"><small>电脑后台</small>审批申请和删除工单<i>›</i></a></div></div></div>
+  <a class="g-news-more" href="#">更早的更新 ›</a>
+</section>
+  <h2 class="g-dir-t">全部教程</h2>
+  <div class="g-dir"><section class="g-dirp"><a class="g-dirp-h" href="../out/common.html"><span><b>所有人先看</b><small>注册、登录、提醒和通知，谁都用得到</small></span><em><u></u>1 处更新</em></a><a class="g-sec" href="../out/common.html#register"><span class="g-sec-m"><b>我还没有账号</b><small>先注册</small></span><span class="g-sec-n">9 步</span><i>›</i></a><a class="g-sec" href="../out/common.html#login"><span class="g-sec-m"><b>已经有账号</b><small>直接登录</small></span><span class="g-sec-n">4 步</span><i>›</i></a><a class="g-sec" href="../out/common.html#remind"><span class="g-sec-m"><b>开启工单提醒</b><small>微信通知</small></span><span class="g-sec-n">5 步</span><i>›</i></a><a class="g-sec" href="../out/common.html#inbox"><span class="g-sec-m"><b>看通知</b><small>小程序里的通知</small></span><span class="g-sec-n">5 步</span><i>›</i></a><a class="g-sec" href="../out/common.html#profile"><span class="g-sec-m"><b>换头像、改密码</b><small>在「我的」里</small></span><span class="g-sec-n">5 步</span><i>›</i></a><a class="g-sec" href="../out/common.html"><span class="g-sec-m"><b>常见问题</b><small>登录不上、收不到提醒、忘了打卡……</small></span><span class="g-tag upd ">更新</span><span class="g-sec-n">24 条</span><i>›</i></a></section><section class="g-dirp"><a class="g-dirp-h" href="../out/engineer.html"><span><b>售后工程师</b><small>接单、上门打卡、完工、工时</small></span><em><u></u>4 处更新</em></a><a class="g-sec" href="../out/engineer.html#claim"><span class="g-sec-m"><b>接单</b><small>在大厅认领工单</small></span><span class="g-sec-n">4 步</span><i>›</i></a><a class="g-sec" href="../out/engineer.html#punch"><span class="g-sec-m"><b>上门打卡</b><small>预约、到场、离场</small></span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="../out/engineer.html#worklog"><span class="g-sec-m"><b>写每日工作</b><small>在工单详情里写、看</small></span><span class="g-sec-n">5 步</span><i>›</i></a><a class="g-sec" href="../out/engineer.html#complete"><span class="g-sec-m"><b>提交完工</b><small>填完工信息、传照片和登记表</small></span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="../out/engineer.html#hours"><span class="g-sec-m"><b>看我的工时</b><small>按月看、每天的明细</small></span><span class="g-tag upd ">更新</span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="../out/engineer.html#supp"><span class="g-sec-m"><b>申请补卡</b><small>忘了打离场卡</small></span><span class="g-tag new ">新</span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="../out/engineer.html#new"><span class="g-sec-m"><b>自己新建工单</b><small>客户直接找到你时</small></span><span class="g-sec-n">8 步</span><i>›</i></a><a class="g-sec" href="../out/engineer.html#help"><span class="g-sec-m"><b>协助 · 暂停 · 转交</b><small>一个人搞不定、要等、要换人</small></span><span class="g-sec-n">8 步</span><i>›</i></a><a class="g-sec" href="../out/engineer.html#charge"><span class="g-sec-m"><b>收费确认</b><small>这张单要不要收费</small></span><span class="g-sec-n">6 步</span><i>›</i></a><a class="g-sec" href="../out/engineer.html#factory"><span class="g-sec-m"><b>返厂维修</b><small>设备寄回工厂修</small></span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="../out/engineer.html#device"><span class="g-sec-m"><b>修改设备资料</b><small>铭牌和工单对不上</small></span><span class="g-tag new ">新</span><span class="g-sec-n">5 步</span><i>›</i></a><a class="g-sec" href="../out/engineer.html#delete"><span class="g-sec-m"><b>删除工单</b><small>自己建错了、重复了</small></span><span class="g-tag new ">新</span><span class="g-sec-n">5 步</span><i>›</i></a></section><section class="g-dirp"><a class="g-dirp-h" href="../out/sales.html"><span><b>销售</b><small>替客户报修、看进度、报价、客户</small></span><em><u></u>2 处更新</em></a><a class="g-sec" href="../out/sales.html#new"><span class="g-sec-m"><b>新建工单</b><small>替客户报修</small></span><span class="g-sec-n">8 步</span><i>›</i></a><a class="g-sec" href="../out/sales.html#track"><span class="g-sec-m"><b>看工单进度</b><small>单子走到哪一步了</small></span><span class="g-sec-n">6 步</span><i>›</i></a><a class="g-sec" href="../out/sales.html#shared"><span class="g-sec-m"><b>售后分享给我的单</b><small>售后建的单，分享给你看</small></span><span class="g-sec-n">5 步</span><i>›</i></a><a class="g-sec" href="../out/sales.html#price"><span class="g-sec-m"><b>提价格建议</b><small>给主管一个参考价</small></span><span class="g-sec-n">5 步</span><i>›</i></a><a class="g-sec" href="../out/sales.html#quote"><span class="g-sec-m"><b>收费报价</b><small>工程师说要收费，你来报价</small></span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="../out/sales.html#customers"><span class="g-sec-m"><b>客户</b><small>客户资料和报修记录</small></span><span class="g-sec-n">8 步</span><i>›</i></a><a class="g-sec" href="../out/sales.html#device"><span class="g-sec-m"><b>修改设备资料</b><small>型号、编号填错了</small></span><span class="g-tag new ">新</span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="../out/sales.html#delete"><span class="g-sec-m"><b>删除工单</b><small>建错了、重复了</small></span><span class="g-tag new ">新</span><span class="g-sec-n">7 步</span><i>›</i></a></section><section class="g-dirp"><a class="g-dirp-h" href="../out/sales-manager.html"><span><b>销售主管</b><small>审核收费、审批删除、销售转单</small></span><em><u></u>1 处更新</em></a><a class="g-sec" href="../out/sales-manager.html#review"><span class="g-sec-m"><b>审核收费</b><small>销售报了价，你来把关</small></span><span class="g-sec-n">6 步</span><i>›</i></a><a class="g-sec" href="../out/sales-manager.html#delete"><span class="g-sec-m"><b>审批删除工单</b><small>销售要删已经开始处理的单</small></span><span class="g-tag new ">新</span><span class="g-sec-n">6 步</span><i>›</i></a><a class="g-sec" href="../out/sales-manager.html#team"><span class="g-sec-m"><b>人员管理和转单</b><small>销售离职或换岗时，把他的单转给别人</small></span><span class="g-sec-n">8 步</span><i>›</i></a></section><section class="g-dirp"><a class="g-dirp-h" href="../out/supervisor.html"><span><b>售后主管</b><small>在小程序里派单、审批、验收、补卡</small></span><em><u></u>2 处更新</em></a><a class="g-sec" href="../out/supervisor.html#assign"><span class="g-sec-m"><b>指派和改派</b><small>把单交给工程师</small></span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="../out/supervisor.html#requests"><span class="g-sec-m"><b>审批暂停和协助人</b><small>工程师的申请</small></span><span class="g-sec-n">5 步</span><i>›</i></a><a class="g-sec" href="../out/supervisor.html#changes"><span class="g-sec-m"><b>审批改资料和删除</b><small>修改设备资料、删除工单</small></span><span class="g-tag new ">新</span><span class="g-sec-n">8 步</span><i>›</i></a><a class="g-sec" href="../out/supervisor.html#price"><span class="g-sec-m"><b>定价</b><small>给工单定服务价格</small></span><span class="g-sec-n">5 步</span><i>›</i></a><a class="g-sec" href="../out/supervisor.html#accept"><span class="g-sec-m"><b>验收和闭环</b><small>看完工资料，闭环或退回</small></span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="../out/supervisor.html#charge"><span class="g-sec-m"><b>确认收费</b><small>收费流程的最后一步</small></span><span class="g-sec-n">5 步</span><i>›</i></a><a class="g-sec" href="../out/supervisor.html#punch"><span class="g-sec-m"><b>打卡异常和补卡</b><small>缺离场卡、补卡申请、距离异常</small></span><span class="g-tag upd ">更新</span><span class="g-sec-n">9 步</span><i>›</i></a><a class="g-sec" href="../out/supervisor.html#stats"><span class="g-sec-m"><b>看统计</b><small>工单和工时，按月看</small></span><span class="g-sec-n">5 步</span><i>›</i></a><a class="g-sec" href="../out/supervisor.html#new"><span class="g-sec-m"><b>替工程师建安装调试单</b><small>新设备上门安装</small></span><span class="g-sec-n">7 步</span><i>›</i></a></section><section class="g-dirp"><a class="g-dirp-h" href="../out/supervisor-pc.html"><span><b>电脑后台</b><small>售后主管、管理员、总经理助理在电脑上用</small></span><em><u></u>2 处更新</em></a><a class="g-sec" href="../out/supervisor-pc.html#login"><span class="g-sec-m"><b>登录后台</b><small>手机号 + 密码</small></span><span class="g-sec-n">6 步</span><i>›</i></a><a class="g-sec" href="../out/supervisor-pc.html#accounts"><span class="g-sec-m"><b>账号管理</b><small>新增、编辑、重置密码、停用</small></span><span class="g-sec-n">6 步</span><i>›</i></a><a class="g-sec" href="../out/supervisor-pc.html#registrations"><span class="g-sec-m"><b>注册审批</b><small>通过或驳回小程序里的注册申请</small></span><span class="g-sec-n">5 步</span><i>›</i></a><a class="g-sec" href="../out/supervisor-pc.html#branches"><span class="g-sec-m"><b>分公司</b><small>建分公司、把人调过去（只有总部的管理员能用）</small></span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="../out/supervisor-pc.html#handover"><span class="g-sec-m"><b>销售转接</b><small>销售离职或换岗时，把工单和客户交给别人</small></span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="../out/supervisor-pc.html#orders"><span class="g-sec-m"><b>工单和导出</b><small>看工单、筛选、看详情、导出台账</small></span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="../out/supervisor-pc.html#changes"><span class="g-sec-m"><b>审批申请和删除工单</b><small>改设备资料、删工单</small></span><span class="g-tag new ">新</span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="../out/supervisor-pc.html#hours"><span class="g-sec-m"><b>工时、打卡和导出</b><small>看工时、查打卡、补卡、导出工时表</small></span><span class="g-tag upd ">更新</span><span class="g-sec-n">9 步</span><i>›</i></a></section><section class="g-dirp"><a class="g-dirp-h" href="../out/boss.html"><span><b>总经理</b><small>总览、工单、统计、客户，只看不操作</small></span></a><a class="g-sec" href="../out/boss.html#overview"><span class="g-sec-m"><b>总览</b><small>打开就能看到的几件事</small></span><span class="g-sec-n">4 步</span><i>›</i></a><a class="g-sec" href="../out/boss.html#orders"><span class="g-sec-m"><b>看工单</b><small>全公司的工单，只看不操作</small></span><span class="g-sec-n">5 步</span><i>›</i></a><a class="g-sec" href="../out/boss.html#stats"><span class="g-sec-m"><b>统计和客户</b><small>按月看数，看全公司的客户</small></span><span class="g-sec-n">6 步</span><i>›</i></a></section><section class="g-dirp"><a class="g-dirp-h" href="../out/assistant.html"><span><b>总经理助理</b><small>审批注册、管人员、看工时、导出</small></span></a><a class="g-sec" href="../out/assistant.html#approve"><span class="g-sec-m"><b>审批注册</b><small>新同事注册后，由你通过或驳回</small></span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="../out/assistant.html#staff"><span class="g-sec-m"><b>人员和权限</b><small>改岗位、部门，开关账号</small></span><span class="g-sec-n">6 步</span><i>›</i></a><a class="g-sec" href="../out/assistant.html#handover"><span class="g-sec-m"><b>销售转接</b><small>销售离职、换岗时，把他名下的交给别人</small></span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="../out/assistant.html#hours"><span class="g-sec-m"><b>看工时</b><small>所有工程师的现场工时，只看不改</small></span><span class="g-sec-n">5 步</span><i>›</i></a><a class="g-sec" href="../out/assistant.html#export"><span class="g-sec-m"><b>导出 Excel</b><small>工时表、工单台账</small></span><span class="g-sec-n">5 步</span><i>›</i></a><a class="g-sec" href="../out/assistant.html#me"><span class="g-sec-m"><b>我的</b><small>看自己的权限，改密码，退出</small></span><span class="g-sec-n">4 步</span><i>›</i></a></section></div>
+
+  <div class="d-sep"><h3>附一 · 点进岗位页以后</h3><p>标题下面多一行「最近更新了什么」，点了直接跳到那一段；页签上带同样的标签；一段里新加的步骤，在右边的步骤清单上标「新」。</p></div>
+  <header>
+    <a class="g-eyebrow" href="#">‹ 霍桐售后工单 · 使用教程</a>
+    <h1>售后工程师怎么用</h1>
+    <p class="g-lede">下面的手机会自己操作一遍，界面和你手机里的小程序一样。可以随时暂停，也可以点右边的步骤直接跳过去看。</p>
+    <div class="g-note-line"><time>12月29日</time><span>新增</span><a href="#">申请补卡</a><span>；</span><a href="#">看我的工时</a><span>改了两步</span></div>
+  </header>
+  <div class="g-tabs" role="tablist"><button class="g-tab" type="button" aria-selected="false">接单<small>在大厅认领工单</small></button><button class="g-tab" type="button" aria-selected="false">上门打卡<small>预约、到场、离场</small></button><button class="g-tab" type="button" aria-selected="false">写每日工作<small>在工单详情里写、看</small></button><button class="g-tab" type="button" aria-selected="false">提交完工<small>填完工信息、传照片和登记表</small></button><button class="g-tab" type="button" aria-selected="false">看我的工时<small>按月看、每天的明细</small><span class="g-tag upd ">更新</span></button><button class="g-tab" type="button" aria-selected="true">申请补卡<small>忘了打离场卡</small><span class="g-tag new ">新</span></button><button class="g-tab" type="button" aria-selected="false">自己新建工单<small>客户直接找到你时</small></button><button class="g-tab" type="button" aria-selected="false">协助 · 暂停 · 转交<small>一个人搞不定、要等、要换人</small></button><button class="g-tab" type="button" aria-selected="false">收费确认<small>这张单要不要收费</small></button><button class="g-tab" type="button" aria-selected="false">返厂维修<small>设备寄回工厂修</small></button><button class="g-tab" type="button" aria-selected="false">修改设备资料<small>铭牌和工单对不上</small><span class="g-tag new ">新</span></button><button class="g-tab" type="button" aria-selected="false">删除工单<small>自己建错了、重复了</small><span class="g-tag new ">新</span></button></div>
+  <div style="max-width:400px;margin-top:8px">
+    <div class="g-now"><div class="g-now-count">售后主管 · 打卡异常和补卡 · 第 6 步 / 共 9 步</div><h2>工程师自己申请了补卡：在「申请」里点「审批」</h2><p>（右边步骤清单的样子：这一段原来就有，12月29日 加了第 6、7、8 步。）</p></div>
+    <ol class="g-steps" style="margin-top:14px"><li><button class="g-step done" type="button">首页「打卡异常」里看有哪些异常</button></li><li><button class="g-step done" type="button">点缺离场卡那一条，进工单</button></li><li><button class="g-step done" type="button">工单里的缺卡卡片：点「补录」</button></li><li><button class="g-step done" type="button">选离场时间</button></li><li><button class="g-step done" type="button">写补录原因，点「保存补录」</button></li><li><button class="g-step cur" type="button">工程师自己申请了补卡：在「申请」里点「审批」 <span class="g-tag new sm">新</span></button></li><li><button class="g-step " type="button">核对时间和原因，点「同意」 <span class="g-tag new sm">新</span></button></li><li><button class="g-step " type="button">时间对不上：点「驳回」，写一句原因 <span class="g-tag new sm">新</span></button></li><li><button class="g-step " type="button">距离异常：点照片放大看</button></li></ol>
+  </div>
+
+  <div class="d-sep"><h3>附二 · 标签样式，三选一</h3><p>三种只差标签本身，别的都一样。上面整页用的是第一种。</p></div>
+  <div class="d-opts">
+    <div class="d-opt"><h4>一、实心「新」+ 浅底「更新」</h4><p>新增的一段最显眼，改过的次之。</p><a class="g-sec" href="#"><span class="g-sec-m"><b>申请补卡</b><small>忘了打离场卡</small></span><span class="g-tag new ">新</span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="#"><span class="g-sec-m"><b>看我的工时</b><small>按月看</small></span><span class="g-tag upd ">更新</span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="#"><span class="g-sec-m"><b>提交完工</b><small>填完工信息</small></span><span class="g-sec-n">7 步</span><i>›</i></a></div>
+    <div class="d-opt"><h4>二、小蓝点 + 蓝字</h4><p>最安静，和首页「2 处更新」一个样子。</p><a class="g-sec" href="#"><span class="g-sec-m"><b>申请补卡</b><small>忘了打离场卡</small></span><span class="g-tag dot">新</span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="#"><span class="g-sec-m"><b>看我的工时</b><small>按月看</small></span><span class="g-tag dot old">更新</span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="#"><span class="g-sec-m"><b>提交完工</b><small>填完工信息</small></span><span class="g-sec-n">7 步</span><i>›</i></a></div>
+    <div class="d-opt"><h4>三、带日期</h4><p>不用点开就知道是哪天改的，但一行会更挤。</p><a class="g-sec" href="#"><span class="g-sec-m"><b>申请补卡</b><small>忘了打离场卡</small></span><span class="g-tag dated">12月29日 新</span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="#"><span class="g-sec-m"><b>看我的工时</b><small>按月看</small></span><span class="g-tag dated">12月29日 更新</span><span class="g-sec-n">7 步</span><i>›</i></a><a class="g-sec" href="#"><span class="g-sec-m"><b>提交完工</b><small>填完工信息</small></span><span class="g-sec-n">7 步</span><i>›</i></a></div>
+  </div>
+</div></body></html>
