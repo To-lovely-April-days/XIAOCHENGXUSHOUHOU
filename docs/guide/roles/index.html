@@ -4,18 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<!-- 由 docs/guide/roles/build.py 生成 -->
+<!-- 由 docs/guide/roles/build.py 生成。版式在 index.css，交互在 index.js，「更新记录」和标签在 updates.json -->
 <title>霍桐售后工单 · 使用教程</title>
 <style>/*CSS*/</style>
 </head>
-<body>
-<div class="g-wrap">
-  <header>
-    <div class="g-eyebrow">霍桐售后工单 · 使用教程</div>
-    <h1>你是哪个岗位？</h1>
-    <p class="g-lede">选自己的岗位，里面的手机会把每个操作自己演示一遍，界面和你手机里的小程序一样。</p>
+<body class="m-body">
+<div class="m-bar"><div class="m-bar-in">
+  <a class="m-brand" href="index.html"><!--LOGO--><b>霍桐售后工单</b><span>使用教程</span></a>
+  <a class="m-tbtn" href="#log"><!--ic:history-->更新记录</a>
+</div></div>
+<main class="m-wrap">
+  <header class="m-hero">
+    <h1>想看哪一步怎么操作？</h1>
+    <p>手机会把每一步自己点给你看，一段不到一分钟，和你手机里的小程序一模一样。</p>
+    <label class="m-search"><!--ic:search--><input id="q" type="search" placeholder="搜教程，比如：补卡、删除工单、报价" autocomplete="off"><button type="button" class="m-x" id="qx" aria-label="清空"><!--ic:close--></button></label>
+    <div class="m-sugg"><!--SUGG--></div>
   </header>
-  <div class="g-roles"><!--CARDS--></div>
-</div>
+<!--FEAT-->
+  <section class="m-pick" id="pick">
+    <div class="m-pick-h"><h2 id="pickT">你是哪个岗位？</h2><label class="m-only"><span>只看最近更新的</span><input type="checkbox" id="only"></label></div>
+    <div class="m-roles" id="roles"><!--ROLES--></div>
+    <p class="m-who" id="who"></p>
+  </section>
+  <div class="m-grid" id="grid"><!--CARDS--></div>
+  <p class="m-empty" id="empty" hidden></p>
+<!--LOG-->
+</main>
+<script>
+var GUIDE_DIR = /*DATA*/;
+/*JS*/
+</script>
 </body>
 </html>

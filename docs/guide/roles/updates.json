@@ -1,0 +1,111 @@
+[
+ {
+  "date": "2026-12-29",
+  "title": "忘了打离场卡，工程师可以自己申请补卡",
+  "desc": "在工单里填离场时间和原因，售后主管同意后补上，工时重新计算。",
+  "feature": {
+   "title": [
+    "忘了打离场卡？",
+    "现在可以自己申请补卡"
+   ],
+   "desc": "工程师在工单里填离场时间和原因，售后主管同意后补上，当天的工时重新计算。",
+   "buttons": [
+    {
+     "label": "看工程师怎么申请",
+     "role": "engineer",
+     "flow": "supp"
+    },
+    {
+     "label": "看主管怎么审批",
+     "role": "supervisor",
+     "flow": "punch"
+    }
+   ],
+   "phones": [
+    {
+     "label": "工程师 · 申请",
+     "role": "engineer",
+     "flow": "supp",
+     "step": 3,
+     "sel": "miss"
+    },
+    {
+     "label": "售后主管 · 审批",
+     "role": "supervisor",
+     "flow": "punch",
+     "step": 6,
+     "sel": "miss"
+    }
+   ]
+  },
+  "items": [
+   {
+    "role": "engineer",
+    "flow": "supp",
+    "kind": "new"
+   },
+   {
+    "role": "engineer",
+    "flow": "hours",
+    "kind": "update"
+   },
+   {
+    "role": "supervisor",
+    "flow": "punch",
+    "kind": "update"
+   },
+   {
+    "role": "supervisor-pc",
+    "flow": "hours",
+    "kind": "update"
+   },
+   {
+    "role": "common",
+    "flow": "faq",
+    "kind": "update"
+   }
+  ]
+ },
+ {
+  "date": "2026-12-23",
+  "title": "修改设备资料、删除工单要申请和审批",
+  "desc": "已经开始处理的工单，改资料、删工单都要主管同意；申请满 3 天没处理，系统会再提醒。",
+  "items": [
+   {
+    "role": "engineer",
+    "flow": "device",
+    "kind": "new"
+   },
+   {
+    "role": "engineer",
+    "flow": "delete",
+    "kind": "new"
+   },
+   {
+    "role": "sales",
+    "flow": "device",
+    "kind": "new"
+   },
+   {
+    "role": "sales",
+    "flow": "delete",
+    "kind": "new"
+   },
+   {
+    "role": "sales-manager",
+    "flow": "delete",
+    "kind": "new"
+   },
+   {
+    "role": "supervisor",
+    "flow": "changes",
+    "kind": "new"
+   },
+   {
+    "role": "supervisor-pc",
+    "flow": "changes",
+    "kind": "new"
+   }
+  ]
+ }
+]

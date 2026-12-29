@@ -13,11 +13,36 @@ frame.css      手机外框、微信自带的弹窗等（缺什么微信原生�
 <角色>/meta.json、screens-*.js、flows-*.js
 out/<角色>.html          成品
 out/<角色>-gallery.html  每一步结束时的样子全部摆出来（核对用）
+index.html / index.css / index.js   目录页（Google Material 的样子，和各角色的教程页不是一套版式）
+updates.json   更新记录：目录页上的「新」「更新」标签、最上面的大卡片、最下面的「更新记录」都从这里来
+covers.json    目录页每段教程的封面用哪一步的画面（不写就自动挑）
+out/index.html、out/covers-<角色>.js   目录页成品和它的封面（一个角色一个文件，点到哪个岗位才加载哪个）
 ```
 
-生成：`python3 docs/guide/roles/build.py <角色>`。
+## 目录页和「更新」标签
 
-放到线上：`python3 docs/guide/roles/build.py --publish`（全部重新生成，成品不含核对页，放进 `server/.../wwwroot/admin/guide/`；线上地址 `/admin/guide/index.html`，老地址 `/admin/guide.html` 会转过去），然后照常打包部署后台。
+教程加了一段、或者某一段的步骤变了，在 `updates.json` 最前面加一条，再全部重新生成：
+
+```json
+{ "date": "2026-12-29", "title": "一句话说改了什么", "desc": "再补一句说明（可以不写）",
+  "items": [ { "role": "engineer", "flow": "supp", "kind": "new" },        // 新增的一段 → 「新」
+             { "role": "supervisor", "flow": "punch", "kind": "update" },   // 步骤有增减、做法变了 → 「更新」
+             { "role": "common", "flow": "faq", "kind": "update" } ] }       // 常见问题用 flow: "faq"
+```
+
+- `role` 是角色文件夹的名字，`flow` 是 `GUIDE.flow('这个名字', …)`；写错了生成时会报错。
+- 标签是打开页面时按日期算的：从 `date` 起保留 30 天（build.py 的 `TAG_DAYS`），到期自己消失，不用回来删。更新记录里那一条一直留着。
+- 只改了措辞、步骤没变的不用写进来，免得满页都是标签。
+- 想让这次更新占最上面那张浅蓝色的大卡片，就给它加 `feature`（标题两行、一句说明、最多两个按钮、最多两部手机；手机用哪一段的第几步、滚到哪个 `data-t`）。照 `updates.json` 里现成的那条抄。大卡片始终显示最新一条带 `feature` 的更新。
+- 封面默认从每段中间那一步往两边找一个没有弹窗盖着的画面。想指定就在 `covers.json` 里写：`{ "engineer/claim": { "step": 2, "sel": "tab-orders" } }`（`step` 从 1 数，和教程页上的「第几步」一样；`sel` 是要滚到眼前的那个 `data-t`，可以不写）。
+- 封面是把画面代码真的跑一遍得到的，用 macOS 自带的 `osascript`。在别的系统上生成，目录页照样出来，只是没有封面。
+- 岗位下面那行小字、封面的底色，在各角色 `meta.json` 的 `who` 和 `tint`（blue / green / yellow / red，不写就是浅灰）。
+
+## 生成和上线
+
+生成：`python3 docs/guide/roles/build.py <角色>`（只生成这一个角色，不动目录页）；不带角色名就是全部重新生成，包括目录页。
+
+放到线上：`python3 docs/guide/roles/build.py --publish`（全部重新生成，成品不含核对页，连同目录页的封面一起放进 `server/.../wwwroot/admin/guide/`；线上地址 `/admin/guide/index.html`，老地址 `/admin/guide.html` 会转过去），然后照常打包部署后台。
 
 ## 画面怎么写（最重要）
 
@@ -54,7 +79,7 @@ GUIDE.flow('claim', '接单', '在大厅认领工单', [
 
 ## 不要做的事
 
-- 不要改 `miniprogram/`、`server/` 下的任何文件，不要改 common.js / engine.js / build.py / chrome.css（需要共用的新工具，写在自己的 screens 文件里；确实要加微信原生样式可以在 frame.css **末尾追加**）。
+- 不要改 `miniprogram/`、`server/` 下的任何文件，不要改 common.js / engine.js / build.py / chrome.css / index.*（需要共用的新工具，写在自己的 screens 文件里；确实要加微信原生样式可以在 frame.css **末尾追加**）。
 - 不要 git commit / push，不要打开浏览器。
 - 写完跑 `python3 docs/guide/roles/build.py <角色>`，再用下面的命令检查脚本语法（没有 node）：
   `osascript -l JavaScript -e 'ObjC.import("Foundation"); var s=$.NSString.stringWithContentsOfFileEncodingError("<文件绝对路径>",4,null).js; try{new Function(s); "ok"}catch(e){"BAD "+e}'`
