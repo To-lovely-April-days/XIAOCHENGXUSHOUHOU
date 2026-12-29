@@ -419,6 +419,14 @@ const orders = {
   chargeTodos(opts) {
     return get('/api/orders/charge-todos', null, opts);
   },
+  /**
+   * POST /api/orders/{id}/supplement-requests（v2.32）工程师给自己的缺卡申请补卡，售后主管审批。
+   * body: { arrivePunchId, time:'yyyy-MM-ddTHH:mm:ss', reason }；同意后按这个时间补一条离场卡，驳回保持缺卡。
+   * @returns {Promise<OrderDetail>} requests 里多一条 type='SupplementPunch' 的申请（punchId、arriveTime、leaveTime、text）
+   */
+  requestSupplement(id, body, opts) {
+    return post('/api/orders/' + id + '/supplement-requests', body, opts);
+  },
   requestHold(id, reasonType, note, opts) {
     return post('/api/orders/' + id + '/hold-requests', { reasonType: reasonType, note: note || null }, opts);
   },

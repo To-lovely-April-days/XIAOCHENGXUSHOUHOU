@@ -76,7 +76,7 @@
       <view wx:if="{{running}}" class="leave-btn" hover-class="btn-hover" bindtap="goLeave" aria-role="button">
         <ui-icon name="camera" color="#FFFFFF" size="18" /><text>离场打卡</text>
       </view>
-      <view class="tip">漏打卡或打卡有误，请联系主管在后台补录，补录的日子有一个橙色小点。页面显示到分钟；导出时按小时保留 1 位小数。</view>
+      <view class="tip">忘了打离场卡，点进那张工单可以申请补卡，主管同意后补上；打卡有误请联系主管。补过卡的日子有一个橙色小点。页面显示到分钟；导出时按小时保留 1 位小数。</view>
     </view>
   </block>
 

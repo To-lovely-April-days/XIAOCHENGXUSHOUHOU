@@ -505,7 +505,8 @@ public partial class OrderService
             r.Reply = reply;
         }
         if (oldLeadId != null && oldLeadId != o.AssigneeId)
-            foreach (var r in pending.Where(r => r.RequesterId == oldLeadId)) Cancel(r, "负责人已变更");
+            // v2.32 补卡申请跟人走、不跟负责人身份走：换了负责人，原来那个人的缺卡还在，申请留着
+            foreach (var r in pending.Where(r => r.RequesterId == oldLeadId && r.Type != OrderRequestType.SupplementPunch)) Cancel(r, "负责人已变更");
         if (!Active.Contains(o.Status))
             foreach (var r in pending.Where(r => r.Type == OrderRequestType.Hold)) Cancel(r, holdReply ?? "工单状态已变化");
         if (o.Status is OrderStatus.Submitted or OrderStatus.Closed or OrderStatus.Voided)

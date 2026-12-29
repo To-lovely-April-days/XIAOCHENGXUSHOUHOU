@@ -348,6 +348,18 @@ public class HomeService
                 Subtitle = $"{r.Requester?.Name} 申请修改设备资料" + (string.IsNullOrEmpty(r.Note) ? "" : $"：{r.Note}")
             });
         }
+        // v2.32 工程师自己提的补卡申请
+        foreach (var r in pendingRequests.Where(r => r.Type == OrderRequestType.SupplementPunch))
+        {
+            var sp = SupplementPayload.Parse(r.Payload);
+            dto.Todos.Add(new TodoDto
+            {
+                Type = "SupplementRequest", OrderId = r.OrderId, RequestId = r.Id, Title = r.Order?.CustomerName ?? "",
+                Urgent = r.Order?.Urgency == Urgency.Urgent,
+                Subtitle = $"{r.Requester?.Name} 申请补卡" + (sp == null ? "" : $" {TimeText.Md(sp.LeaveTime)} 离场 {TimeText.Hm(sp.LeaveTime)}")
+                           + (string.IsNullOrEmpty(r.Note) ? "" : $"：{r.Note}")
+            });
+        }
         var pending = await _db.Orders.Where(o => o.Status == OrderStatus.Pending).ToListAsync();
         foreach (var o in OrderService.HallOrder(pending.Where(o => o.Urgency == Urgency.Urgent || (now - o.CreatedAt).TotalHours > 2)))
         {
@@ -387,7 +399,9 @@ public class HomeService
             .Select(p => new PunchInfo(p.Id, p.OrderId, p.EngineerId, p.Kind, p.Time, p.OutOfRange, p.IsSupplement)).ToListAsync();
         var names = engineers.ToDictionary(e => e.Id, e => e.Name);
         var allEmpNames = await _db.Employees.ToDictionaryAsync(e => e.Id, e => e.Name);
-        foreach (var p in PunchCalculator.Pair(allPunches).Where(p => p.IsMissing(today)).OrderBy(p => p.Arrive.Time))
+        // v2.32 已经有补卡申请在等审批的缺卡，在上面「申请」里处理，这里不再重复列一条
+        var requested = OrderService.PendingSupplements(pendingRequests).Keys.ToHashSet();
+        foreach (var p in PunchCalculator.Pair(allPunches).Where(p => p.IsMissing(today) && !requested.Contains(p.Arrive.Id)).OrderBy(p => p.Arrive.Time))
         {
             dto.Todos.Add(new TodoDto
             {

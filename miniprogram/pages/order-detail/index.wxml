@@ -130,11 +130,11 @@
         <view class="iss-t"><text class="iss-t-b num-font">{{item.hm}}</text><text class="iss-t-s">到场</text></view>
         <view class="iss-ln"><view class="iss-ln-a"></view><view class="iss-ln-b"></view></view>
         <view class="iss-t is-miss"><text class="iss-t-b num-font">--:--</text><text class="iss-t-s">离场</text></view>
-        <view wx:if="{{item.canSupplement && !(supp.open && supp.punchId === item.punchId)}}" class="iss-btn" hover-class="btn-hover" data-id="{{item.punchId}}" bindtap="openSupp" aria-role="button">补录</view>
+        <view wx:if="{{(item.canSupplement || item.canRequest) && !(supp.open && supp.punchId === item.punchId)}}" class="iss-btn" hover-class="btn-hover" data-id="{{item.punchId}}" bindtap="openSupp" aria-role="button">{{item.canRequest ? '申请补卡' : '补录'}}</view>
       </view>
       <view wx:else class="iss-text">{{item.text}}</view>
-      <view class="iss-note">当天没计工时，补录后系统重新计算</view>
-      <block wx:if="{{item.canSupplement}}">
+      <view class="iss-note">{{item.note}}</view>
+      <block wx:if="{{item.canSupplement || item.canRequest}}">
         <view wx:if="{{supp.open && supp.punchId === item.punchId}}" class="od-supp iss-supp">
           <view wx:if="{{supp.arriveText}}" class="od-supp-hint">对应 {{supp.arriveText}}，离场须晚于到场且同一天</view>
           <picker mode="time" value="{{supp.time || supp.minTime}}" start="{{supp.minTime}}" end="23:59" bindchange="onSuppTime">
@@ -143,13 +143,13 @@
               <text class="{{supp.time ? 'num-font bold' : 'placeholder'}}">{{supp.time || '请选择'}}</text>
             </view>
           </picker>
-          <view class="od-supp-label od-supp-label-top">补录原因（必填）</view>
-          <textarea class="od-supp-input" value="{{supp.reason}}" placeholder="如：手机电量耗尽，工程师电话确认约 18:20 离场" placeholder-class="placeholder" maxlength="200" auto-height bindinput="onSuppReason" />
+          <view class="od-supp-label od-supp-label-top">{{supp.request ? '补卡原因（必填）' : '补录原因（必填）'}}</view>
+          <textarea class="od-supp-input" value="{{supp.reason}}" placeholder="{{supp.request ? '如：手机没电了，大约 18:20 离开现场' : '如：手机电量耗尽，工程师电话确认约 18:20 离场'}}" placeholder-class="placeholder" maxlength="200" auto-height bindinput="onSuppReason" />
           <view class="row od-supp-actions">
-            <view class="od-supp-save {{busy ? 'disabled' : ''}}" hover-class="btn-hover" bindtap="saveSupp">保存补录</view>
+            <view class="od-supp-save {{busy ? 'disabled' : ''}}" hover-class="btn-hover" bindtap="saveSupp">{{supp.request ? '提交申请' : '保存补录'}}</view>
             <view class="od-supp-cancel" hover-class="btn-hover" bindtap="cancelSupp">取消</view>
           </view>
-          <view class="od-supp-note">保存后记录补录人和时间，导出时单独标注</view>
+          <view class="od-supp-note">{{supp.request ? '提交后由售后主管审批，同意才会补上；补上的卡导出时单独标注' : '保存后记录补录人和时间，导出时单独标注'}}</view>
         </view>
       </block>
     </view>

@@ -242,7 +242,7 @@ Page({
       let noteClass = '';
       if (e.missing) {
         time = format.formatHm(e.arriveTime) + ' – 缺卡';
-        note = '没有离场卡，这一段不计工时，请联系主管补录';
+        note = '没有离场卡，这一段不计工时。点进工单可以申请补卡';
         noteClass = 'red';
       } else if (!e.leaveTime) {
         time = format.formatHm(e.arriveTime) + ' – 还在现场';

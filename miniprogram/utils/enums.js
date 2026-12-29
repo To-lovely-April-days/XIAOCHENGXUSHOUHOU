@@ -147,7 +147,8 @@ const REQUEST_TYPE = {
   Hold:         { label: '暂停申请' },
   AddAssistant: { label: '协助人申请' },
   EditDevice:   { label: '设备资料修改申请' },
-  DeleteOrder:  { label: '删除工单申请' }
+  DeleteOrder:  { label: '删除工单申请' },
+  SupplementPunch: { label: '补卡申请' }
 };
 
 /** 申请状态 */
@@ -215,6 +216,7 @@ const TODO_TYPE = {
   AssistantRequest: { label: '协助人申请' },
   DeviceEditRequest: { label: '设备资料修改申请' },
   DeleteRequest:    { label: '删除工单申请' },
+  SupplementRequest: { label: '补卡申请' },
   PriceSuggestion:  { label: '价格建议' }
 };
 

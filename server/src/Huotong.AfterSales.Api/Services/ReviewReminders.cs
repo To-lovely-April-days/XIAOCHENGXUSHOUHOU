@@ -89,6 +89,7 @@ public partial class OrderService
                 OrderRequestType.AddAssistant => "申请加协助人",
                 OrderRequestType.Escalate => "申请升级服务方式",
                 OrderRequestType.EditDevice => "申请修改设备资料",
+                OrderRequestType.SupplementPunch => "申请补卡",
                 _ => "申请删除工单"
             };
             list.Add(new($"req:{r.Id}", r.CreatedAt, async days =>

@@ -252,6 +252,10 @@ public class IssueDetailDto
     public int? PunchId { get; set; }
     public DateOnly Date { get; set; }
     public UserBrief? Engineer { get; set; }
+    /// <summary>v2.32 缺卡：当前登录人能不能给这一条申请补卡（本人的缺卡、还没有申请在等审批）</summary>
+    public bool CanRequestSupplement { get; set; }
+    /// <summary>v2.32 缺卡：已经有一条补卡申请在等主管审批</summary>
+    public bool HasPendingSupplement { get; set; }
 }
 
 public class PriceSuggestionDto
@@ -295,6 +299,10 @@ public class RequestDto
     public string? ProjectNo { get; set; }
     public List<DeviceItemDto>? Devices { get; set; }
     public List<string>? Changes { get; set; }
+    /// <summary>v2.32 补卡申请：对应的到场打卡、到场时间、想补成的离场时间</summary>
+    public int? PunchId { get; set; }
+    public DateTime? ArriveTime { get; set; }
+    public DateTime? LeaveTime { get; set; }
     public UserBrief? Decider { get; set; }
     public DateTime? DecidedAt { get; set; }
     public string? Reply { get; set; }

@@ -216,7 +216,7 @@ function buildDays(punches, expanded) {
           missing = true;
           entries.push({
             key: 'm' + p.id, kind: '离场', time: '缺卡',
-            note: '未打离场卡，当天未计工时，需主管补录', noteClass: 'red',
+            note: '未打离场卡，当天未计工时，补卡后重新计算', noteClass: 'red',
             dur: '—', durClass: 'muted-3', dot: 'missing', photo: ''
           });
         }
@@ -541,7 +541,7 @@ function buildRequests(d, isEngineerView) {
   const list = all.filter((r) => r.status === 'Pending').map((r) => ({
     id: r.id,
     type: r.type,
-    icon: r.type === 'Hold' ? 'pause' : r.type === 'Escalate' ? 'upgrade' : r.type === 'EditDevice' ? 'edit' : r.type === 'DeleteOrder' ? 'warning' : 'team',
+    icon: r.type === 'Hold' ? 'pause' : r.type === 'Escalate' ? 'upgrade' : r.type === 'EditDevice' ? 'edit' : r.type === 'DeleteOrder' ? 'warning' : r.type === 'SupplementPunch' ? 'clock' : 'team',
     lines: r.type === 'EditDevice' ? (r.changes || []) : [], // v2.29 修改设备资料：一条条「原来 → 改成」
     title: enums.label(enums.REQUEST_TYPE, r.type),
     text: ((r.requester && r.requester.name) || '') + '：' + (r.text || ''),
@@ -554,7 +554,7 @@ function buildRequests(d, isEngineerView) {
   const last0 = all[all.length - 1];
   // v2.29 修改设备资料、v2.30 删除工单的申请销售也会提：被驳回时提的人自己要看得到
   const me = auth.getUser() || {};
-  const myDeviceEdit = !!last0 && (last0.type === 'EditDevice' || last0.type === 'DeleteOrder') && !!last0.requester && last0.requester.id === me.id
+  const myDeviceEdit = !!last0 && (last0.type === 'EditDevice' || last0.type === 'DeleteOrder' || last0.type === 'SupplementPunch') && !!last0.requester && last0.requester.id === me.id
     && ['Closed', 'Voided'].indexOf(d.status) < 0;
   if (myDeviceEdit || (isEngineerView && all.length && ['Accepted', 'InProgress', 'OnHold'].indexOf(d.status) >= 0)) {
     const last = all[all.length - 1];
@@ -1023,7 +1023,7 @@ Page(subscribe.bindTaps({
     apptTime: '',
     apptStart: '',
 
-    supp: { open: false, punchId: 0, date: '', minTime: '00:00', arriveText: '', time: '', reason: '' },
+    supp: { open: false, request: false, punchId: 0, date: '', minTime: '00:00', arriveText: '', time: '', reason: '' },
     busy: false
   },
 
@@ -1164,7 +1164,7 @@ Page(subscribe.bindTaps({
 
     // 页面数据变化后，补录表单若对应的缺卡已消失则收起
     const s = this.data.supp;
-    if (s.open && !(d.issueDetails || []).some((i) => i.type === 'MissingPunch' && i.punchId === s.punchId)) {
+    if (s.open && !(d.issueDetails || []).some((i) => i.type === 'MissingPunch' && i.punchId === s.punchId && !(s.request && i.hasPendingSupplement))) {
       this.setData({ 'supp.open': false });
     }
     this.startTimer();
@@ -1329,6 +1329,12 @@ Page(subscribe.bindTaps({
         punchId: it.punchId || 0,
         date: it.date || '',
         canSupplement: canSupp && it.type === 'MissingPunch' && !!it.punchId,
+        // v2.32 工程师给自己的缺卡申请补卡；已经提了就显示在等审批
+        canRequest: !canSupp && it.type === 'MissingPunch' && !!it.punchId && !!it.canRequestSupplement,
+        pending: it.type === 'MissingPunch' && !!it.hasPendingSupplement,
+        note: it.hasPendingSupplement
+          ? (canSupp ? '工程师已提交补卡申请，在上面的申请里同意或驳回；也可以直接补录' : '补卡申请已提交，等售后主管审批；同意后这一天的工时重新计算')
+          : (!canSupp && it.canRequestSupplement ? '当天没计工时。填上离场时间申请补卡，售后主管同意后重新计算' : '当天没计工时，补录后系统重新计算'),
         // v2.21 画出来用的：哪天、几点、谁、离客户多远、打卡照片
         who: (it.engineer && it.engineer.name) || (p && p.engineer && p.engineer.name) || '',
         dayText: at ? format.formatMonthDay(at) : '',
@@ -1961,6 +1967,7 @@ Page(subscribe.bindTaps({
       : r.type === 'Escalate' ? '\n同意后工单改为新的服务方式并回到「待启动」，原有记录和工时保留。'
         : r.type === 'EditDevice' ? '\n' + (r.lines || []).join('\n') + '\n同意后设备资料改成申请里的内容。'
           : r.type === 'DeleteOrder' ? '\n同意后工单会被删除，所有人都看不到，它的打卡工时和收费也不再计入统计。'
+          : r.type === 'SupplementPunch' ? '\n同意后按申请的时间补上离场卡，当天工时重新计算。'
             : '\n同意后对方成为本单协助人。'), r.type === 'DeleteOrder' ? '同意删除' : '同意').then(() => {
       this.run(api.orders.approveRequest(this.orderId, r.id, { loading: '提交中' }), r.type === 'DeleteOrder' ? '已删除' : '已同意');
     });
@@ -1972,7 +1979,7 @@ Page(subscribe.bindTaps({
     wx.showModal({
       title: '驳回' + r.title,
       editable: true,
-      placeholderText: r.type === 'EditDevice' ? '驳回原因（选填），如：合同上就是这个型号' : r.type === 'DeleteOrder' ? '驳回原因（选填）' : '回复（选填），如：备件明天到，先别停',
+      placeholderText: r.type === 'EditDevice' ? '驳回原因（选填），如：合同上就是这个型号' : r.type === 'DeleteOrder' ? '驳回原因（选填）' : r.type === 'SupplementPunch' ? '驳回原因（选填），如：和客户确认的离场时间对不上' : '回复（选填），如：备件明天到，先别停',
       confirmText: '驳回',
       confirmColor: enums.COLORS.red,
       success: (res) => {
@@ -2635,6 +2642,7 @@ Page(subscribe.bindTaps({
     this.setData({
       supp: {
         open: true,
+        request: !!issue.canRequest, // v2.32 true = 工程师申请补卡（主管审批）；false = 主管直接补录
         punchId: punchId,
         date: issue.date || (arrive ? format.formatDate(arrive.time) : ''),
         minTime: arrive ? format.formatHm(arrive.time) : '00:00',
@@ -2670,11 +2678,18 @@ Page(subscribe.bindTaps({
     }
     const reason = (s.reason || '').trim();
     if (!reason) {
-      wx.showToast({ title: '请填写补录原因', icon: 'none' });
+      wx.showToast({ title: s.request ? '请填写补卡原因' : '请填写补录原因', icon: 'none' });
       return;
     }
     if (!s.date) {
       wx.showToast({ title: '缺少缺卡日期', icon: 'none' });
+      return;
+    }
+    if (s.request) {
+      const apply = { arrivePunchId: s.punchId, time: s.date + 'T' + s.time + ':00', reason: reason };
+      this.run(api.orders.requestSupplement(this.orderId, apply, { loading: '提交中' }), '已提交申请').then((d) => {
+        if (d) this.setData({ 'supp.open': false });
+      });
       return;
     }
     const body = {

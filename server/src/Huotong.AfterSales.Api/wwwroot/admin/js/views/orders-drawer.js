@@ -547,6 +547,7 @@ export default {
             : r.type === 'Escalate' ? '同意后工单改为新的服务方式并回到「待启动」，原有记录、打卡和工时都保留。已定的价格不会变，请留意是否需要调整。'
             : r.type === 'EditDevice' ? '同意后设备资料改成申请里的内容。'
             : r.type === 'DeleteOrder' ? '同意后工单会被删除，所有人都看不到，它的打卡工时和收费也不再计入统计。'
+            : r.type === 'SupplementPunch' ? '同意后按申请的时间补上离场卡，当天工时重新计算。'
             : `同意后 ${(r.engineer && r.engineer.name) || '该工程师'} 成为本单协助人。`;
           if (!(await confirm('同意' + req.title, line + '\n' + effect, { okText: '同意' }))) return;
           this.busy = 'req' + r.id;

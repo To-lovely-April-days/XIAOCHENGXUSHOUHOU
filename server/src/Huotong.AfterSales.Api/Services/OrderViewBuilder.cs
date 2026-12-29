@@ -308,6 +308,9 @@ public class OrderViewBuilder
         ProjectNo = r.Type == OrderRequestType.EditDevice ? DeviceEditPayload.Parse(r.Payload)?.ProjectNo : null,
         Devices = r.Type == OrderRequestType.EditDevice ? DeviceEditPayload.Parse(r.Payload)?.Devices : null,
         Changes = r.Type == OrderRequestType.EditDevice ? DeviceEditPayload.Parse(r.Payload)?.Changes ?? new() : null,
+        PunchId = r.Type == OrderRequestType.SupplementPunch ? SupplementPayload.Parse(r.Payload)?.ArrivePunchId : null,
+        ArriveTime = r.Type == OrderRequestType.SupplementPunch ? SupplementPayload.Parse(r.Payload)?.ArriveTime : null,
+        LeaveTime = r.Type == OrderRequestType.SupplementPunch ? SupplementPayload.Parse(r.Payload)?.LeaveTime : null,
         Decider = r.Decider == null ? null : Brief(r.Decider), DecidedAt = r.DecidedAt, Reply = r.Reply,
         CanDecide = user.Role == Role.Supervisor && r.Status == RequestStatus.Pending,
         CanCancel = r.RequesterId == user.Id && r.Status == RequestStatus.Pending
@@ -320,6 +323,7 @@ public class OrderViewBuilder
         OrderRequestType.Escalate => $"升级为{EscalateRules.TargetName(r.TargetServiceType)}" + (string.IsNullOrEmpty(r.Note) ? "" : $"：{r.Note}"),
         OrderRequestType.DeleteOrder => "删除工单" + (string.IsNullOrEmpty(r.Note) ? "" : $"：{r.Note}"),
         OrderRequestType.EditDevice => "修改设备资料" + (string.IsNullOrEmpty(r.Note) ? "" : $"：{r.Note}"),
+        OrderRequestType.SupplementPunch => $"补卡：{SupplementPayload.Parse(r.Payload)?.Text}" + (string.IsNullOrEmpty(r.Note) ? "" : $"。原因：{r.Note}"),
         _ => $"添加协助人 {r.TargetEngineer?.Name}" + (string.IsNullOrEmpty(r.Note) ? "" : $"：{r.Note}")
     };
 
@@ -478,7 +482,7 @@ public class OrderViewBuilder
             Kind = l.Kind ?? LogKind.Status
         }).ToList();
 
-        d.IssueDetails = IssueDetails(infos, punches, now);
+        d.IssueDetails = IssueDetails(infos, punches, now, requests, user);
         d.Participants = Participants(o, infos, punches, today);
 
         // 返厂时间线
@@ -693,8 +697,10 @@ public class OrderViewBuilder
     }
 
     /// <summary>缺卡 / 距离异常明细，覆盖本单所有打卡人；文字最前面带打卡人姓名</summary>
-    public List<IssueDetailDto> IssueDetails(List<PunchInfo> infos, List<Punch> punches, DateTime now)
+    public List<IssueDetailDto> IssueDetails(List<PunchInfo> infos, List<Punch> punches, DateTime now,
+        List<OrderRequest>? requests = null, CurrentUser? user = null)
     {
+        var pendingSupp = OrderService.PendingSupplements(requests ?? new());
         var result = new List<IssueDetailDto>();
         var engineers = punches.Where(p => p.Engineer != null).GroupBy(p => p.EngineerId).ToDictionary(g => g.Key, g => g.First().Engineer!);
         foreach (var pair in PunchCalculator.Pair(infos).Where(p => p.IsMissing(now.Date)))
@@ -705,6 +711,8 @@ public class OrderViewBuilder
             {
                 Type = IssueType.MissingPunch, PunchId = pair.Arrive.Id, Date = DateOnly.FromDateTime(t),
                 Engineer = e == null ? null : Brief(e),
+                HasPendingSupplement = pendingSupp.ContainsKey(pair.Arrive.Id),
+                CanRequestSupplement = user != null && user.Role == Role.Engineer && pair.Arrive.EngineerId == user.Id && !pendingSupp.ContainsKey(pair.Arrive.Id),
                 Text = $"{e?.Name} {TimeText.MdHm(t)} 到场后未打离场卡，当天未计工时。补录后系统重新计算。".TrimStart()
             });
         }

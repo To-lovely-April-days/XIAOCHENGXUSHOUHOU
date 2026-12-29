@@ -194,6 +194,14 @@ public class PunchRequest
 /// <summary>v2.1 写 / 改今天的工作内容</summary>
 public class WorkLogRequest { public string? Content { get; set; } }
 
+/// <summary>v2.32 工程师申请补卡：给哪一次到场补离场卡、补成几点、原因</summary>
+public class SupplementApplyRequest
+{
+    public int? ArrivePunchId { get; set; }
+    public DateTime? Time { get; set; }
+    public string? Reason { get; set; }
+}
+
 public class SupplementRequest
 {
     public int? OrderId { get; set; }

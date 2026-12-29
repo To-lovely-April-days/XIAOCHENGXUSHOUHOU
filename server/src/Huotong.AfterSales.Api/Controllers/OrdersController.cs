@@ -163,6 +163,11 @@ public class OrdersController : ApiControllerBase
     public async Task<ApiResponse<OrderDetail>> RequestEscalate(int id, [FromBody] EscalateRequest? req) =>
         Ok(await _orders.RequestEscalate(id, req ?? new(), Me));
 
+    /// <summary>v2.32 工程师给自己的缺卡申请补卡，售后主管审批</summary>
+    [HttpPost("{id:int}/supplement-requests")]
+    public async Task<ApiResponse<OrderDetail>> RequestSupplement(int id, [FromBody] SupplementApplyRequest? req) =>
+        Ok(await _orders.RequestSupplement(id, req ?? new(), Me));
+
     [HttpPost("{id:int}/requests/{requestId:int}/approve")]
     [Authorize(Roles = "Supervisor,Sales")] // v2.30 销售主管批销售的删除申请，具体谁能批由服务层判
     public async Task<ApiResponse<OrderDetail>> ApproveRequest(int id, int requestId) => Ok(await _orders.ApproveRequest(id, requestId, Me));

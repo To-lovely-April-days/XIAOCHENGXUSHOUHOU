@@ -60,6 +60,7 @@ export const REQUEST_TYPE = {
   AddAssistant: { label: '协助人申请' },
   EditDevice: { label: '设备资料修改申请' },
   DeleteOrder: { label: '删除工单申请' },
+  SupplementPunch: { label: '补卡申请' },
 };
 export const REQUEST_STATUS = {
   Pending: { label: '待审批' },

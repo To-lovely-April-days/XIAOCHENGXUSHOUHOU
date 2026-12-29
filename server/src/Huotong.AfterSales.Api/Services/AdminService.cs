@@ -84,6 +84,9 @@ public partial class AdminService
             OrderId = order.Id, EngineerId = arrive.EngineerId, Kind = PunchKind.Leave, Time = leaveTime,
             Address = "", IsSupplement = true, SupplementById = me.Id, SupplementReason = reason, SupplementAt = now
         });
+        // v2.32 这次缺卡如果有工程师自己提的补卡申请还在等审批，主管直接补了就不用再批
+        OrderService.CancelSupplementRequests(
+            await _db.OrderRequests.Where(x => x.OrderId == order.Id && x.Status == RequestStatus.Pending).ToListAsync(), arrive.Id, now);
         _db.StatusLogs.Add(new StatusLog
         {
             OrderId = order.Id, ActorId = me.Id, Text = $"{me.Name} 补录离场 {TimeText.Hm(leaveTime)}{who}", Time = now, ToStatus = order.Status, Kind = LogKind.Status
