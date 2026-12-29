@@ -1333,7 +1333,7 @@ Page(subscribe.bindTaps({
         canRequest: !canSupp && it.type === 'MissingPunch' && !!it.punchId && !!it.canRequestSupplement,
         pending: it.type === 'MissingPunch' && !!it.hasPendingSupplement,
         note: it.hasPendingSupplement
-          ? (canSupp ? '工程师已提交补卡申请，在上面的申请里同意或驳回；也可以直接补录' : '补卡申请已提交，等售后主管审批；同意后这一天的工时重新计算')
+          ? (canSupp ? '工程师已提交补卡申请，在下面的申请里同意或驳回；也可以直接补录' : '补卡申请已提交，等售后主管审批；同意后这一天的工时重新计算')
           : (!canSupp && it.canRequestSupplement ? '当天没计工时。填上离场时间申请补卡，售后主管同意后重新计算' : '当天没计工时，补录后系统重新计算'),
         // v2.21 画出来用的：哪天、几点、谁、离客户多远、打卡照片
         who: (it.engineer && it.engineer.name) || (p && p.engineer && p.engineer.name) || '',

@@ -257,13 +257,16 @@ GUIDE.screen('pc-login', function (s) {
 
 /* ---------------------------------------------------------------- 工单（views/orders.js + orders-drawer.js + orders-export.js） */
 /** 待审批的申请还剩几条（左边栏和台账上面那排用同一个数） */
-function pcReqCount(s) { return (s.ok6 ? 0 : 1) + (s.reqs && !s.no9 && s.gone !== 9 ? 1 : 0); }
+function pcReqCount(s) { return (s.ok6 ? 0 : 1) + (s.reqs && !s.no9 && s.gone !== 9 ? 1 : 0) + (s.sreq && !s.fixed ? 1 : 0); }
 /* 两条待审批的申请：6 = 周明申请修改设备资料，9 = 贺彬申请删除自己建的单 */
+/* v2.32 补卡申请：何川自己在小程序里申请把 12月7日 的离场补成 18:30（state.sreq）；同意后和主管直接补录一样（state.fixed） */
+var PC_SREQ_WHY = '手机没电了，大约 18:30 离开现场';
 var PC_REQ = {
+  8: { title: '补卡申请', who: '何川', text: '补卡：12月7日 09:12 到场，离场补成 18:30。原因：' + PC_SREQ_WHY, time: '12月8日 08:50', effect: '同意后按申请的时间补上离场卡，当天工时重新计算。' },
   6: { title: '设备资料修改申请', who: '周明', text: '修改设备资料：现场铭牌上的编号和工单不一致（设备 1 编号 「HTP12-2605-031」 → 「HTP12-2605-013」）', time: '12月8日 09:20', effect: '同意后设备资料改成申请里的内容。' },
   9: { title: '删除工单申请', who: '贺彬', text: '删除工单：重复建单，和前一张是同一个问题', time: '12月8日 09:35', effect: '同意后工单会被删除，所有人都看不到，它的打卡工时和收费也不再计入统计。' }
 };
-/** 抽屉里那张工单的详情（OrderDetail）。只做了演示要点开的几张：1 = 刚被认领的紧急单，6 / 9 = 有申请待审批，8 = 有缺卡的单 */
+/** 抽屉里那张工单的详情（OrderDetail）。只做了演示要点开的几张：1 = 刚被认领的紧急单，6 / 9 = 有申请待审批，8 = 有缺卡的单（s.sreq = 工程师还提了补卡申请） */
 function pcOrderDetail(id, s) {
   if (id === 1) {
     return {
@@ -299,8 +302,9 @@ function pcOrderDetail(id, s) {
       buttons: [['作废', 'btn-secondary'], ['标为暂停搁置', 'btn-secondary'], ['改派', 'btn-primary']]
     };
   }
-  var fixed = !!s.fixed;
+  var fixed = !!s.fixed, sreq = !!s.sreq;
   return {
+    req: sreq && !fixed ? PC_REQ[8] : null,
     no: 'SH-20261204-001', st: 'InProgress', step: 3, c: '南京衡远检测中心', sub: '平行反应器 HTP-6 · 现场',
     price: '¥3,200', priceCls: '', priceLink: '改价', hours: fixed ? '17:48' : '8:30', who: '何川', creator: '陆佳',
     symptom: '3 号位搅拌有异响，转速上不去', projectNo: 'HT-P2456', satDate: '2026-03-12',
@@ -312,10 +316,12 @@ function pcOrderDetail(id, s) {
       { time: '12月4日 08:40', kind: '到场', who: '何川', note: '距客户 86 m', dur: '' },
       { time: '12月4日 17:10', kind: '离场', who: '何川', note: '距客户 92 m', dur: '8:30' },
       { time: '12月7日 09:12', kind: '到场', who: '何川', note: '距客户 120 m', dur: '' },
-      fixed ? { time: '12月7日 18:30', kind: '离场', who: '何川', note: '主管补录 · 沈岚 · ' + PC_SUPP_REASON, tone: 'warn', dur: '9:18', none: 1 }
+      fixed ? { time: '12月7日 18:30', kind: '离场', who: '何川', note: '主管补录 · 沈岚 · ' + (sreq ? PC_SREQ_WHY + '（何川 申请）' : PC_SUPP_REASON), tone: 'warn', dur: '9:18', none: 1 }
         : { time: '12月7日 —', kind: '离场', who: '', note: '缺卡，未计工时', tone: 'danger', dur: '—', missing: 1 }
     ],
-    logs: [['陆佳 建单', '12月4日 08:05'], ['何川 认领 → 待启动', '12月4日 08:12'], ['何川 首次到场 → 处理中', '12月4日 08:40']],
+    logs: [['陆佳 建单', '12月4日 08:05'], ['何川 认领 → 待启动', '12月4日 08:12'], ['何川 首次到场 → 处理中', '12月4日 08:40']]
+      .concat(sreq ? [['何川 申请补卡：12月7日 09:12 到场，离场补成 18:30（' + PC_SREQ_WHY + '）', '12月8日 08:50']] : [])
+      .concat(sreq && fixed ? [['沈岚 同意补卡申请：何川 12月7日 离场 18:30', '12月8日 10:05']] : []),
     buttons: [['标为暂停搁置', 'btn-secondary'], ['改派', 'btn-secondary'], ['确认闭环', 'btn-disabled']]
   };
 }
@@ -458,7 +464,7 @@ GUIDE.screen('pc-orders', function (s) {
         '<span role="cell" class="cell-no">' + o.no + '</span>' +
         '<span role="cell" style="min-width: 0"><span class="cell-title"><span class="cell-title-text">' + o.c + '</span>' + (o.urgent ? pcTag('urgent', '紧急') : '') +
         (missing ? '<span class="tag" style="background:#FEF2F2;color:#B91C1C">缺卡</span>' : '') + (o.far ? '<span class="tag" style="background:#FFFBEB;color:#B45309">距离异常</span>' : '') +
-        ((o.id === 6 && !s.ok6) || (o.id === 9 && s.reqs && !s.no9) ? '<span class="tag tag-warn" title="有 1 条申请待审批">待审批</span>' : '') + '</span><span class="cell-sub" title="' + h(o.dev) + '">' + o.dev + '</span></span>' +
+        ((o.id === 6 && !s.ok6) || (o.id === 9 && s.reqs && !s.no9) || (o.id === 8 && s.sreq && !s.fixed) ? '<span class="tag tag-warn" title="有 1 条申请待审批">待审批</span>' : '') + '</span><span class="cell-sub" title="' + h(o.dev) + '">' + o.dev + '</span></span>' +
         '<span role="cell" class="orders-type">' + o.type + (o.ft ? '<span class="cell-sub" title="返厂进度：' + o.ft + '">' + o.ft + '</span>' : '') + '</span>' +
         '<span role="cell" class="cell-user' + (o.who ? '' : ' unassigned') + '">' + (o.who ? pcAvatar(o.who, 20) : '') + '<span class="ellipsis">' + (o.who || '未分配') + '</span>' +
         (o.plus ? '<span class="orders-plus num" title="协助人：贺彬">+' + o.plus + '</span>' : '') + '</span>' +

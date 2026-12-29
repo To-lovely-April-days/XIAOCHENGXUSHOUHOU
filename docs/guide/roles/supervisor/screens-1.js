@@ -5,6 +5,7 @@
  */
 var SUP_ME = { name: '林岚' };
 var SUP_DEV_WHY = '现场铭牌上的编号和工单不一致', SUP_DEL_WHY = '重复建单，和前一张是同一个问题';
+var SUP_SUPP_WHY = '手机没电了，大约 17:40 离开现场';
 var SUP_ENG = [
   { id: 1, name: '周明', load: '处理中 2 单 · 常州市', on: true, st: '在现场' },
   { id: 2, name: '郑凯', load: '处理中 1 单、待启动 1 单、待验收 1 单 · 镇江市', st: '已离场' },
@@ -98,6 +99,7 @@ function supCards(list, open, busy) {
 /* ---------- 首页（pages/home + components/home-supervisor） ---------- */
 /**
  * 状态：assigned = 无锡澄源那张单已经指派给谁（名字）；holdDone = 暂停申请已经批掉；
+ *      dev / del / sup = 「申请」里多一条修改设备资料 / 删除工单 / 补卡申请；
  *      sheet = 指派面板；cards / cardOpen / cardBusy = 顶部通知卡片；modal / toast。
  */
 GUIDE.screen('sup-home', function (s) {
@@ -114,13 +116,14 @@ GUIDE.screen('sup-home', function (s) {
     ['申请', (s.holdDone ? [] : [row('hold', 'a', '常州德朗新材料有限公司', '周明 申请暂停 · 等备件：加热管缺货，预计周四到', '审批', false, '暂停申请')])
       .concat([row('ast', 'a', '南通瑞柏化工有限公司', '郑凯 申请添加协助人 罗毅：需要两人抬设备', '审批', false, '协助人申请')])
       .concat(s.dev ? [row('dev', 'a', '湖州安衡生物技术有限公司', '周明 申请修改设备资料：' + SUP_DEV_WHY, '审批', false, '设备资料修改')] : [])
-      .concat(s.del ? [row('del', 'a', '嘉兴博远新材料有限公司', '吴涛 申请删除工单：' + SUP_DEL_WHY, '审批', false, '删除工单申请')] : [])],
+      .concat(s.del ? [row('del', 'a', '嘉兴博远新材料有限公司', '吴涛 申请删除工单：' + SUP_DEL_WHY, '审批', false, '删除工单申请')] : [])
+      .concat(s.sup ? [row('supp', 'a', '苏州联拓材料科技有限公司', '吴涛 申请补卡 12月7日 离场 17:40：' + SUP_SUPP_WHY, '审批', false, '补卡申请')] : [])],
     ['收费确认', [row('charge', 'a', '泰州恒川生物工程有限公司', '陈静 已报价，等你确认', '确认')]],
     ['价格建议', [row('price', 'a', '扬州汇川精细化工有限公司', '陈静 建议价格 ¥2,400（老客户，按上次价格）', '定价')]],
     ['打卡异常', [row('miss', 'r', '何川 · 缺离场卡', '12月7日 南京宁昇检测技术有限公司，当天未计工时', '去补录'),
       row('dist', 'r', '何川 · 打卡距离异常', '南京宁昇检测技术有限公司 08:52 到场，距客户 3.2 km', '看照片')]]
   ];
-  var todoCount = 8 - (s.assigned ? 1 : 0) - (s.holdDone ? 1 : 0) + (s.dev ? 1 : 0) + (s.del ? 1 : 0);
+  var todoCount = 8 - (s.assigned ? 1 : 0) - (s.holdDone ? 1 : 0) + (s.dev ? 1 : 0) + (s.del ? 1 : 0) + (s.sup ? 1 : 0);
   var people = SUP_ENG.map(function (e) {
     // 没打过卡、手上又有待启动的单：服务器给的是「已指派<客户> · 待启动」
     var st = s.assigned && e.name === s.assigned && !e.on && e.st === '今日无打卡' ? '已指派无锡澄源制药有限公司 · 待启动' : e.st;
@@ -293,7 +296,7 @@ function supDetail(o, s) {
       '<div class="iss-ln"><div class="iss-ln-a"></div><div class="iss-ln-b"></div></div>' +
       '<div class="iss-t is-miss"><span class="iss-t-b num-font">--:--</span><span class="iss-t-s">离场</span></div>' +
       (open ? '' : '<div class="iss-btn" data-t="supp-open">补录</div>') + '</div>' +
-      '<div class="iss-note">当天没计工时，补录后系统重新计算</div>' +
+      '<div class="iss-note">' + (o.miss.note || '当天没计工时，补录后系统重新计算') + '</div>' +
       (open ? '<div class="od-supp iss-supp"><div class="od-supp-hint">对应 ' + o.miss.day + ' ' + o.miss.hm + ' 到场，离场须晚于到场且同一天</div>' +
         '<div class="od-supp-field row-between" data-t="supp-time"><span class="od-supp-label">离场时间</span><span class="' + (s.suppTime ? 'num-font bold' : 'placeholder') + '">' + (s.suppTime || '请选择') + '</span></div>' +
         '<div class="od-supp-label od-supp-label-top">补录原因（必填）</div>' +
@@ -545,6 +548,26 @@ GUIDE.screen('sup-d-punch', function (s) {
     price: ['未定价', 'red unpriced', '定价'],
     miss: s.fixed ? null : { day: '12月7日', who: '何川', hm: '09:12' }, dist: { sub: '何川 · 12月8日', km: '3.2 km', cap: '08:52 到场' },
     tl: tl, extra: pk
+  }, s);
+});
+
+/* 6b 补卡申请（v2.32）：苏州联拓，吴涛 12月7日 13:20 到场后忘了打离场卡，今天自己申请补成 17:40。state.st = '' 等审批 / 'ok' 同意了 / 'no' 驳回了 */
+GUIDE.screen('sup-d-supp', function (s) {
+  var st = s.st || '', text = '吴涛：补卡：12月7日 13:20 到场，离场补成 17:40。原因：' + SUP_SUPP_WHY;
+  var tl = [['12月4日 周五', '14:40', '建单', 'Pending', '陈静 · 销售转报'], ['', '15:10', '认领', 'Accepted', '吴涛'],
+    ['12月7日 周一', '13:20', '到场打卡', 'InProgress', st === 'ok' ? '吴涛 · 距客户 90 m · 在范围内 · 查看照片' : '吴涛 · 距客户 90 m · 在范围内 · 缺离场卡 · 查看照片']];
+  if (st === 'ok') tl.push(['', '17:40', '离场（主管补录）', '', '吴涛 · 当天现场 4:20 · 主管补录 · 林岚 · ' + SUP_SUPP_WHY + '（吴涛 申请）', 'amber']);
+  tl.push(['12月8日 周二', '09:15', '申请补卡：12月7日 13:20 到场，离场补成 17:40（' + SUP_SUPP_WHY + '）', '', '吴涛']);
+  if (st === 'ok') tl.push(['', '14:40', '同意补卡申请：吴涛 12月7日 离场 17:40', '', '林岚']);
+  if (st === 'no') tl.push(['', '14:40', '驳回补卡申请（' + (s.reply || '') + '）', '', '林岚']);
+  return supDetail({
+    no: 'SH-20261204-002', name: '苏州联拓材料科技有限公司', device: '控制柜 HTC-200', addr: '江苏省苏州市吴中区东吴南路 66 号',
+    status: 'InProgress', who: '吴涛 · 12月4日 15:10 认领', arrive: '12月7日 13:20', hours: st === 'ok' ? '4:20' : '0:00', price: ['保内免费', 'green', '改价'],
+    miss: st === 'ok' ? null : { day: '12月7日', who: '吴涛', hm: '13:20', note: st ? '' : '工程师已提交补卡申请，在下面的申请里同意或驳回；也可以直接补录' },
+    request: st ? null : { icon: 'clock', title: '补卡申请', time: '今天 09:15', text: text },
+    tl: tl,
+    extra: (s.modal === 'approve' ? WX.modal('同意补卡申请', text + '<br>同意后按申请的时间补上离场卡，当天工时重新计算。', '同意', null, '#1D1D1F') : '') +
+      (s.modal === 'reject' ? supAsk(s, 'reply', '驳回补卡申请', '驳回原因（选填），如：和客户确认的离场时间对不上', '驳回', '#C81E2B') : '')
   }, s);
 });
 

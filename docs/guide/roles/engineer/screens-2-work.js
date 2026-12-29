@@ -389,45 +389,49 @@ GUIDE.screen('eng2-complete', function (s) {
 /* =====================================================================
  * 工时（pages/hours，工程师）：12月22日 回头看这个月
  * s.m：12（默认）| 11；s.sel：选中的日期（默认今天 2026-12-22；11 月没有记录，不选）
+ * s.fixed：15 日的缺卡已经补上（申请补卡，主管同意，离场补成 17:30）
  * ===================================================================== */
 var E2_HOURS = {
   '2026-12-08': { min: 208, rows: [['SH-20261208-003', '苏州启衡生物科技有限公司', '13:52 – 17:20', '3 小时 28 分']] },
   '2026-12-10': { min: 445, rows: [['SH-20261210-002', '南京衡远检测中心', '09:10 – 12:00', '2 小时 50 分'], ['SH-20261210-002', '南京衡远检测中心', '13:10 – 17:45', '4 小时 35 分']] },
   '2026-12-11': { min: 380, dot: 1, rows: [['SH-20261210-002', '南京衡远检测中心', '08:50 – 15:10', '6 小时 20 分', '离场时间由主管补录 · 原因：手机没电，电话确认 15:10 离场', 'amber']] },
-  '2026-12-15': { min: 0, miss: 1, rows: [['SH-20261214-001', '无锡瑞柏化工有限公司', '09:05 – 缺卡', '—', '没有离场卡，这一段不计工时，请联系主管补录', 'red']] },
+  '2026-12-15': { min: 0, miss: 1, rows: [['SH-20261214-001', '无锡瑞柏化工有限公司', '09:05 – 缺卡', '—', '没有离场卡，这一段不计工时。点进工单可以申请补卡', 'red']] },
   '2026-12-16': { min: 285, rows: [['SH-20261214-001', '无锡瑞柏化工有限公司', '09:20 – 14:05', '4 小时 45 分']] },
   '2026-12-18': { min: 150, rows: [['SH-20261217-004', '常州铭川新能源有限公司', '13:30 – 16:00', '2 小时 30 分', '', '', 1]] }
 };
+/* 15 日补卡以后（v2.32 申请补卡，主管同意）：09:05 – 17:30，补上的卡和主管直接补录的一样带橙色小点 */
+var E2_HOURS_FIXED15 = { min: 505, dot: 1, rows: [['SH-20261214-001', '无锡瑞柏化工有限公司', '09:05 – 17:30', '8 小时 25 分', '离场时间由主管补录 · 原因：手机没电了，大约 17:30 离开现场（周明 申请）', 'amber']] };
 GUIDE.screen('eng2-hours', function (s) {
   var nov = String(s.m) === '11', today = '2026-12-22';
+  var HOURS = s.fixed ? Object.assign({}, E2_HOURS, { '2026-12-15': E2_HOURS_FIXED15 }) : E2_HOURS;
   var prefix = nov ? '2026-11-' : '2026-12-', n = nov ? 30 : 31, lead = nov ? 6 : 1; // 11月1日 周日，12月1日 周二（周一是第一列）
   var sel = nov ? '' : (s.sel || today);
   var dur = function (m) { return (Math.floor(m / 60) ? Math.floor(m / 60) + ' 小时 ' : '') + (m % 60) + ' 分'; };
   var cells = '';
   for (var b = 0; b < lead; b++) cells += '<div class="cal-o"></div>';
   for (var d = 1; d <= n; d++) {
-    var ds = prefix + (d < 10 ? '0' : '') + d, x = E2_HOURS[ds] || {}, m = x.min || 0;
+    var ds = prefix + (d < 10 ? '0' : '') + d, x = HOURS[ds] || {}, m = x.min || 0;
     cells += '<div class="cal-o"><div class="cal-c ' + (m <= 0 ? '' : m < 240 ? 'l1' : m < 360 ? 'l2' : 'l3') + ' ' + (ds > today ? 'f' : '') + ' ' + (sel === ds ? 'sel' : '') + '" data-t="d-' + d + '">' +
       '<span class="cal-d">' + d + '</span><span class="cal-h">' + (m > 0 ? Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + (m % 60) : '') + '</span>' +
       (x.miss ? '<div class="cal-dot red-dot"></div>' : x.dot ? '<div class="cal-dot"></div>' : '') + '</div></div>';
   }
   var detail = '';
   if (sel) {
-    var day = E2_HOURS[sel], dd = Number(sel.slice(8)), wk = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'][(dd - 1 + lead) % 7];
+    var day = HOURS[sel], dd = Number(sel.slice(8)), wk = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'][(dd - 1 + lead) % 7];
     detail = '<div class="list" data-t="detail"><div class="dh"><span>12 月 ' + dd + ' 日 ' + wk + '</span><span>' + (day ? dur(day.min) : '') + '</span></div>' +
       (day ? '' : '<div class="d-empty">' + (sel > today ? '这一天还没到' : '这一天没有到场记录') + '</div>') +
-      (day ? day.rows.map(function (r) {
-        return '<div class="dr"><div class="kv"><span class="kv-k">工单</span><div class="kv-r"><span class="idc">' + r[0] + '</span><span class="kv-v ellipsis">' + r[1] + '</span>' + (r[6] ? '<span class="pchip">协助</span>' : '') + '</div></div>' +
+      (day ? day.rows.map(function (r, ri) {
+        return '<div class="dr" data-t="row-' + ri + '"><div class="kv"><span class="kv-k">工单</span><div class="kv-r"><span class="idc">' + r[0] + '</span><span class="kv-v ellipsis">' + r[1] + '</span>' + (r[6] ? '<span class="pchip">协助</span>' : '') + '</div></div>' +
           '<div class="kv"><span class="kv-k">到场 – 离场</span><span class="kv-v">' + r[2] + '</span></div>' +
           '<div class="kv"><span class="kv-k">工时</span><span class="kv-v">' + r[3] + '</span></div>' +
           (r[4] ? '<div class="d-note ' + r[5] + '">' + r[4] + '</div>' : '') + '</div>';
       }).join('') : '') +
-      '<div class="tip">漏打卡或打卡有误，请联系主管在后台补录，补录的日子有一个橙色小点。页面显示到分钟；导出时按小时保留 1 位小数。</div></div>';
+      '<div class="tip">忘了打离场卡，点进那张工单可以申请补卡，主管同意后补上；打卡有误请联系主管。补过卡的日子有一个橙色小点。页面显示到分钟；导出时按小时保留 1 位小数。</div></div>';
   }
   return '<div class="pg-hours"><div class="page hours tabbar-space"><div style="height:44px"></div>' +
     '<div class="head" style="height:44px"><div><div class="head-title">工时</div><div class="head-sub">只算到场到离场之间的时间</div></div></div>' +
     '<div class="sheet-body"><div class="mh"><div class="flex1"><div class="mh-l">本月现场工时</div>' +
-    '<div class="num" data-t="total"><span>' + (nov ? 0 : 24) + '</span><span class="num-u">小时</span><span>' + (nov ? 0 : 28) + '</span><span class="num-u">分</span></div></div>' +
+    '<div class="num" data-t="total"><span>' + (nov ? 0 : s.fixed ? 32 : 24) + '</span><span class="num-u">小时</span><span>' + (nov ? 0 : s.fixed ? 53 : 28) + '</span><span class="num-u">分</span></div></div>' +
     '<div class="nav"><div class="nav-b" data-t="prev">' + ico('back', '#1D1D1F', 16) + '</div><span class="nav-t">2026 年 ' + (nov ? 11 : 12) + ' 月</span>' +
     '<div class="nav-b" data-t="next">' + ico('right', nov ? '#1D1D1F' : '#B4B4B9', 16) + '</div></div></div>' +
     '<div class="cal-w">' + ['一', '二', '三', '四', '五', '六', '日'].map(function (w) { return '<span class="cal-wd">' + w + '</span>'; }).join('') + '</div>' +
