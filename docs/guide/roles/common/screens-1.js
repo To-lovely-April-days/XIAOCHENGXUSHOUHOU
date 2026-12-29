@@ -262,7 +262,7 @@ GUIDE.screen('cm-me', function (s) {
   };
   var x = function (text) { return '<span class="mi-x">' + text + '</span>'; };
   var stats = [['现场工时', s.old ? '18 小时 30 分' : '0 分'], ['出差天数', s.old ? '3 天' : '0 天'], ['手上工单', '进行中 0 张']];
-  return '<div class="pg-me"><div class="page me tabbar-space"><div style="height:44px"></div><div class="head" style="height:44px"><span class="head-title">我的</span></div>' +
+  return '<div class="pg-me"><div class="page me tabbar-space"><div class="page-pin"><div style="height:44px"></div><div class="head" style="height:44px"><span class="head-title">我的</span></div></div>' +
     '<div class="sheet-body"><div class="ban profile"><button class="avatar-btn" data-t="avatar" style="border:0">' + cmAvatar(56, s.av) + '</button>' +
     '<div class="profile-info"><div class="row name-row"><span class="name ellipsis">' + CM.name + '</span><span class="role-tag">售后工程师</span></div>' +
     '<div class="subline">售后部门 · ' + CM.masked + '</div></div></div>' +

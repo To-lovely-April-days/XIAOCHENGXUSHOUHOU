@@ -319,8 +319,8 @@
       '<div class="hx-file-b">和电脑后台导出的是同一份<span> · 21 KB</span></div></div></div>' +
       '<div class="hx-tip">手机上不能直接存到电脑。可以先打开看一眼，或者发到微信（比如发给「文件传输助手」），再在电脑微信里另存。</div>' +
       '<div class="az-sheet-bt"><div class="az-btn is-plain" data-t="open">打开看看</div><div class="az-btn is-main" data-t="share">' + ico('share-forward', '#FFFFFF', 17) + '发到微信</div></div></div>';
-    return '<div class="pg-hours"><div class="page hours tabbar-space"><div style="height:44px"></div>' +
-      '<div class="head" style="height:44px"><div><div class="head-title">工时</div><div class="head-sub">所有工程师 · 只看不改</div></div></div>' +
+    return '<div class="pg-hours"><div class="page hours tabbar-space"><div class="page-pin"><div style="height:44px"></div>' +
+      '<div class="head" style="height:44px"><div><div class="head-title">工时</div><div class="head-sub">所有工程师 · 只看不改</div></div></div></div>' +
       '<div class="cp-hours-all"><div class="hx"><div class="hx-pin" style="top:88px"><div class="hx-mo">' +
       '<div class="hx-arrow" data-t="prev">' + ico('arrow-left', '#1D1D1F', 16) + '</div><span class="hx-month az-num">2026 年 ' + month + ' 月</span>' +
       '<div class="hx-arrow ' + (canNext ? '' : 'is-off') + '" data-t="next">' + ico('right', canNext ? '#1D1D1F' : '#C7C7CC', 16) + '</div>' +
@@ -382,7 +382,7 @@
     var mi = function (icon, t, x, key) {
       return '<div class="mi" data-t="mi-' + key + '">' + ico(icon, '#1D1D1F', 20) + '<span class="mi-t">' + t + '</span>' + (x ? '<span class="mi-x">' + x + '</span>' : '') + ico('right', '#8A8A8E', 16) + '</div>';
     };
-    return '<div class="pg-me"><div class="page me tabbar-space"><div style="height:44px"></div><div class="head" style="height:44px"><span class="head-title">我的</span></div>' +
+    return '<div class="pg-me"><div class="page me tabbar-space"><div class="page-pin"><div style="height:44px"></div><div class="head" style="height:44px"><span class="head-title">我的</span></div></div>' +
       '<div class="sheet-body"><div class="az-card me-az"><div class="az-card-hd"><div class="avatar-btn">' + avatar(ME, 44) + '</div>' +
       '<div class="az-grow"><div class="az-nm">' + ME.name + '</div><div class="az-sub az-num">138****0002</div></div><span class="az-rb is-Assistant">总经理助理</span></div>' +
       '<div class="az-band is-ok">账号在用 · 可以审批注册</div>' + kv([['部门', '总经办'], ['岗位', '总经理助理']], true) + '</div>' +

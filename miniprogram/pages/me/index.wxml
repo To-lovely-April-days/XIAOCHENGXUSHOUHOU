@@ -1,7 +1,9 @@
 <view class="page me tabbar-space">
-  <!-- 标题行（与胶囊对齐） -->
-  <view style="height: {{statusBarHeight}}px;"></view>
-  <view class="head" style="height: {{navBarHeight}}px;"><text class="head-title">我的</text></view>
+  <!-- 标题行（与胶囊对齐）；往下滚时固定在最上面 -->
+  <view class="page-pin">
+    <view style="height: {{statusBarHeight}}px;"></view>
+    <view class="head" style="height: {{navBarHeight}}px;"><text class="head-title">我的</text></view>
+  </view>
 
   <view class="sheet-body">
     <!-- v2.25 总经理助理：和人员卡片一个样子，下面写清自己能做什么 -->

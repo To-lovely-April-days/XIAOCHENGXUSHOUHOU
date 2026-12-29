@@ -40,6 +40,8 @@ button:not([size=mini]) { margin-left: 0; margin-right: 0; padding-left: 0; padd
 
 /* ========== 布局 ========== */
 .page { min-height: 100vh; background: var(--bg); padding: 0 32rpx; }
+/* 没有返回键的页面（我的、工时）自己画的标题行：往下滚时固定在最上面，内容从它下面滚过去，不会和手机顶上的时间、右上角的胶囊叠在一起 */
+.page-pin { position: sticky; top: 0; z-index: 40; background: var(--bg); }
 .page-pad-top { padding-top: 24rpx; }
 /* tab 页底部留出自定义 tabBar 高度 */
 .tabbar-space { padding-bottom: calc(var(--tabbar-height) + 40rpx + env(safe-area-inset-bottom)); }

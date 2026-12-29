@@ -233,6 +233,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .mp button {margin: 0; padding: 0; line-height: inherit; font-family: inherit; background: transparent; border-radius: 0; color: inherit; text-align: inherit; font-size: inherit;}
 .mp button:not([size=mini]) {margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0;}
 .mp .page {min-height: calc(var(--mp-vh) * 1); background: var(--bg); padding: 0 16px;}
+.mp .page-pin {position: sticky; top: 0; z-index: 40; background: var(--bg);}
 .mp .page-pad-top {padding-top: 12px;}
 .mp .tabbar-space {padding-bottom: calc(var(--tabbar-height) + 20px + env(safe-area-inset-bottom));}
 .mp .safe-bottom {padding-bottom: calc(16px + env(safe-area-inset-bottom));}
@@ -4385,7 +4386,7 @@ function mePage(u) {
     return '<div class="mi"' + (key ? ' data-t="' + key + '"' : '') + '>' + ico(icon, '#1D1D1F', 20) + '<span class="mi-t">' + t + '</span>' +
       (badge ? '<span class="menu-badge">' + badge + '</span>' : (x ? '<span class="mi-x">' + x + '</span>' : '')) + ico('right', '#8A8A8E', 16) + '</div>';
   };
-  return '<div class="pg-me"><div class="page me tabbar-space"><div style="height:44px"></div><div class="head" style="height:44px"><span class="head-title">我的</span></div>' +
+  return '<div class="pg-me"><div class="page me tabbar-space"><div class="page-pin"><div style="height:44px"></div><div class="head" style="height:44px"><span class="head-title">我的</span></div></div>' +
     '<div class="sheet-body"><div class="ban profile"><div class="avatar-btn">' + avatar(u, 56) + '</div><div class="profile-info">' +
     '<div class="row name-row"><span class="name ellipsis">' + u.name + '</span><span class="role-tag">' + u.roleName + '</span></div><div class="subline">' + u.subline + '</div></div></div>' +
     '<div class="gt">工单</div><div class="ban g"><div class="kv"><span class="kv-k">我提交的进行中工单</span><span class="kv-v">' + u.stat + '</span>' + ico('right', '#8A8A8E', 16) + '</div></div>' +

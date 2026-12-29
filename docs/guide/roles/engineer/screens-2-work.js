@@ -428,8 +428,8 @@ GUIDE.screen('eng2-hours', function (s) {
       }).join('') : '') +
       '<div class="tip">忘了打离场卡，点进那张工单可以申请补卡，主管同意后补上；打卡有误请联系主管。补过卡的日子有一个橙色小点。页面显示到分钟；导出时按小时保留 1 位小数。</div></div>';
   }
-  return '<div class="pg-hours"><div class="page hours tabbar-space"><div style="height:44px"></div>' +
-    '<div class="head" style="height:44px"><div><div class="head-title">工时</div><div class="head-sub">只算到场到离场之间的时间</div></div></div>' +
+  return '<div class="pg-hours"><div class="page hours tabbar-space"><div class="page-pin"><div style="height:44px"></div>' +
+    '<div class="head" style="height:44px"><div><div class="head-title">工时</div><div class="head-sub">只算到场到离场之间的时间</div></div></div></div>' +
     '<div class="sheet-body"><div class="mh"><div class="flex1"><div class="mh-l">本月现场工时</div>' +
     '<div class="num" data-t="total"><span>' + (nov ? 0 : s.fixed ? 32 : 24) + '</span><span class="num-u">小时</span><span>' + (nov ? 0 : s.fixed ? 53 : 28) + '</span><span class="num-u">分</span></div></div>' +
     '<div class="nav"><div class="nav-b" data-t="prev">' + ico('back', '#1D1D1F', 16) + '</div><span class="nav-t">2026 年 ' + (nov ? 11 : 12) + ' 月</span>' +

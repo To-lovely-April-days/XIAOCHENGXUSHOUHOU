@@ -1,10 +1,12 @@
 <view class="page hours tabbar-space">
-  <!-- 标题行（与胶囊对齐） -->
-  <view style="height: {{statusBarHeight}}px;"></view>
-  <view class="head" style="height: {{navBarHeight}}px;">
-    <view>
-      <view class="head-title">工时</view>
-      <view class="head-sub">{{role === 'Assistant' ? '所有工程师 · 只看不改' : '只算到场到离场之间的时间'}}</view>
+  <!-- 标题行（与胶囊对齐）；往下滚时固定在最上面 -->
+  <view class="page-pin">
+    <view style="height: {{statusBarHeight}}px;"></view>
+    <view class="head" style="height: {{navBarHeight}}px;">
+      <view>
+        <view class="head-title">工时</view>
+        <view class="head-sub">{{role === 'Assistant' ? '所有工程师 · 只看不改' : '只算到场到离场之间的时间'}}</view>
+      </view>
     </view>
   </view>
 
